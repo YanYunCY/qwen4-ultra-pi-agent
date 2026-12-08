@@ -19,6 +19,22 @@ BFCL median wall times were 1.773 → 1.630 s and 2.229 → 2.061 s, respectivel
 
 For local setup, see [ROCm runtime setup](docs/RUNTIME.md) or the [Windows/NVIDIA first-run guide (unverified)](docs/WINDOWS.md).
 
+## GPQA Diamond physics (highest effort)
+
+**78/86 correct (90.7%)** on the 86-question physics subset of GPQA Diamond (198 total), using the [simple-evals prompt and answer parser](https://github.com/openai/simple-evals/blob/main/gpqa_eval.py). This is an independent subset result, not a full GPQA Diamond score or a comparison to the official Qwen score.
+
+| Setting | Value |
+| --- | --- |
+| GPU / runtime | Radeon W7900D 48 GiB, ROCm 7.2.4, tuned Strata fork, Q8 PLE |
+| Generation | 1,048,576-token context; up to 262,144 completion tokens; `xhigh`; temperature 0; seed 31415 |
+| Resume policy | 83 completed responses retained from the original 240-second-deadline run; 3 timed-out items rerun without a deadline, all correct |
+| Final outcomes | 86 parsed answers, 0 errors/timeouts in the final records; all ended with `stop`, none with `length` |
+| Longest completion | 196,881 generated tokens; long requests used a separate 196,608-token reasoning budget |
+
+The configured limits are not the lengths of every request. Timing excludes discarded attempts and is not an uninterrupted wall-clock comparison. DFlash2 was configured and native MTP was off; no draft-acceptance telemetry was collected. This highest-effort result is separate from the 8K tool and code tests above. The mixed-precision candidate comparison is not yet complete.
+
+[Configuration, source hashes, and numeric per-item results](eval/gpqa/physics-xhigh-2026-12-08.json). No benchmark prompts, answers, or thinking traces are included.
+
 ## Long context
 
 The release profile defaults to **1,048,576 context tokens** and a **262,144-token default output budget** on the tested configuration. In a synthetic retrieval smoke test with DFlash2 enabled and MTP off, the model found all three ordered markers in **998,441 prompt tokens** in **1,147.99 s** (24 generated tokens). A separate short request with `max_completion_tokens=262144` was accepted, not a 262,144-token generation test. Prompt and completion share the context budget. This single probe does not establish broad long-context quality. See [the probe and measurement](eval/context/).
