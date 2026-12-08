@@ -17,7 +17,7 @@ Same Radeon W7900D (48 GiB), same tuned Strata fork, Q8 PLE, int8 KV, DFlash2 on
 
 BFCL median wall times were 1.773 → 1.630 s and 2.229 → 2.061 s, respectively. No request failures or output truncation on the two splits. All four code edits returned byte-identical outputs; throughput on four prompts is not a general speed claim. HumanEval+ used the official cases with an independent WASM evaluator, not the leaderboard runner. This is a tool-calling improvement on two specific splits, not proof of a general coding gain. See [eval/](eval/) for pinned inputs, scripts and aggregates.
 
-For local setup, see [runtime setup](docs/RUNTIME.md).
+For local setup, see [ROCm runtime setup](docs/RUNTIME.md) or the [Windows/NVIDIA first-run guide (unverified)](docs/WINDOWS.md).
 
 ## Long context
 
