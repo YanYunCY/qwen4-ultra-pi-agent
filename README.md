@@ -2,6 +2,38 @@
 
 An independent native Strata Ultra derivative for local coding agents. It integrates James Arslan’s Pi-Agent v3 adapter into the Ultra trunk offline and leaves the routed experts unchanged. The acceleration engine and its draft model are separate; this is a native `.strata` pack, not GGUF or a standalone LoRA.
 
+## Downloads and PLE profiles
+
+Choose **one main `.strata` file** and **one PLE companion**. The PLE is shared across profiles and comes from Strata upstream; it is not bundled or re-uploaded here. You do not need both PLE files.
+
+| Main weights | PLE | Approx. total download | Validation / availability |
+| --- | --- | ---: | --- |
+| Ultra + Pi (28.08 GB) | Q8 | 49.84 GB | Released; 48 GiB Radeon evaluation profile |
+| Ultra + Pi (28.08 GB) | Q4 | 39.60 GB | Released; Windows/CUDA smoke-tested on an 8 GiB RTX 4060 + 32 GB RAM, with substantial disk offload |
+| Mixed-precision Pi (20.84 GB) | Q8 | 42.60 GB | Candidate; weights not published |
+| Mixed-precision Pi (20.84 GB) | Q4 | 32.36 GB | Candidate; weights not published; Windows performance not verified |
+
+Figures are disk download sizes (decimal GB), **not VRAM requirements**; tokenizer files and optional acceleration/vision assets are not included. The mixed-precision candidate retains the Pi-merged trunk and recodes routed experts; the published scores apply only to the tested profile.
+
+- **Main weights:** [Download Ultra + Pi (.strata)](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Ultra-Pi-Agent-v3/resolve/main/Qwen4-35B-A3B-Ultra-Pi-Agent-v3.strata?download=true).
+- **Choose one PLE:** [Download Q4 PLE (11.52 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true) or [Download Q8 PLE (21.76 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true).
+- **Tokenizer:** use the [pinned upstream tokenizer directory](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/be0314cb8e869650794a139c336a62af475ec561/tokenizer). Keep `tokenizer/` and the selected PLE next to the main weight file when using Strata with a custom `--model-path`.
+
+With the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli), run the main-weight command **only if needed**, then run **one** PLE command. Run them in the directory where you want the files; the PLE command includes the tokenizer.
+
+```sh
+# Main weight (skip if already downloaded)
+hf download Yanyun233/Qwen4-35B-A3B-Ultra-Pi-Agent-v3 Qwen4-35B-A3B-Ultra-Pi-Agent-v3.strata --local-dir .
+
+# Q4 PLE + tokenizer (use this OR the Q8 command)
+hf download strata-engine/Qwen4-35B-A3B-Strata Qwen4-35B-A3B-PLE-Q4.gguf tokenizer/SHA256SUMS.txt tokenizer/chat_template.jinja tokenizer/generation_config.json tokenizer/tiktoken.model tokenizer/tokenizer.json tokenizer/tokenizer_config.json --revision be0314cb8e869650794a139c336a62af475ec561 --local-dir .
+
+# Q8 PLE + tokenizer (use this OR the Q4 command)
+hf download strata-engine/Qwen4-35B-A3B-Strata Qwen4-35B-A3B-PLE-Q8_0.gguf tokenizer/SHA256SUMS.txt tokenizer/chat_template.jinja tokenizer/generation_config.json tokenizer/tiktoken.model tokenizer/tokenizer.json tokenizer/tokenizer_config.json --revision be0314cb8e869650794a139c336a62af475ec561 --local-dir .
+```
+
+Check the [release weight SHA-256](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/SHA256SUMS) and [upstream PLE SHA-256](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/SHA256SUMS.txt). See the [Windows guide](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/docs/WINDOWS.md) or [ROCm runtime setup](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/docs/RUNTIME.md) for local setup.
+
 ## Measured results
 
 Same Radeon W7900D (48 GiB), same tuned Strata fork, Q8 PLE, int8 KV, DFlash2 on, native MTP off. These quality scores use an 8,192-token context, greedy decoding and thinking disabled.
@@ -17,7 +49,7 @@ Same Radeon W7900D (48 GiB), same tuned Strata fork, Q8 PLE, int8 KV, DFlash2 on
 
 BFCL median wall times were 1.773 → 1.630 s and 2.229 → 2.061 s, respectively. No request failures or output truncation on the two splits. All four code edits returned byte-identical outputs; throughput on four prompts is not a general speed claim. HumanEval+ used the official cases with an independent WASM evaluator, not the leaderboard runner. This is a tool-calling improvement on two specific splits, not proof of a general coding gain. See [eval/](eval/) for pinned inputs, scripts and aggregates.
 
-For local setup, see [ROCm runtime setup](docs/RUNTIME.md) or the [Windows/NVIDIA first-run guide (unverified)](docs/WINDOWS.md).
+For local setup, see [ROCm runtime setup](docs/RUNTIME.md) or the [Windows/NVIDIA smoke-test guide](docs/WINDOWS.md).
 
 ## GPQA Diamond physics (highest effort)
 
