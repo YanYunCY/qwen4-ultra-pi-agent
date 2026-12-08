@@ -1,0 +1,11 @@
+*.strata
+*.gguf
+*.safetensors
+*.part
+*.raw.jsonl
+*.scored.jsonl
+*.pyc
+__pycache__/
+.venv/
+scratch/
+.env

@@ -1,0 +1,41 @@
+# Qwen4-35B-A3B Ultra + Pi-Agent v3
+
+An independent native Strata Ultra derivative for local coding agents. It integrates James Arslan’s Pi-Agent v3 adapter into the Ultra trunk offline and leaves the routed experts unchanged. The acceleration engine and its draft model are separate; this is a native `.strata` pack, not GGUF or a standalone LoRA.
+
+## Measured results
+
+Same Radeon W7900D (48 GiB), same tuned Strata fork, Q8 PLE, int8 KV, DFlash2 on, native MTP off. These quality scores use an 8,192-token context, greedy decoding and thinking disabled.
+
+| Metric | Tuned Ultra baseline | Same engine + merged Pi-Agent |
+| --- | ---: | ---: |
+| BFCL v3 parallel | 124/200 (62.0%) | 186/200 (93.0%) |
+| BFCL v3 parallel_multiple | 152/200 (76.0%) | 177/200 (88.5%) |
+| Combined (these two splits only) | 276/400 (69.0%) | 363/400 (90.75%) |
+| HumanEval base, pass@1 | 154/164 | 154/164 |
+| HumanEval+, pass@1 | 147/164 | 147/164 |
+| Median decode, 4 exact code edits | 203.33 tok/s | 209.22 tok/s |
+
+BFCL median wall times were 1.773 → 1.630 s and 2.229 → 2.061 s, respectively. No request failures or output truncation on the two splits. All four code edits returned byte-identical outputs; throughput on four prompts is not a general speed claim. HumanEval+ used the official cases with an independent WASM evaluator, not the leaderboard runner. This is a tool-calling improvement on two specific splits, not proof of a general coding gain. See [eval/](eval/) for pinned inputs, scripts and aggregates.
+
+For local setup, see [runtime setup](docs/RUNTIME.md).
+
+## Rebuild the pack
+
+1. Verify the exact Ultra input and PEFT adapter against [the provenance table](docs/PROVENANCE.md). Download the PEFT `adapter_config.json` and `adapter_model.safetensors` into a dedicated working directory; do not use a premerged GGUF.
+2. Check out the pinned Strata fork outside the repository. Install NumPy and the pack tool's runtime dependencies in an isolated Python environment.
+3. In the adapter directory, run the preflight, then write a separate copy. The destination must not exist and needs 28.1 GB of free space.
+
+```bash
+export STRATA_SRC=/absolute/path/to/pinned-Strata
+python /path/to/scripts/native_merge.py --src /path/to/Qwen4-35B-A3B-Ultra.strata
+python /path/to/scripts/native_merge.py --src /path/to/Qwen4-35B-A3B-Ultra.strata --dst Qwen4-35B-A3B-Ultra-Pi-Agent-v3.strata
+sha256sum -c /path/to/SHA256SUMS
+```
+
+## Scope
+
+Single-device validation on Linux + ROCm. No claim of comparable results on other backends, full BFCL coverage, or long-output generation quality. Run agents with least privilege and review generated tool calls before executing them. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+### Draft mode comparison (same merged weights)
+
+All four modes reproduced the same four exact-edit outputs and scored 12/12 on a small synthetic tool smoke test. Median edit decode: no sidecar 84.90, native MTP 158.78, DFlash2 209.38, both sidecars 199.66 tok/s. On this ROCm card we prefer DFlash2 alone. The q4lite path tested here can load both sidecars, but does not add their speeds or use both to propose the same next tokens. This is not a full mode-wise HumanEval+ or BFCL rerun. See [draft-modes.json](eval/speed/draft-modes.json).

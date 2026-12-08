@@ -1,0 +1,58 @@
+{
+  "context": 8192,
+  "same_weights": true,
+  "modes": {
+    "off": {
+      "exact_edit_pass": 4,
+      "n_edits": 4,
+      "hashes": [
+        "ae8b2acbd5dd1560d789200038e7a8aeca744a93854ccc0d91fe5013e072313d",
+        "f723507f08ac387f28cea0a5386ab48383611565102781453173b14a4489dc06",
+        "64fecdb19484dc224ad0ecea62fb0060e5299e10709a516b43c0056469441b58",
+        "74b195415f79a6f27d89c82f7688581644ac5176916c34d44541f8ea0bcac6d8"
+      ],
+      "median_decode_tok_s": 84.9,
+      "synthetic_tool_pass": 12,
+      "synthetic_tool_total": 12
+    },
+    "mtp": {
+      "exact_edit_pass": 4,
+      "n_edits": 4,
+      "hashes": [
+        "ae8b2acbd5dd1560d789200038e7a8aeca744a93854ccc0d91fe5013e072313d",
+        "f723507f08ac387f28cea0a5386ab48383611565102781453173b14a4489dc06",
+        "64fecdb19484dc224ad0ecea62fb0060e5299e10709a516b43c0056469441b58",
+        "74b195415f79a6f27d89c82f7688581644ac5176916c34d44541f8ea0bcac6d8"
+      ],
+      "median_decode_tok_s": 158.78,
+      "synthetic_tool_pass": 12,
+      "synthetic_tool_total": 12
+    },
+    "dflash2": {
+      "exact_edit_pass": 4,
+      "n_edits": 4,
+      "hashes": [
+        "ae8b2acbd5dd1560d789200038e7a8aeca744a93854ccc0d91fe5013e072313d",
+        "f723507f08ac387f28cea0a5386ab48383611565102781453173b14a4489dc06",
+        "64fecdb19484dc224ad0ecea62fb0060e5299e10709a516b43c0056469441b58",
+        "74b195415f79a6f27d89c82f7688581644ac5176916c34d44541f8ea0bcac6d8"
+      ],
+      "median_decode_tok_s": 209.38,
+      "synthetic_tool_pass": 12,
+      "synthetic_tool_total": 12
+    },
+    "both": {
+      "exact_edit_pass": 4,
+      "n_edits": 4,
+      "hashes": [
+        "ae8b2acbd5dd1560d789200038e7a8aeca744a93854ccc0d91fe5013e072313d",
+        "f723507f08ac387f28cea0a5386ab48383611565102781453173b14a4489dc06",
+        "64fecdb19484dc224ad0ecea62fb0060e5299e10709a516b43c0056469441b58",
+        "74b195415f79a6f27d89c82f7688581644ac5176916c34d44541f8ea0bcac6d8"
+      ],
+      "median_decode_tok_s": 199.66,
+      "synthetic_tool_pass": 12,
+      "synthetic_tool_total": 12
+    }
+  }
+}

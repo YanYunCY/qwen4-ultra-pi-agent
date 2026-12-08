@@ -1,0 +1,15 @@
+Qwen4-35B-A3B Ultra + Pi-Agent v3, an independent community derivative.
+
+The model pack is based on Qwen4-35B-A3B by the Qwen team at Alibaba
+and the Ultra quantization distributed by strata-engine, with James Arslan's
+Qwen4-35B-A3B-Pi-Agent-LoRA v3 integrated into the trunk.
+All three upstream model cards declare Apache License 2.0.
+This release changes 310 trunk projections and updates the trunk digest;
+it is not an official release or endorsement by any of the upstream authors.
+
+The Strata engine and the performance tuning fork are separate upstream
+software (MIT); their binaries and source are not redistributed here.
+DFlash2 is a separate optional draft model by RadixArk, not contained in
+the merged pack. The PLE table and tokenizer are upstream dependencies.
+BFCL and EvalPlus benchmark datasets/checkers are not bundled here.
+See docs/PROVENANCE.md for sources, revisions and hashes.

@@ -1,0 +1,60 @@
+{
+  "base": {
+    "correct": [
+      154,
+      154
+    ],
+    "n": 164,
+    "adapter_only": 4,
+    "base_only": 4,
+    "paired_exact_p": 1
+  },
+  "plus": {
+    "correct": [
+      146,
+      146
+    ],
+    "n": 164,
+    "adapter_only": 6,
+    "base_only": 6,
+    "paired_exact_p": 1
+  },
+  "finish_counts": [
+    {
+      "stop": 164
+    },
+    {
+      "stop": 164
+    }
+  ],
+  "scoring_status_summary": [
+    {
+      "base": {
+        "pass": 154,
+        "other_fail": 10
+      },
+      "plus": {
+        "pass": 146,
+        "other_fail": 6,
+        "deadline": 2,
+        "not_run": 10
+      }
+    },
+    {
+      "base": {
+        "pass": 154,
+        "other_fail": 10
+      },
+      "plus": {
+        "pass": 146,
+        "other_fail": 5,
+        "deadline": 3,
+        "not_run": 10
+      }
+    }
+  ],
+  "median_request_seconds": [
+    0.8245,
+    0.81
+  ]
+}
