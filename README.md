@@ -10,7 +10,7 @@ Choose **one main `.strata` file** and **one PLE companion**. The PLE is shared 
 | --- | --- | ---: | --- |
 | Ultra + Pi (28.08 GB) | Q8 | 49.84 GB | Released; 48 GiB Radeon evaluation profile |
 | Ultra + Pi (28.08 GB) | Q4 | 39.60 GB | Released; Windows/CUDA smoke-tested on an 8 GiB RTX 4060 + 32 GB RAM, with substantial disk offload |
-| Mixed-precision Pi (20.84 GB) | Q8 | 42.60 GB | Candidate; weights not published |
+| Mixed-precision Pi (20.84 GB) | Q8 | 42.60 GB | GPQA physics measured; weights not published |
 | Mixed-precision Pi (20.84 GB) | Q4 | 32.36 GB | Candidate; weights not published; Windows performance not verified |
 
 Figures are disk download sizes (decimal GB), **not VRAM requirements**; tokenizer files and optional acceleration/vision assets are not included. The mixed-precision candidate retains the Pi-merged trunk and recodes routed experts; the published scores apply only to the tested profile.
@@ -53,19 +53,19 @@ For local setup, see [ROCm runtime setup](docs/RUNTIME.md) or the [Windows/NVIDI
 
 ## GPQA Diamond physics (highest effort)
 
-**78/86 correct (90.7%)** on the 86-question physics subset of GPQA Diamond (198 total), using the [simple-evals prompt and answer parser](https://github.com/openai/simple-evals/blob/main/gpqa_eval.py). This is an independent subset result, not a full GPQA Diamond score or a comparison to the official Qwen score.
+On the same 86-question physics subset of GPQA Diamond (198 total), **Ultra + Pi scored 78/86 (90.7%)** and the **19.41 GiB mixed-precision Pi candidate scored 79/86 (91.9%)**. The candidate got three questions right that Ultra missed and missed two that Ultra got right: a net gain of one. This is not evidence of a general quality improvement or of lossless quantization.
 
-| Setting | Value |
-| --- | --- |
-| GPU / runtime | Radeon W7900D 48 GiB, ROCm 7.2.4, tuned Strata fork, Q8 PLE |
-| Generation | 1,048,576-token context; up to 262,144 completion tokens; `xhigh`; temperature 0; seed 31415 |
-| Resume policy | 83 completed responses retained from the original 240-second-deadline run; 3 timed-out items rerun without a deadline, all correct |
-| Final outcomes | 86 parsed answers, 0 errors/timeouts in the final records; all ended with `stop`, none with `length` |
-| Longest completion | 196,881 generated tokens; long requests used a separate 196,608-token reasoning budget |
+| Metric | Ultra + Pi | Mixed-precision Pi |
+| --- | ---: | ---: |
+| Correct answers | 78/86 (90.7%) | 79/86 (91.9%) |
+| Final timeouts, errors or output truncations | 0 | 0 |
+| Completed answers retained from the earlier run | 83 | 11 |
+| Items run without a request deadline in the follow-up | 3 | 75 |
+| Longest completion | 196,881 tokens | 197,154 tokens |
 
-The configured limits are not the lengths of every request. Timing excludes discarded attempts and is not an uninterrupted wall-clock comparison. DFlash2 was configured and native MTP was off; no draft-acceptance telemetry was collected. This highest-effort result is separate from the 8K tool and code tests above. The mixed-precision candidate comparison is not yet complete.
+Both used the same Radeon W7900D (48 GiB), ROCm 7.2.4, tuned Strata fork, Q8 PLE, DFlash2 configured, native MTP off, one slot, 1,048,576-token context cap, 262,144-token completion cap, `xhigh`, temperature 0, and seed 31415. Long requests used a separate 196,608-token reasoning budget. The configured caps are not the lengths of every request. The [simple-evals prompt and answer parser](https://github.com/openai/simple-evals/blob/main/gpqa_eval.py), questions and choice order were matched. This subset is not a full GPQA Diamond score or a direct comparison to the official Qwen score. It does not cover Q4 PLE or 4060 Lite.
 
-[Configuration, source hashes, and numeric per-item results](eval/gpqa/physics-xhigh-2026-12-08.json). No benchmark prompts, answers, or thinking traces are included.
+[Paired scores and exact configuration](eval/gpqa/physics-xhigh-mixed-paired-2026-12-09.json) · [Ultra + Pi numeric per-item results](eval/gpqa/physics-xhigh-2026-12-08.json). No benchmark prompts, answer keys or model outputs are distributed. The highest-effort supplement is separate from the 8K tool and code results above.
 
 ## Long context
 
