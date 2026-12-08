@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "verified_utc": "2026-12-08T16:25:19.669142+00:00",
+  "benchmark": {
+    "name": "GPQA Diamond",
+    "scope": "physics subset only",
+    "subset_size": 86,
+    "full_diamond_size": 198,
+    "csv_sha256": "41d1213cd7a4998605a26c2798500652572007161b3a92817ba46b35befcd305",
+    "runner_sha256": "9f992da396aa4bf18997d64adb390effd0c39dd834d6b53b3d5f62b8cec46eb7",
+    "protocol": "OpenAI simple-evals prompt/answer parser; same order, answer key and seeded choice permutation for both profiles; one answer per item."
+  },
+  "configuration": {
+    "gpu": "W7900D 48GiB",
+    "rocm": "7.2.4",
+    "runtime": "Strata fork + Q8 PLE + DFlash2 only; 1 slot",
+    "context_tokens": 1048576,
+    "max_completion_tokens": 262144,
+    "reasoning_effort": "xhigh",
+    "observed_long_request_reasoning_budget": 196608,
+    "seed": 31415,
+    "temperature": 0
+  },
+  "variants": {
+    "ultra_pi": {
+      "name": "Ultra + Pi v0.1.0",
+      "weight_sha256": "8388d9621194ae1f072bf1677d68aebac2b4fa16be93cfb50272f4364c23bd9b",
+      "max_observed_completion_tokens": 196881,
+      "correct": 78,
+      "total": 86,
+      "accuracy": 0.9069767441860465,
+      "parsed": 86,
+      "final_timeouts": 0,
+      "final_errors": 0,
+      "final_truncations": 0,
+      "retained_completed": 83,
+      "rerun_or_new_with_no_deadline": 3,
+      "median_reasoning_tokens": 229.5,
+      "median_completion_tokens": 644.5,
+      "median_request_seconds": 7.7235,
+      "sum_final_request_seconds": 9113.792
+    },
+    "mixed_precision_pi": {
+      "name": "19.41GiB expert-only repack",
+      "main_weight_bytes": 20841037824,
+      "weight_sha256": "4d82c07fafa2f91fa66f5286b26b497e4232b1ef9707e1a829f3d8b1591d0053",
+      "max_observed_completion_tokens": 197154,
+      "correct": 79,
+      "total": 86,
+      "accuracy": 0.9186046511627907,
+      "parsed": 86,
+      "final_timeouts": 0,
+      "final_errors": 0,
+      "final_truncations": 0,
+      "retained_completed": 11,
+      "rerun_or_new_with_no_deadline": 75,
+      "median_reasoning_tokens": 285.5,
+      "median_completion_tokens": 695,
+      "median_request_seconds": 8.071,
+      "sum_final_request_seconds": 8863.508
+    }
+  },
+  "paired": {
+    "n": 86,
+    "both_correct": 76,
+    "base_only": 2,
+    "candidate_only": 3,
+    "both_not_correct": 5,
+    "mcnemar_two_sided": 1,
+    "net_additional_correct": 1,
+    "delta_percentage_points": 1.1627906976744187
+  },
+  "notes": [
+    "Candidates share the Pi-merged trunk; the mixed precision profile recodes routed experts only. Both use Q8 PLE; not a Q4 PLE or 4060 Lite result.",
+    "Configuration limits are not realized prompt or completion lengths. DFlash2 was configured; native MTP was disabled. No draft-acceptance telemetry was collected.",
+    "Successful earlier items were carried forward (83 Ultra + Pi, 11 mixed precision). The final records contain no timeouts; prior timed-out attempts are excluded from the final records. Durations are not one uninterrupted fresh run.",
+    "This physics subset is not the full Diamond benchmark. A net difference of one question is not statistical evidence of overall improvement or losslessness.",
+    "No questions, choices, answer keys, model outputs, or reasoning text are included."
+  ]
+}
