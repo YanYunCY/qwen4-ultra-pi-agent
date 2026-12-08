@@ -19,6 +19,10 @@ BFCL median wall times were 1.773 → 1.630 s and 2.229 → 2.061 s, respectivel
 
 For local setup, see [runtime setup](docs/RUNTIME.md).
 
+## Long context
+
+The release profile defaults to **1,048,576 context tokens** and a **262,144-token default output budget** on the tested configuration. In a synthetic retrieval smoke test with DFlash2 enabled and MTP off, the model found all three ordered markers in **998,441 prompt tokens** in **1,147.99 s** (24 generated tokens). A separate short request with `max_completion_tokens=262144` was accepted, not a 262,144-token generation test. Prompt and completion share the context budget. This single probe does not establish broad long-context quality. See [the probe and measurement](eval/context/).
+
 ## Rebuild the pack
 
 1. Verify the exact Ultra input and PEFT adapter against [the provenance table](docs/PROVENANCE.md). Download the PEFT `adapter_config.json` and `adapter_model.safetensors` into a dedicated working directory; do not use a premerged GGUF.
@@ -34,7 +38,7 @@ sha256sum -c /path/to/SHA256SUMS
 
 ## Scope
 
-Single-device validation on Linux + ROCm. No claim of comparable results on other backends, full BFCL coverage, or long-output generation quality. Run agents with least privilege and review generated tool calls before executing them. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Single-device validation on Linux + ROCm. No claim of comparable results on other backends, full BFCL coverage, or long-output generation quality. Run agents with least privilege and review generated tool calls before executing them. See [LICENSE](LICENSE) and [NOTICE](NOTICE). [Hugging Face weights](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Ultra-Pi-Agent-v3).
 
 ### Draft mode comparison (same merged weights)
 
