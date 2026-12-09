@@ -109,7 +109,8 @@ All three tiers also passed `reasoning_effort="high"` and `"xhigh"` multi-step l
 
 | Tier & Engine Config | Context | ZH Chat | Python Code | Thinking (`high`) | Parallel Tool Call | Peak VRAM | Disk Read / Req |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **`Q4K-Mixed` · Strata `0.1.77` + DFlash2** (`--ple-io direct`) | 8K | **21.2 tok/s** | **32.6 tok/s** | **27.8 tok/s** | 20.6 tok/s | **6.88 GiB** | 7.7–13.1 MiB *(0 GB 8K plan)* |
+| **`Q4K-Mixed` · Strata `0.1.77` + DFlash2** (`--pool-affinity p-cores`, `HEADROOM=5.5G`, `--ple-io direct`) | 8K | **57.7 tok/s** *(TTFT 0.38s)* | **87.3 tok/s** *(TTFT 0.61s)* | **72.9 tok/s** *(TTFT 0.67s)* | **58.7 tok/s** *(PP 289)* | **7.09 GiB** | **0 expert reads** *(7–13 MiB PLE)* |
+| `Q4K-Mixed` · Strata `0.1.77` + DFlash2 *(default 15-thread hybrid)* | 8K | 21.2 tok/s | 32.6 tok/s | 27.8 tok/s | 20.6 tok/s | 6.88 GiB | 7.7–13.1 MiB *(0 GB 8K plan)* |
 | **`Q4K-Mixed` · Strata `0.1.77` + MTP** (`--ple-io direct`) | 8K | 17.5 tok/s | 20.7 tok/s | 17.2 tok/s | **25.4 tok/s** | **6.90 GiB** | 7.4–11.4 MiB *(0 GB 8K plan)* |
 | **`Q4K-Mixed` · `llama-server.exe b12973` + MTP** (`--n-cpu-moe 39 -t 8`) | 64K | **23.3 tok/s** | **29.3–34.3 tok/s** | **30.7 tok/s** | — | **6.70 GiB** | 0 (mmap) |
 | `Q4-Mixed` · Strata `0.1.77` + DFlash2 (`--ple-io direct`) | 8K | 14.8 tok/s | 30.3 tok/s | **29.0 tok/s** | 23.1 tok/s | 7.19 GiB | 7.7–13.6 MiB |
