@@ -10,7 +10,7 @@ When running `Q4K-Mixed` (17.76 GiB) on an **8 GB RTX 4060 Laptop GPU + 32 GB RA
 
 1. **Fix E-Core Barrier Stall (`--pool-affinity p-cores`)**:
    - By default, `strata.exe` spawns `15` CPU expert workers mixing **7 P-cores + 8 slower E-cores** inside the same synchronous per-layer barrier. Every MoE layer stalls waiting for the slowest E-core.
-   - Adding **`--pool-affinity p-cores`** restricts the expert pool to **pure P-cores**, slashing CPU pool drain latency and jumping decode speed from `21–33 tok/s` to **`57.7–87.3 tok/s`** while cutting TTFT from `1.03–1.50 s` down to **`0.38–0.84 s`**!
+   - Adding **`--pool-affinity p-cores`** restricts the expert pool to **pure P-cores** (no BIOS changes needed), slashing CPU pool drain latency and jumping decode speed from `21–33 tok/s` to **`57.7–87.3 tok/s`** while cutting TTFT from `1.03–1.50 s` down to **`0.38–0.84 s`**! *(Note: standard all-big-core AMD Ryzen / non-hybrid CPUs do not suffer from E-core barrier stalls and can simply use the default `--pool-affinity all` / `-PoolAffinity all`; AMD hybrid Zen 4c/5c APUs may still benefit from `p-cores` or `measure`.)*
 2. **Avoid Windows 32 GB RAM Pinned-Memory Ceiling (`$env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'`)**:
    - On Windows 11 with 32 GB RAM, when free RAM rises above ~18 GiB, Strata's default 4 GiB headroom tries to `cudaHostAlloc` >14.3 GiB of page-locked memory (including extra prompt-lend slots), hitting Windows' per-process pinned-memory ceiling (`[pinned-memory-exhausted]`).
    - Setting **`$env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'`** caps page-locked RAM at `~13.2 GiB` — safely under Windows' limit while still holding **100% of all 10,240 experts in VRAM (1,440 slots) + pinned RAM (8,800 experts) with `0 blob reads from the file`**!

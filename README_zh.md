@@ -112,7 +112,7 @@
 
 ### NVIDIA RTX 4060 Laptop 8 GiB + 32 GiB 内存（Windows，`PLE-Q4`）
 
-> **🔥 重要调优发现（Intel 大小核 + 8 GB 显卡 + 32 GB 内存提速 2.7×）：** 在 Intel 混合架构 CPU 上，Strata 默认 15 线程会把慢速 E-core 小核混入每层同步屏障，拖慢超 2.6 倍；同时 Windows 32 GB 内存下默认 4 GiB 余量易触发约 14.3 GiB 的单进程 `cudaHostAlloc` 锁定内存上限（`[pinned-memory-exhausted]`）。只需加上 **`--pool-affinity p-cores`** 并设置 **`$env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'`**，即可在安全余量内把 `Q4K-Mixed` 全部 10,240 个专家 100% 锁进显存+内存（**0 专家文件回退读盘**），实测速度从 `21–33 tok/s` 暴涨至 **`57.7–87.3 tok/s`**、TTFT 压到 **`0.38–0.84 s`**！完整原理与一键命令见 [docs/WINDOWS.md](docs/WINDOWS.md)。
+> **🔥 重要调优发现（Intel 大小核 + 8 GB 显卡 + 32 GB 内存提速 2.7×）：** 在 Intel 混合架构 CPU（P+E 大小核）上，Strata 默认 15 线程会把慢速 E-core 小核混入每层同步屏障，拖慢超 2.6 倍；同时 Windows 32 GB 内存下默认 4 GiB 余量易触发约 14.3 GiB 的单进程 `cudaHostAlloc` 锁定内存上限（`[pinned-memory-exhausted]`）。只需加上 **`--pool-affinity p-cores`**（软件绑核即可，无需去 BIOS 关小核；**AMD 标准全大核 CPU 如 Ryzen Zen 3/4/5 无小核屏障问题，保持默认 `--pool-affinity all` 即可**）并设置 **`$env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'`**，即可在安全余量内把 `Q4K-Mixed` 全部 10,240 个专家 100% 锁进显存+内存（**0 专家文件回退读盘**），实测速度从 `21–33 tok/s` 暴涨至 **`57.7–87.3 tok/s`**、TTFT 压到 **`0.38–0.84 s`**！完整原理与一键命令见 [docs/WINDOWS.md](docs/WINDOWS.md)。
 
 | 档位与引擎配置 | 上下文 | 中文问答 | Python 代码 | 深度思考 (`high`) | 并行工具调用 | 峰值显存 | 单次读盘 |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
