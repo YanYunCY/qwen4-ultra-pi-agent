@@ -2,6 +2,12 @@
 
 An independent native Strata Ultra derivative for local coding agents. It integrates James Arslan’s Pi-Agent v3 adapter into the Ultra trunk offline and leaves the routed experts unchanged. The acceleration engine and its draft model are separate; this is a native `.strata` pack, not GGUF or a standalone LoRA.
 
+## Which download should I use?
+
+- **Reproduce the Radeon results:** use this native Strata Ultra + Pi pack, upstream Q8 PLE and tokenizer, and the pinned Linux/ROCm setup in [Runtime setup](docs/RUNTIME.md). The tested card was a 48 GiB Radeon W7900D. The download size is not a VRAM requirement.
+- **Windows with an 8 GiB RTX 4060:** do **not** download the Ultra pack expecting fast daily inference. With Q4 PLE, a single slot and 8K context, the native Strata CUDA engine decoded at 4.9–7.1 tokens/s in three short tests on an RTX 4060 Laptop GPU with 32 GB RAM. The 19.41 GiB mixed pack decoded at 10.9–13.6 tokens/s in the same smoke test with no observed SSD reads during the measured requests. Drafting was off for both. The mixed weights are not linked here; neither result validates long-context performance or a fast low-VRAM release.
+- **Practical low-VRAM starting point today:** use the [upstream Qwen4 Q4_K_M GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) with [llama.cpp CPU MoE placement](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) and a compatible MTP configuration. To try Pi-Agent, see the [adapter author's GGUF instructions](https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA#4-files--quickstart-usage). That is a separate upstream-based option, not the downloadable `.strata` in this repository or a performance claim for the adapter.
+
 ## Downloads and PLE profiles
 
 Choose **one main `.strata` file** and **one PLE companion**. The PLE is shared across profiles and comes from Strata upstream; it is not bundled or re-uploaded here. You do not need both PLE files.
@@ -11,7 +17,7 @@ Choose **one main `.strata` file** and **one PLE companion**. The PLE is shared 
 | Ultra + Pi (28.08 GB) | Q8 | 49.84 GB | Released; 48 GiB Radeon evaluation profile |
 | Ultra + Pi (28.08 GB) | Q4 | 39.60 GB | Released; Windows/CUDA smoke-tested on an 8 GiB RTX 4060 + 32 GB RAM, with substantial disk offload |
 | Mixed-precision Pi (20.84 GB) | Q8 | 42.60 GB | GPQA physics measured; weights not published |
-| Mixed-precision Pi (20.84 GB) | Q4 | 32.36 GB | Candidate; weights not published; Windows performance not verified |
+| Mixed-precision Pi (20.84 GB) | Q4 | 32.36 GB | RTX 4060 Laptop (8 GiB) smoke-tested at 8K; weights not published |
 
 Figures are disk download sizes (decimal GB), **not VRAM requirements**; tokenizer files and optional acceleration/vision assets are not included. The mixed-precision candidate retains the Pi-merged trunk and recodes routed experts; the published scores apply only to the tested profile.
 
