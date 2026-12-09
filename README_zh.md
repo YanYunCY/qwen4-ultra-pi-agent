@@ -11,6 +11,13 @@
 > **Hugging Face 下载地址：** [`Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF)  
 > **说明：** 早期旧版 `.strata`（基于 S8_K 二次重编码）已下线废弃，全部由本套 BF16 先融后量双引擎 GGUF 替代。
 
+<p align="center">
+  <img src="assets/speed-4060-zh.png" alt="RTX 4060 8GB 87.3 tok/s 实测与 Intel 大小核 2.7× 调优" width="100%" />
+</p>
+<p align="center">
+  <img src="assets/benchmarks-zh.png" alt="Qwen4-35B-A3B Pi-Agent v3 四档混合量化全维度实测总表" width="100%" />
+</p>
+
 ---
 
 ## 下载与硬件选型指南
@@ -28,7 +35,7 @@
   - [`Qwen4-35B-A3B-PLE-Q4.gguf`（11.52 GB）](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true) — SHA-256 `2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60` *（推荐消费级 PC 使用；实测相对 Q8 PLE 几乎无损：KL 仅增 `+0.0007`，BFCL `91.50%`，HumanEval+ `90.24%`）*
   - [`Qwen4-35B-A3B-PLE-Q8_0.gguf`（21.76 GB）](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true) — SHA-256 `d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56` *（推荐 48 GB+ 工作站使用）*
 - **校验与配方：** [SHA256SUMS](SHA256SUMS) · [溯源与 BF16 融合审计](docs/PROVENANCE.md) · [量化配方目录](recipes/)
-- **部署教程：** [Linux / ROCm 与大显存部署指南](docs/RUNTIME.md) · [Windows / NVIDIA 消费级显卡部署指南](docs/WINDOWS.md)
+- **部署教程：** [Linux / ROCm 与大显存部署指南](docs/RUNTIME.md) · [Windows / NVIDIA 消费级显卡部署指南](docs/WINDOWS.md) · [Windows Strata 一键启动脚本 (`scripts/start-qwen4-strata-windows.ps1`)](scripts/start-qwen4-strata-windows.ps1)
 
 ---
 

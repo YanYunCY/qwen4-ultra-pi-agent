@@ -11,6 +11,13 @@ Each standalone `--no-ple --no-nextn` GGUF works natively in **both `llama.cpp` 
 > **Hugging Face Downloads:** [`Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF)  
 > **Previous legacy `.strata` (S8_K re-quantized) builds are deprecated and superseded by these BF16-merged dual-engine GGUFs.**
 
+<p align="center">
+  <img src="assets/speed-4060-en.png" alt="RTX 4060 8GB 87.3 tok/s Speed & 2.7x Intel Hybrid CPU Discovery" width="100%" />
+</p>
+<p align="center">
+  <img src="assets/benchmarks-en.png" alt="4-Tier Mixed-Quant Benchmark Matrix (BFCL v3, HumanEval+, KLD, 256K NIAH)" width="100%" />
+</p>
+
 ---
 
 ## Downloads & Hardware Sizing
@@ -28,7 +35,7 @@ Choose **one main GGUF** below + **one shared upstream PLE sidecar** (`PLE-Q4.gg
   - [`Qwen4-35B-A3B-PLE-Q4.gguf` (11.52 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true) — SHA-256 `2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60` *(recommended for consumer PCs; verified practically lossless vs Q8 PLE: `+0.0007` KLD, `91.50%` BFCL, `90.24%` HumanEval+)*
   - [`Qwen4-35B-A3B-PLE-Q8_0.gguf` (21.76 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true) — SHA-256 `d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56` *(recommended for 48 GB+ workstations)*
 - **Verification:** [SHA256SUMS](SHA256SUMS) · [Provenance & BF16 Merge Audit](docs/PROVENANCE.md) · [Quantization Recipes](recipes/)
-- **Setup Guides:** [Linux / ROCm & High-VRAM Setup](docs/RUNTIME.md) · [Windows / NVIDIA Consumer GPU Guide](docs/WINDOWS.md)
+- **Setup Guides:** [Linux / ROCm & High-VRAM Setup](docs/RUNTIME.md) · [Windows / NVIDIA Consumer GPU Guide](docs/WINDOWS.md) · [Windows Strata One-Click Launcher (`scripts/start-qwen4-strata-windows.ps1`)](scripts/start-qwen4-strata-windows.ps1)
 
 ---
 
