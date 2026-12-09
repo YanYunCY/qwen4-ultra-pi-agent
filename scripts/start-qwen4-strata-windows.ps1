@@ -4,7 +4,11 @@
     and the 2.7x Intel Hybrid CPU + 8GB VRAM tuning (--pool-affinity p-cores, STRATA_RESIDENT_HEADROOM_GIB=5.5).
 
 .EXAMPLE
-    .\start-qwen4-strata-windows.ps1 -PackDir "D:\Models\q4k-mixed-strata" -PleGguf "D:\Models\Qwen4-35B-A3B-PLE-Q4.gguf" -Context 65536
+    # Peak-speed 8K-32K profile (100% resident experts, 0 disk reads):
+    .\start-qwen4-strata-windows.ps1 -PackDir "D:\Models\q4k-mixed-strata" -PleGguf "D:\Models\Qwen4-35B-A3B-PLE-Q4.gguf" -Context 32768 -HeadroomGiB 5.5
+
+    # Long-context 64K-128K single-user Coding Agent profile (32GB RAM safe):
+    .\start-qwen4-strata-windows.ps1 -PackDir "D:\Models\q4k-mixed-strata" -PleGguf "D:\Models\Qwen4-35B-A3B-PLE-Q4.gguf" -Context 131072 -HeadroomGiB 7.0 -PromptCache 1
 #>
 param(
     [Parameter(Mandatory = $true)]
@@ -14,12 +18,15 @@ param(
     [string]$MtpDir = '',
     [string]$Dflash2Pack = '',
     [int]$Port = 8081,
-    [ValidateSet(8192, 16384, 32768, 65536)]
+    [ValidateSet(8192, 16384, 32768, 65536, 98304, 131072)]
     [int]$Context = 65536,
     [ValidateSet('dflash2', 'mtp', 'none')]
     [string]$Drafting = 'dflash2',
     [string]$PoolAffinity = 'p-cores',
-    [string]$HeadroomGiB = '5.5',
+    [string]$HeadroomGiB = '7.0',
+    [int]$PromptCache = 1,
+    [int]$PromptCacheEvery = 0,
+    [int]$ConversationCacheMiB = 0,
     [string]$ModelName = 'qwen4-35b-a3b-pi-agent-v3-Q4K-Mixed'
 )
 
@@ -53,6 +60,9 @@ $engineArgs = @(
     '--pool-affinity', $PoolAffinity,
     '--kv', 'int8',
     '--max-context', "$Context",
+    '--prompt-cache', "$PromptCache",
+    '--prompt-cache-every', "$PromptCacheEvery",
+    '--conversation-cache-mib', "$ConversationCacheMiB",
     '--prefill', 'auto'
 )
 

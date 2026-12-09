@@ -117,6 +117,7 @@
 | 档位与引擎配置 | 上下文 | 中文问答 | Python 代码 | 深度思考 (`high`) | 并行工具调用 | 峰值显存 | 单次读盘 |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **`Q4K-Mixed` · Strata `0.1.77` + DFlash2** (`--pool-affinity p-cores`, `HEADROOM=5.5G`, `--ple-io direct`) | 8K | **57.7 tok/s** *(TTFT 0.38s)* | **87.3 tok/s** *(TTFT 0.61s)* | **72.9 tok/s** *(TTFT 0.67s)* | **58.7 tok/s** *(PP 289)* | **7.09 GiB** | **0 专家读盘** *(7–13 MiB PLE)* |
+| **`Q4K-Mixed` · Strata `0.1.77` + DFlash2** (`p-cores`, `--prompt-cache 1`, `HEADROOM=7.0G`) | **64K / 128K** | **50.4 tok/s** *(64K)* | **78.5 / 64.8 tok/s** *(64K/128K)* | **74.7–79.1 tok/s** *(49K 实测)* | **42.1 tok/s** *(64K)* | **6.67 / 7.06 GiB** | `14.0 GiB` WS *(系统余 5.8 GiB)* |
 | `Q4K-Mixed` · Strata `0.1.77` + DFlash2 *（默认 15 核混跑）* | 8K | 21.2 tok/s | 32.6 tok/s | 27.8 tok/s | 20.6 tok/s | 6.88 GiB | 7.7–13.1 MiB *(8K 读盘计划 0 GB)* |
 | **`Q4K-Mixed` · Strata `0.1.77` + MTP** (`--ple-io direct`) | 8K | 17.5 tok/s | 20.7 tok/s | 17.2 tok/s | **25.4 tok/s** | **6.90 GiB** | 7.4–11.4 MiB *(8K 读盘计划 0 GB)* |
 | **`Q4K-Mixed` · `llama-server.exe b12973` + MTP** (`--n-cpu-moe 39 -t 8`) | 64K | **23.3 tok/s** | **29.3–34.3 tok/s** | **30.7 tok/s** | — | **6.70 GiB** | 0 (mmap) |

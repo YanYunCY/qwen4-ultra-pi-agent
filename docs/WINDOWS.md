@@ -25,6 +25,19 @@ When running `Q4K-Mixed` (17.76 GiB) on an **8 GB RTX 4060 Laptop GPU + 32 GB RA
 | 4. Parallel Tool Call (2 cities) | `20.6 tok/s` (TTFT `1.50 s`) | **`58.7 tok/s`** (TTFT **`0.84 s`**, PP **`289.0 tok/s`**) | **2.8×** |
 | Peak VRAM / Peak RAM / Expert Disk Reads | `6.88 GiB` / `28.2 GiB` / `2,550–4,490 blobs` | **`7.09 GiB`** / **`26.9 GiB`** / **`0 expert file reads`** | **0 File Reads** |
 
+### 32 GB RAM Long-Context Single-User Coding Agent Profile (64K–128K)
+
+By default, Strata allocates `--prompt-cache 6` (up to 6 full conversation checkpoints) plus a `1.28 GiB` multi-conversation cache (`--conversation-cache-mib`). On a 32 GB Windows laptop running long Coding Agent sessions (40K–100K tokens), those extra checkpoints add ~4–5 GiB of RAM pressure. For single-user daily Coding Agents (`--parallel 1`), tighten cache flags and give Windows slightly more headroom:
+
+```powershell
+$env:STRATA_RESIDENT_HEADROOM_GIB = '7.0'
+# Add to Strata args alongside --pool-affinity p-cores --kv int8:
+# --max-context 131072 --prompt-cache 1 --prompt-cache-every 0 --conversation-cache-mib 0
+```
+
+- **64K Long-Session Sustained (49K active tokens, RTX 4060 8 GB + 32 GB RAM):** Prefill up to **`1,833 tok/s`** (42K in 23 s), cache-hit TTFT **`0.17 s`**, sustained decode **`74.7–79.1 tok/s`**.
+- **128K Long-Context Daily Driver (`HEADROOM=7.0`, `--prompt-cache 1`):** Peak VRAM **`7.06–7.10 GiB`** (zero spill, 400 GPU resident experts + 11.14 GiB pinned RAM), Strata WS **`14.03 GiB`** (leaving **`5.8 GiB`** free system RAM), decode **`46.3–64.8 tok/s`** (draft acceptance up to `98.3%`). Use **`reasoning_effort="high"`** (or `"low"` for routine edits) — `"xhigh"` can overthink on small/medium edits and burn 20K–30K tokens in a single turn.
+
 ---
 
 ## Hardware Tier Sizing
