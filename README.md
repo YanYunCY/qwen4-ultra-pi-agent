@@ -1,3 +1,7 @@
+<p align="center">
+  <strong>English</strong> | <a href="README_zh.md">简体中文</a>
+</p>
+
 # Qwen4-35B-A3B Pi-Agent v3 (BF16-Merged Mixed-Precision GGUF)
 
 Architecture-aware, leak-free `imatrix`-calibrated mixed-precision GGUF quantizations of **`Qwen/Qwen4-35B-A3B`** with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v3.0)** merged offline in **FP32 → BF16** prior to first-time quantization.
