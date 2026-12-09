@@ -2,43 +2,74 @@
 
 Both **`llama.cpp` (`llama-server.exe`)** and **native Windows Strata (`strata.exe` 0.2.29 / engine 0.1.77)** run the exact same released GGUF files on Windows without requantizing experts.
 
+---
+
+## 🔥 Critical Discovery: 2.7× Speedup on Intel Hybrid CPUs + 8 GB GPUs (57.7–87.3 tok/s, 0 Expert Disk Reads)
+
+When running `Q4K-Mixed` (17.76 GiB) on an **8 GB RTX 4060 Laptop GPU + 32 GB RAM + Intel hybrid CPU (8 P-cores + 16 E-cores)** under native Windows `strata.exe + DFlash2`, we discovered two high-impact tuning fixes that unlocked a **2.6×–2.8× speedup** and eliminated a Windows pinned-memory crash:
+
+1. **Fix E-Core Barrier Stall (`--pool-affinity p-cores`)**:
+   - By default, `strata.exe` spawns `15` CPU expert workers mixing **7 P-cores + 8 slower E-cores** inside the same synchronous per-layer barrier. Every MoE layer stalls waiting for the slowest E-core.
+   - Adding **`--pool-affinity p-cores`** restricts the expert pool to **pure P-cores**, slashing CPU pool drain latency and jumping decode speed from `21–33 tok/s` to **`57.7–87.3 tok/s`** while cutting TTFT from `1.03–1.50 s` down to **`0.38–0.84 s`**!
+2. **Avoid Windows 32 GB RAM Pinned-Memory Ceiling (`$env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'`)**:
+   - On Windows 11 with 32 GB RAM, when free RAM rises above ~18 GiB, Strata's default 4 GiB headroom tries to `cudaHostAlloc` >14.3 GiB of page-locked memory (including extra prompt-lend slots), hitting Windows' per-process pinned-memory ceiling (`[pinned-memory-exhausted]`).
+   - Setting **`$env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'`** caps page-locked RAM at `~13.2 GiB` — safely under Windows' limit while still holding **100% of all 10,240 experts in VRAM (1,440 slots) + pinned RAM (8,800 experts) with `0 blob reads from the file`**!
+
+### Verified A/B Before vs. After (RTX 4060 Laptop 8 GB + 32 GB RAM, `Q4K-Mixed` + `PLE-Q4`, 8K, DFlash2)
+
+| Case | Default Strata (15 hybrid threads) | **Tuned Strata (`--pool-affinity p-cores` + `HEADROOM=5.5`)** | Speedup |
+| :--- | :---: | :---: | :---: |
+| 1. Short ZH Chat (MoE) | `21.2 tok/s` (TTFT `1.03 s`) | **`57.7 tok/s`** (TTFT **`0.38 s`**, PP `130.3 tok/s`) | **2.7×** |
+| 2. Python Code (`merge_intervals`) | `32.6 tok/s` (TTFT `1.14 s`) | **`87.3 tok/s`** (TTFT **`0.61 s`**, drafts `82/95 = 86.3%`) | **2.7×** |
+| 3. Thinking Mode (`high`, Day 28) | `27.8 tok/s` (TTFT `1.22 s`) | **`72.9 tok/s`** (TTFT **`0.67 s`**, drafts `64/90`) | **2.6×** |
+| 4. Parallel Tool Call (2 cities) | `20.6 tok/s` (TTFT `1.50 s`) | **`58.7 tok/s`** (TTFT **`0.84 s`**, PP **`289.0 tok/s`**) | **2.8×** |
+| Peak VRAM / Peak RAM / Expert Disk Reads | `6.88 GiB` / `28.2 GiB` / `2,550–4,490 blobs` | **`7.09 GiB`** / **`26.9 GiB`** / **`0 expert file reads`** | **0 File Reads** |
+
+---
+
 ## Hardware Tier Sizing
 
 | GPU VRAM | Recommended Tier | Recommended PLE | Notes |
 | :--- | :--- | :--- | :--- |
-| **8 GB VRAM + 24–32 GB RAM** | `IQ3-Mixed` (15.17 GiB) or `Q4-Mixed` (20.08 GiB) | `PLE-Q4.gguf` (11.52 GB) | `IQ3-Mixed` fits 100% in VRAM+RAM; `Q4-Mixed` runs 8K–64K smoothly (`18–44.7 tok/s`) with `--ple-io direct` |
-| **12–16 GB VRAM** | **`Q4-Mixed` (20.08 GiB)** *(Sweet Spot)* | `PLE-Q4.gguf` | High VRAM hot-expert hit rate (75–90%+); `IQ3-Mixed` fits almost entirely in 16 GB VRAM |
-| **24 GB VRAM** (RTX 3090/4090) | **`Q4-Mixed` (20.08 GiB)** | `PLE-Q4` or `PLE-Q8_0` | 100% of `Q4-Mixed` resident in VRAM |
-| **32–48 GB VRAM** (RTX 5090 / W7900D) | **`Q6-Mixed` (26.15 GiB)** | `PLE-Q8_0.gguf` | Near-BF16 lossless (`0.0028–0.0050` KL), 256K context in VRAM |
+| **8 GB VRAM + 24–32 GB RAM** | **`Q4K-Mixed` (17.76 GiB)** or `IQ3-Mixed` (15.17 GiB) | `PLE-Q4.gguf` (11.52 GB) | `Q4K-Mixed` is pure linear K-quant (`Q5_K/Q4_K/Q3_K`), fits 100% in VRAM+RAM with `0` expert file reads (`57.7–87.3 tok/s` on Strata+DFlash2, `23.3–34.3 tok/s` on `llama-server` 64K+MTP) |
+| **12–16 GB VRAM** | **`Q4-Mixed` (20.08 GiB)** or `Q4K-Mixed` (17.76 GiB) | `PLE-Q4.gguf` | High VRAM hot-expert hit rate (75–90%+); `IQ3-Mixed` fits almost entirely in 16 GB VRAM |
+| **24 GB VRAM** (RTX 3090/4090) | **`Q4-Mixed` (20.08 GiB)** *(or `Q4K-Mixed` for 256K)* | `PLE-Q4` or `PLE-Q8_0` | 100% of `Q4-Mixed` resident in VRAM; `Q4K-Mixed` runs 256K in `23.0 GiB` |
+| **32–48 GB VRAM** (RTX 5090 / W7900D) | **`Q6-Mixed` (26.15 GiB)** | `PLE-Q8_0.gguf` | Near-BF16 lossless (`0.0028–0.0050` KL), 256K context in `31.5 GiB` VRAM |
 
 Verify any downloaded GGUF against [SHA256SUMS](../SHA256SUMS):
 ```powershell
-Get-FileHash -Algorithm SHA256 D:\Models\Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf
+Get-FileHash -Algorithm SHA256 D:\Models\Qwen4-35B-A3B-Pi-Agent-v3-Q4K-Mixed.gguf
 ```
 
 ---
 
-## Option A: Native Windows Strata (`strata.exe` + DFlash2 / MTP + `--ple-io direct`)
-
-Tested on **RTX 4060 Laptop GPU (8 GiB) + 32 GiB RAM + NVMe** with `Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf` + `Qwen4-35B-A3B-PLE-Q4.gguf`:
+## Option A: Native Windows Strata (`strata.exe` + DFlash2 / MTP + `--ple-io direct` + `--pool-affinity p-cores`)
 
 ```powershell
 $py    = "$env:LOCALAPPDATA\Strata\terminal\0.1.78\python\python.exe"
 $tools = "$env:LOCALAPPDATA\Strata\terminal\0.1.78\tools"
 
-# 1. One-time zero-requantize pack (~42s)
-& $py "$tools\qwen4_split_gguf.py" --gguf D:\Models\Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf --out D:\Models\q4-mixed-strata\trunk40.gguf
-& $py "$tools\iq_pack.py" --gguf D:\Models\q4-mixed-strata\trunk40.gguf --out D:\Models\q4-mixed-strata\pack --compat-bf16
+# 1. One-time zero-requantize pack (~40s; zero expert duplication)
+& $py "$tools\qwen4_split_gguf.py" --gguf D:\Models\Qwen4-35B-A3B-Pi-Agent-v3-Q4K-Mixed.gguf --out D:\Models\q4k-mixed-strata\trunk40.gguf
+& $py "$tools\iq_pack.py" --gguf D:\Models\q4k-mixed-strata\trunk40.gguf --out D:\Models\q4k-mixed-strata\pack --compat-bf16
 
-# 2. Pack MTP sidecar (optional if using DFlash2, needed for draft_vocab.bin / MTP mode)
+# 2. Pack MTP sidecar (provides draft_vocab.bin + optional MTP mode) and DFlash2 pack
 & $py "$tools\qwen4_mtp_rt.py" --gguf D:\qwen4-q4\mtp-Qwen4-35B-A3B-Q8_0.gguf --out D:\Models\q4-mixed-strata\mtp-rt-iq4nl --experts iq4_nl
+& $py "$tools\dflash2_pack.py" model.safetensors config.json D:\Models\q4-mixed-strata\qwen4-dflash2.q4_0-selq4.pack --q4_0 --q4_0-selector
 ```
 
-Key flags for 8 GB VRAM + 32 GB RAM:
-- `--ple-io direct`: reads PLE directly from NVMe (`~110k rows/s`, `<14 MiB` per request), freeing **10.7 GiB of RAM** for page-locked routed experts (`--resident-experts`).
-- `--kv int8 --max-context 32768` (or `65536`): stays at **~7.1–7.2 GiB VRAM** with ~830–930 MiB headroom.
-- **DFlash2 (`--draft dflash2 --draft-tap block-input --draft-fallback none --spec 6`)**: best for coding (**30.3 tok/s**) and thinking (**29.0 tok/s**, +35.5% over MTP).
-- **MTP (`--spec 4 --spec-min-p 0.5`)**: best for short Chinese chat (**18.0 tok/s**) and parallel JSON tool calls (**24.8 tok/s**; up to **44.7 tok/s** warm 64K code).
+Set the Windows 32 GB RAM headroom guard and launch with `--pool-affinity p-cores`:
+```powershell
+$env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'
+# Key engine args inside your Strata profile JSON:
+# --pack D:\Models\q4k-mixed-strata\pack --native D:\Models\q4k-mixed-strata\trunk40.gguf
+# --ple-gguf D:\Models\Qwen4-35B-A3B-PLE-Q4.gguf --ple-io direct
+# --expert-profile <Strata>\data\qwen4_strp_ranks.bin --expert-cache auto --expert-cache-per-layer
+# --resident-experts --pool-affinity p-cores --kv int8 --max-context 32768 --prefill auto
+# --mtp D:\Models\q4-mixed-strata\mtp-rt-iq4nl
+# --draft dflash2 --draft-model D:\Models\q4-mixed-strata\qwen4-dflash2.q4_0-selq4.pack
+# --draft-tap block-input --draft-fallback none --spec 6 --spec-min-p 0.5
+```
 
 ---
 
@@ -48,7 +79,7 @@ Tested on **RTX 4060 Laptop GPU (8 GiB) + 32 GiB RAM** with `llama.cpp b12973`:
 
 ```powershell
 llama-server.exe `
-  -m D:\Models\Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf `
+  -m D:\Models\Qwen4-35B-A3B-Pi-Agent-v3-Q4K-Mixed.gguf `
   --ple D:\Models\Qwen4-35B-A3B-PLE-Q4.gguf -lzm on `
   --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-p-min 0 `
   -md D:\qwen4-q4\mtp-Qwen4-35B-A3B-Q4_K_M.gguf -ctkd q8_0 -ctvd q8_0 `
@@ -56,6 +87,6 @@ llama-server.exe `
   -ctk q8_0 -ctv q8_0 -c 65536 -b 2048 -ub 512 -t 8 -tb 8 -np 1 --jinja
 ```
 
-- Loads in **6.0 s**, uses **6.65–6.71 GiB VRAM** (zero shared-memory spill on 8 GB cards even with desktop active).
-- Measured sustained code decode: **32.58 tok/s** (`18.0–24.8 tok/s` on short turns/thinking).
-- On 12–16 GB cards, reduce `--n-cpu-moe` (e.g., `24–30` on 12 GB, `14–20` on 16 GB) for much higher throughput; on 24 GB+ cards omit `--n-cpu-moe`.
+- Loads in **6.1 s**, uses **6.70 GiB VRAM** (zero shared-memory spill even with desktop active).
+- Measured decode on `Q4K-Mixed`: **23.3 tok/s** ZH chat, **29.3–34.3 tok/s** code, **30.7 tok/s** thinking (`high`).
+- Always pin `-t 8 -tb 8` to P-core count on hybrid Intel CPUs; on 12–16 GB cards lower `--n-cpu-moe` (e.g., `24–30` on 12 GB, `14–20` on 16 GB); on 24 GB+ cards omit `--n-cpu-moe`.

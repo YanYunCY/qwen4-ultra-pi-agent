@@ -107,6 +107,8 @@ All three tiers also passed `reasoning_effort="high"` and `"xhigh"` multi-step l
 
 ### NVIDIA RTX 4060 Laptop 8 GiB + 32 GiB RAM (Windows, `PLE-Q4`)
 
+> **🔥 Tuning Breakthrough (Intel Hybrid CPU + 8 GB GPU + 32 GB RAM):** On hybrid Intel CPUs (P+E cores), Strata's default 15-thread pool mixes slow E-cores into the per-layer barrier, cutting speed by >2.6×. Passing **`--pool-affinity p-cores`** together with **`STRATA_RESIDENT_HEADROOM_GIB=5.5`** (staying safely under Windows' ~14.3 GiB per-process `cudaHostAlloc` pinned-memory ceiling while keeping 100% of `Q4K-Mixed` experts resident in VRAM + pinned RAM) jumps decode from `21–33 tok/s` to **`57.7–87.3 tok/s`** with **`0` expert file reads** and **`0.38–0.84 s` TTFT**! Full A/B breakdown and copy-paste commands in [docs/WINDOWS.md](docs/WINDOWS.md).
+
 | Tier & Engine Config | Context | ZH Chat | Python Code | Thinking (`high`) | Parallel Tool Call | Peak VRAM | Disk Read / Req |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **`Q4K-Mixed` · Strata `0.1.77` + DFlash2** (`--pool-affinity p-cores`, `HEADROOM=5.5G`, `--ple-io direct`) | 8K | **57.7 tok/s** *(TTFT 0.38s)* | **87.3 tok/s** *(TTFT 0.61s)* | **72.9 tok/s** *(TTFT 0.67s)* | **58.7 tok/s** *(PP 289)* | **7.09 GiB** | **0 expert reads** *(7–13 MiB PLE)* |
