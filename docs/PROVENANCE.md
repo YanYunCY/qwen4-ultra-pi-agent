@@ -20,7 +20,7 @@ Published at [`Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF`](https://huggingf
 | File | Exact Bytes | GiB | BPW | Recipe | SHA-256 |
 | :--- | ---: | ---: | ---: | :--- | :--- |
 | `Qwen4-35B-A3B-Pi-Agent-v3-IQ3-Mixed.gguf` | 16,293,092,640 | 15.17 | 3.72 | [`recipes/iq3_mixed.txt`](../recipes/iq3_mixed.txt) | `ad3da6234ae10ca622fd22dac4835e6a9804ce882e3c9e3f07242c7e87112ee0` |
-| `Qwen4-35B-A3B-Pi-Agent-v3-Q4K-4060.gguf` | 19,070,713,120 | 17.76 | 4.35 | [`recipes/q4k_4060.txt`](../recipes/q4k_4060.txt) | `ad2d26d990734729392daebf53f0d7b0d058b0d5d0e041775a45f5a7d647ecee` |
+| `Qwen4-35B-A3B-Pi-Agent-v3-Q4K-Mixed.gguf` | 19,070,713,120 | 17.76 | 4.35 | [`recipes/q4k_mixed.txt`](../recipes/q4k_mixed.txt) | `ad2d26d990734729392daebf53f0d7b0d058b0d5d0e041775a45f5a7d647ecee` |
 | `Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf` | 21,562,129,696 | 20.08 | 4.92 | [`recipes/q4_mixed.txt`](../recipes/q4_mixed.txt) | `7f1416ec6b384fa296f406a21747ae23f84e9a4a3e5c800cb43b763c8d3ee837` |
 | `Qwen4-35B-A3B-Pi-Agent-v3-Q6-Mixed.gguf` | 28,083,141,920 | 26.15 | 6.41 | [`recipes/q6_mixed.txt`](../recipes/q6_mixed.txt) | `69dec5eb58d2325209a650680be986c887d8ec8cec22e15efae36ddc775e591c` |
 

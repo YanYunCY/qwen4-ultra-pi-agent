@@ -16,7 +16,7 @@ Choose **one main GGUF** below + **one shared upstream PLE sidecar** (`PLE-Q4.gg
 | Tier File | Size (GiB) | BPW | Recommended VRAM | Min Usable (Offload) | SHA-256 |
 | :--- | ---: | ---: | :--- | :--- | :--- |
 | [`Qwen4-35B-A3B-Pi-Agent-v3-IQ3-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-IQ3-Mixed.gguf?download=true) | 15.17 | 3.72 | **16 GB VRAM** *(24 GB fits 256K)* | 8 GB VRAM + 24–32 GB RAM | `ad3da6234ae10ca622fd22dac4835e6a9804ce882e3c9e3f07242c7e87112ee0` |
-| [`Qwen4-35B-A3B-Pi-Agent-v3-Q4K-4060.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-Q4K-4060.gguf?download=true) *(8GB RTX 4060 Tuned)* | 17.76 | 4.35 | **8–12 GB VRAM + 32 GB RAM** *(pure linear K-quant, fastest CPU MoE)* | 8 GB VRAM + 24–32 GB RAM *(24 GB fits 256K)* | `ad2d26d990734729392daebf53f0d7b0d058b0d5d0e041775a45f5a7d647ecee` |
+| [`Qwen4-35B-A3B-Pi-Agent-v3-Q4K-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-Q4K-Mixed.gguf?download=true) *(8GB RTX 4060 Tuned)* | 17.76 | 4.35 | **8–12 GB VRAM + 32 GB RAM** *(pure linear K-quant, fastest CPU MoE)* | 8 GB VRAM + 24–32 GB RAM *(24 GB fits 256K)* | `ad2d26d990734729392daebf53f0d7b0d058b0d5d0e041775a45f5a7d647ecee` |
 | [`Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf?download=true) *(12–24GB Recommended)* | 20.08 | 4.92 | **12–24 GB VRAM** *(24 GB full VRAM)* | 8 GB VRAM + 32 GB RAM | `7f1416ec6b384fa296f406a21747ae23f84e9a4a3e5c800cb43b763c8d3ee837` |
 | [`Qwen4-35B-A3B-Pi-Agent-v3-Q6-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-Q6-Mixed.gguf?download=true) | 26.15 | 6.41 | **32–48 GB VRAM** *(256K = 31.5 GiB)* | 16–24 GB VRAM + 32–64 GB RAM | `69dec5eb58d2325209a650680be986c887d8ec8cec22e15efae36ddc775e591c` |
 
@@ -51,8 +51,8 @@ Measured with `llama-perplexity --kl-divergence` (`-c 512 -b 512 -ub 512`) acros
 | **`Q6-Mixed` (PLE-Q8)** | **0.00418** | **0.00499** | **0.00284** | **0.00322** | **95.69% – 99.22%** | 1.47× / 1.55× |
 | **`Q4-Mixed` (PLE-Q8)** | **0.00973** | **0.01177** | **0.00746** | **0.00788** | **93.47% – 98.43%** | 1.31× / 1.49× |
 | **`Q4-Mixed` (PLE-Q4)** | **0.01041** | **0.01262** | **0.00825** | **0.01158** | **93.24% – 98.43%** | 1.26× / 1.09× |
-| **`Q4K-4060` (PLE-Q8)** | **0.01776** | **0.02155** | **0.01219** | **0.01222** | **92.02% – 98.61%** | 1.46× / 1.76× |
-| **`Q4K-4060` (PLE-Q4)** | **0.01806** | **0.02168** | **0.01532** | **0.01409** | **91.88% – 98.30%** | 1.18× / 1.54× |
+| **`Q4K-Mixed` (PLE-Q8)** | **0.01776** | **0.02155** | **0.01219** | **0.01222** | **92.02% – 98.61%** | 1.46× / 1.76× |
+| **`Q4K-Mixed` (PLE-Q4)** | **0.01806** | **0.02168** | **0.01532** | **0.01409** | **91.88% – 98.30%** | 1.18× / 1.54× |
 | **`IQ3-Mixed` (PLE-Q8)** | **0.02731** | **0.03241** | **0.02012** | **0.02156** | **90.57% – 98.04%** | 1.36× / 1.50× |
 
 *Reference:* Upstream author-measured `Stock UD-IQ4_XS vs Q8_0` WikiText-2 KL noise is `0.0642`, and `v3.0 UD-IQ4_XS vs Q8_0` is `0.0288`. All three tiers show healthy `think/plain` ratios (`1.06×–1.21×`) with zero thinking-chain degradation.
@@ -68,7 +68,7 @@ Benchmarked against authoritative upstream references (`llama.cpp`, `8K`, `temp=
 | **`Q6-Mixed` (PLE-Q8)** | 26.15 GiB | 93.00% (186) | 89.00% (178) | **91.00% (364)** | 92.68% (152) | **88.41% (145)** |
 | **`Q4-Mixed` (PLE-Q8)** | 20.08 GiB | **93.50% (187)** | **90.50% (181)** | **92.00% (368)** | 93.29% (153) | **88.41% (145)** |
 | **`Q4-Mixed` (PLE-Q4)** | 20.08 GiB | 93.00% (186) | 90.00% (180) | **91.50% (366)** | **94.51% (155)** | **90.24% (148)** |
-| **`Q4K-4060` (PLE-Q4)** | 17.76 GiB | **95.00% (190)** | 88.00% (176) | **91.50% (366)** | 93.29% (153) | **89.02% (146)** |
+| **`Q4K-Mixed` (PLE-Q4)** | 17.76 GiB | **95.00% (190)** | 88.00% (176) | **91.50% (366)** | 93.29% (153) | **89.02% (146)** |
 | **`IQ3-Mixed` (PLE-Q8)** | 15.17 GiB | 92.50% (185) | 90.00% (180) | **91.25% (365)** | 92.68% (152) | **89.02% (146)** |
 
 *Paired McNemar check:* `Q4-Mixed` and `Q6-Mixed` agree on `394/400 (98.5%)` BFCL tasks (`exact p = 0.219`, statistically tied at the ~91–92% Pi-Agent v3 ceiling).
@@ -80,7 +80,7 @@ Tested on AMD Radeon PRO W7900D 48 GiB (`llama-server`, `-fa on -ctk q8_0 -ctv q
 | Tier | Context | Prompt Tokens | Prefill tok/s | Decode tok/s | Peak VRAM | 3-Needle Ordered Recall |
 | :--- | :---: | ---: | ---: | ---: | ---: | :---: |
 | **`IQ3-Mixed`** | **64K / 256K** | 59,241 / 240,041 | 1,812.3 / 858.3 | 56.6 / 34.7 | **17.1 / 20.4 GiB** | **3/3 & 3/3 Exact** |
-| **`Q4K-4060`** | **64K / 256K** | 59,241 / 240,041 | 1,811.7 / 857.8 | 55.8 / 34.4 | **19.7 / 23.0 GiB** | **3/3 & 3/3 Exact** |
+| **`Q4K-Mixed`** | **64K / 256K** | 59,241 / 240,041 | 1,811.7 / 857.8 | 55.8 / 34.4 | **19.7 / 23.0 GiB** | **3/3 & 3/3 Exact** |
 | **`Q4-Mixed`** | **64K / 256K** | 59,241 / 240,041 | 1,971.7 / 889.5 | 53.1 / 33.1 | **22.0 / 25.3 GiB** | **3/3 & 3/3 Exact** |
 | **`Q6-Mixed`** | **64K / 256K** | 59,241 / 240,041 | 1,905.4 / 876.1 | 53.8 / 33.5 | **28.1 / 31.5 GiB** | **3/3 & 3/3 Exact** |
 
@@ -105,9 +105,9 @@ All three tiers also passed `reasoning_effort="high"` and `"xhigh"` multi-step l
 
 | Tier & Engine Config | Context | ZH Chat | Python Code | Thinking (`high`) | Parallel Tool Call | Peak VRAM | Disk Read / Req |
 | :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **`Q4K-4060` · Strata `0.1.77` + DFlash2** (`--ple-io direct`) | 8K | **21.2 tok/s** | **32.6 tok/s** | **27.8 tok/s** | 20.6 tok/s | **6.88 GiB** | 7.7–13.1 MiB *(0 GB 8K plan)* |
-| **`Q4K-4060` · Strata `0.1.77` + MTP** (`--ple-io direct`) | 8K | 17.5 tok/s | 20.7 tok/s | 17.2 tok/s | **25.4 tok/s** | **6.90 GiB** | 7.4–11.4 MiB *(0 GB 8K plan)* |
-| **`Q4K-4060` · `llama-server.exe b12973` + MTP** (`--n-cpu-moe 39 -t 8`) | 64K | **23.3 tok/s** | **29.3–34.3 tok/s** | **30.7 tok/s** | — | **6.70 GiB** | 0 (mmap) |
+| **`Q4K-Mixed` · Strata `0.1.77` + DFlash2** (`--ple-io direct`) | 8K | **21.2 tok/s** | **32.6 tok/s** | **27.8 tok/s** | 20.6 tok/s | **6.88 GiB** | 7.7–13.1 MiB *(0 GB 8K plan)* |
+| **`Q4K-Mixed` · Strata `0.1.77` + MTP** (`--ple-io direct`) | 8K | 17.5 tok/s | 20.7 tok/s | 17.2 tok/s | **25.4 tok/s** | **6.90 GiB** | 7.4–11.4 MiB *(0 GB 8K plan)* |
+| **`Q4K-Mixed` · `llama-server.exe b12973` + MTP** (`--n-cpu-moe 39 -t 8`) | 64K | **23.3 tok/s** | **29.3–34.3 tok/s** | **30.7 tok/s** | — | **6.70 GiB** | 0 (mmap) |
 | `Q4-Mixed` · Strata `0.1.77` + DFlash2 (`--ple-io direct`) | 8K | 14.8 tok/s | 30.3 tok/s | **29.0 tok/s** | 23.1 tok/s | 7.19 GiB | 7.7–13.6 MiB |
 | `Q4-Mixed` · Strata `0.1.77` + MTP (`--ple-io direct`) | 8K / 32K / 64K | 18.0 tok/s | 27.9 / 29.1 / **44.7 tok/s** | 21.4 tok/s | 24.8 tok/s | 7.12–7.26 GiB | 8.2–11.6 MiB |
 | `Q4-Mixed` · `llama-server.exe b12973` + MTP (`--n-cpu-moe 39 -t 8`) | 64K | 18.0 tok/s | 22.3–32.6 tok/s | 24.8 tok/s | — | 6.65–6.71 GiB | 0 (mmap) |
