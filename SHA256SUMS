@@ -1,1 +1,8 @@
-8388d9621194ae1f072bf1677d68aebac2b4fa16be93cfb50272f4364c23bd9b  Qwen4-35B-A3B-Ultra-Pi-Agent-v3.strata
+# Qwen4-35B-A3B Pi-Agent v3 Mixed-Precision GGUF Release Checksums (Verified 2026-12-09)
+ad3da6234ae10ca622fd22dac4835e6a9804ce882e3c9e3f07242c7e87112ee0  Qwen4-35B-A3B-Pi-Agent-v3-IQ3-Mixed.gguf
+7f1416ec6b384fa296f406a21747ae23f84e9a4a3e5c800cb43b763c8d3ee837  Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf
+69dec5eb58d2325209a650680be986c887d8ec8cec22e15efae36ddc775e591c  Qwen4-35B-A3B-Pi-Agent-v3-Q6-Mixed.gguf
+
+# Shared Upstream PLE Sidecars (Strata / llama.cpp)
+2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60  Qwen4-35B-A3B-PLE-Q4.gguf
+d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56  Qwen4-35B-A3B-PLE-Q8_0.gguf

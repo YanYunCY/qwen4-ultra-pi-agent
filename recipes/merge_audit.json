@@ -1,0 +1,18 @@
+{
+  "tensors_merged": 310,
+  "tensors_attn": 40,
+  "tensors_deltanet": 150,
+  "tensors_shared_expert": 120,
+  "total_dW_F_fp32": 9.5295,
+  "mean_rel_dW_fp32": 0.010028,
+  "mean_rel_dW_bf16": 0.010122,
+  "bf16_pct_changed_mean": 78.92,
+  "bf16_pct_changed_min": 57.39,
+  "bf16_pct_changed_max": 93.1,
+  "bf16_pct_changed_attn": 73.37,
+  "bf16_pct_changed_deltanet": 77.44,
+  "bf16_pct_changed_shared_expert": 82.61,
+  "shards_hardlinked": 26,
+  "shards_rewritten": 7,
+  "elapsed_s": 51.4
+}

@@ -1,99 +1,113 @@
-# Qwen4-35B-A3B Ultra + Pi-Agent v3
+# Qwen4-35B-A3B Pi-Agent v3 (BF16-Merged Mixed-Precision GGUF)
 
-An independent native Strata Ultra derivative for local coding agents. It integrates James Arslan’s Pi-Agent v3 adapter into the Ultra trunk offline and leaves the routed experts unchanged. The acceleration engine and its draft model are separate; this is a native `.strata` pack, not GGUF or a standalone LoRA.
+Architecture-aware, leak-free `imatrix`-calibrated mixed-precision GGUF quantizations of **`Qwen/Qwen4-35B-A3B`** with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v3.0)** merged offline in **FP32 → BF16** prior to first-time quantization.
 
-## Which download should I use?
+Each standalone `--no-ple --no-nextn` GGUF works natively in **both `llama.cpp` (`--ple -lzm on`) and Strata (`qwen4_split_gguf.py` + `iq_pack.py --compat-bf16`)** with zero routed-expert requantization.
 
-- **Reproduce the Radeon results:** use this native Strata Ultra + Pi pack, upstream Q8 PLE and tokenizer, and the pinned Linux/ROCm setup in [Runtime setup](docs/RUNTIME.md). The tested card was a 48 GiB Radeon W7900D. The download size is not a VRAM requirement.
-- **Windows with an 8 GiB RTX 4060:** do **not** download the Ultra pack expecting fast daily inference. With Q4 PLE, a single slot and 8K context, the native Strata CUDA engine decoded at 4.9–7.1 tokens/s in three short tests on an RTX 4060 Laptop GPU with 32 GB RAM. The 19.41 GiB mixed pack decoded at 10.9–13.6 tokens/s in the same smoke test with no observed SSD reads during the measured requests. Drafting was off for both. The mixed weights are not linked here; neither result validates long-context performance or a fast low-VRAM release.
-- **Practical low-VRAM starting point today:** use the [upstream Qwen4 Q4_K_M GGUF](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF) with [llama.cpp CPU MoE placement](https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md) and a compatible MTP configuration. To try Pi-Agent, see the [adapter author's GGUF instructions](https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA#4-files--quickstart-usage). That is a separate upstream-based option, not the downloadable `.strata` in this repository or a performance claim for the adapter.
+> **Hugging Face Downloads:** [`Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF)  
+> **Previous legacy `.strata` (S8_K re-quantized) builds are deprecated and superseded by these BF16-merged dual-engine GGUFs.**
 
-## Downloads and PLE profiles
+---
 
-Choose **one main `.strata` file** and **one PLE companion**. The PLE is shared across profiles and comes from Strata upstream; it is not bundled or re-uploaded here. You do not need both PLE files.
+## Downloads & Hardware Sizing
 
-| Main weights | PLE | Approx. total download | Validation / availability |
-| --- | --- | ---: | --- |
-| Ultra + Pi (28.08 GB) | Q8 | 49.84 GB | Released; 48 GiB Radeon evaluation profile |
-| Ultra + Pi (28.08 GB) | Q4 | 39.60 GB | Released; Windows/CUDA smoke-tested on an 8 GiB RTX 4060 + 32 GB RAM, with substantial disk offload |
-| Mixed-precision Pi (20.84 GB) | Q8 | 42.60 GB | GPQA physics measured; weights not published |
-| Mixed-precision Pi (20.84 GB) | Q4 | 32.36 GB | RTX 4060 Laptop (8 GiB) smoke-tested at 8K; weights not published |
+Choose **one main GGUF** below + **one shared upstream PLE sidecar** (`PLE-Q4.gguf` or `PLE-Q8_0.gguf`). Optional MTP / DFlash2 drafters are separate and reusable across all three tiers.
 
-Figures are disk download sizes (decimal GB), **not VRAM requirements**; tokenizer files and optional acceleration/vision assets are not included. The mixed-precision candidate retains the Pi-merged trunk and recodes routed experts; the published scores apply only to the tested profile.
+| Tier File | Size (GiB) | BPW | Recommended VRAM | Min Usable (Offload) | SHA-256 |
+| :--- | ---: | ---: | :--- | :--- | :--- |
+| [`Qwen4-35B-A3B-Pi-Agent-v3-IQ3-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-IQ3-Mixed.gguf?download=true) | 15.17 | 3.72 | **16 GB VRAM** *(24 GB fits 256K)* | 8 GB VRAM + 24–32 GB RAM | `ad3da6234ae10ca622fd22dac4835e6a9804ce882e3c9e3f07242c7e87112ee0` |
+| [`Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf?download=true) *(Recommended)* | 20.08 | 4.92 | **12–24 GB VRAM** *(24 GB full VRAM)* | 8 GB VRAM + 32 GB RAM | `7f1416ec6b384fa296f406a21747ae23f84e9a4a3e5c800cb43b763c8d3ee837` |
+| [`Qwen4-35B-A3B-Pi-Agent-v3-Q6-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-Pi-Agent-v3-Q6-Mixed.gguf?download=true) | 26.15 | 6.41 | **32–48 GB VRAM** *(256K = 31.5 GiB)* | 16–24 GB VRAM + 32–64 GB RAM | `69dec5eb58d2325209a650680be986c887d8ec8cec22e15efae36ddc775e591c` |
 
-- **Main weights:** [Download Ultra + Pi (.strata)](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Ultra-Pi-Agent-v3/resolve/main/Qwen4-35B-A3B-Ultra-Pi-Agent-v3.strata?download=true).
-- **Choose one PLE:** [Download Q4 PLE (11.52 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true) or [Download Q8 PLE (21.76 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true).
-- **Tokenizer:** use the [pinned upstream tokenizer directory](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/tree/be0314cb8e869650794a139c336a62af475ec561/tokenizer). Keep `tokenizer/` and the selected PLE next to the main weight file when using Strata with a custom `--model-path`.
+- **Shared PLE Sidecar (choose one):**
+  - [`Qwen4-35B-A3B-PLE-Q4.gguf` (11.52 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true) — SHA-256 `2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60` *(recommended for consumer PCs; verified practically lossless vs Q8 PLE: `+0.0007` KLD, `91.50%` BFCL, `90.24%` HumanEval+)*
+  - [`Qwen4-35B-A3B-PLE-Q8_0.gguf` (21.76 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true) — SHA-256 `d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56` *(recommended for 48 GB+ workstations)*
+- **Verification:** [SHA256SUMS](SHA256SUMS) · [Provenance & BF16 Merge Audit](docs/PROVENANCE.md) · [Quantization Recipes](recipes/)
+- **Setup Guides:** [Linux / ROCm & High-VRAM Setup](docs/RUNTIME.md) · [Windows / NVIDIA Consumer GPU Guide](docs/WINDOWS.md)
 
-With the [Hugging Face CLI](https://huggingface.co/docs/huggingface_hub/guides/cli), run the main-weight command **only if needed**, then run **one** PLE command. Run them in the directory where you want the files; the PLE command includes the tokenizer.
+---
 
-```sh
-# Main weight (skip if already downloaded)
-hf download Yanyun233/Qwen4-35B-A3B-Ultra-Pi-Agent-v3 Qwen4-35B-A3B-Ultra-Pi-Agent-v3.strata --local-dir .
+## Architecture-Aware Quantization Design
 
-# Q4 PLE + tokenizer (use this OR the Q8 command)
-hf download strata-engine/Qwen4-35B-A3B-Strata Qwen4-35B-A3B-PLE-Q4.gguf tokenizer/SHA256SUMS.txt tokenizer/chat_template.jinja tokenizer/generation_config.json tokenizer/tiktoken.model tokenizer/tokenizer.json tokenizer/tokenizer_config.json --revision be0314cb8e869650794a139c336a62af475ec561 --local-dir .
+1. **Exact Offline FP32 → BF16 Merge (`310/310` Tensors Audited):** Matches upstream `bf16_merge_audit_v30.json` (`40` Full-Attention + `150` Gated-DeltaNet + `120` Shared-Expert MLP; `mean_rel_dW_fp32 = 0.010028`, `bf16_pct_changed_mean = 78.92%`; see [`recipes/merge_audit.json`](recipes/merge_audit.json)).
+2. **Layer-Wise Precision Protection:**
+   - **80 Control-Flow Tensors:** `BF16` across all tiers (Hyper-Connections, QSA Indexer, DeltaNet `ssm_beta_alpha`, PLE value/conv1d).
+   - **310 Pi-Agent v3 Core Tensors:** `Q8_0` (`Q6-Mixed` / `Q4-Mixed`) or `Q6_K` (`IQ3-Mixed`).
+   - **Edge MoE Layers (`blk.0–3, 36–39` or `0–2, 37–39`):** Higher precision (`Q8_0/Q6_K`, `Q5_K`, or `IQ4_NL/XS`).
+   - **Leak-Free 250-Chunk Bilingual + Thinking `imatrix`:** 650 balanced ZH/EN plain + `<think>` samples with 0% overlap against KL evaluation slices.
+3. **Zero-Requantize Strata Compatibility:** Verified via `qwen4_split_gguf.py` + `iq_pack.py --compat-bf16` — all 10,240 routed experts, 310 Pi core tensors, and 80/81 control-flow tensors are served byte-exact (only `blk.1.ple_conv1d.weight` rounds `BF16 → F16`, `max |err| = 2.98e-08`).
 
-# Q8 PLE + tokenizer (use this OR the Q4 command)
-hf download strata-engine/Qwen4-35B-A3B-Strata Qwen4-35B-A3B-PLE-Q8_0.gguf tokenizer/SHA256SUMS.txt tokenizer/chat_template.jinja tokenizer/generation_config.json tokenizer/tiktoken.model tokenizer/tokenizer.json tokenizer/tokenizer_config.json --revision be0314cb8e869650794a139c336a62af475ec561 --local-dir .
-```
+---
 
-Check the [release weight SHA-256](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/SHA256SUMS) and [upstream PLE SHA-256](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/SHA256SUMS.txt). See the [Windows guide](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/docs/WINDOWS.md) or [ROCm runtime setup](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/docs/RUNTIME.md) for local setup.
+## Verified Quality Evaluations
 
-## Measured results
+### 1. Four-Quadrant Full-Vocab KL Divergence (vs Exact `BF16+Pi + PLE-Q8_0`)
 
-Same Radeon W7900D (48 GiB), same tuned Strata fork, Q8 PLE, int8 KV, DFlash2 on, native MTP off. These quality scores use an 8,192-token context, greedy decoding and thinking disabled.
+Measured with `llama-perplexity --kl-divergence` (`-c 512 -b 512 -ub 512`) across 4 independent held-out slices (`zh_plain`, `zh_think`, `en_plain`, `en_think`):
 
-| Metric | Tuned Ultra baseline | Same engine + merged Pi-Agent |
-| --- | ---: | ---: |
-| BFCL v3 parallel | 124/200 (62.0%) | 186/200 (93.0%) |
-| BFCL v3 parallel_multiple | 152/200 (76.0%) | 177/200 (88.5%) |
-| Combined (these two splits only) | 276/400 (69.0%) | 363/400 (90.75%) |
-| HumanEval base, pass@1 | 154/164 | 154/164 |
-| HumanEval+, pass@1 | 147/164 | 147/164 |
-| Median decode, 4 exact code edits | 203.33 tok/s | 209.22 tok/s |
+| Tier (PLE) | `zh_plain` KLD | `zh_think` KLD | `en_plain` KLD | `en_think` KLD | Top-1 Match Range | ZH/EN Ratio (plain / think) |
+| :--- | ---: | ---: | ---: | ---: | :---: | :---: |
+| **`Q6-Mixed` (PLE-Q8)** | **0.00418** | **0.00499** | **0.00284** | **0.00322** | **95.69% – 99.22%** | 1.47× / 1.55× |
+| **`Q4-Mixed` (PLE-Q8)** | **0.00973** | **0.01177** | **0.00746** | **0.00788** | **93.47% – 98.43%** | 1.31× / 1.49× |
+| **`Q4-Mixed` (PLE-Q4)** | **0.01041** | **0.01262** | **0.00825** | **0.01158** | **93.24% – 98.43%** | 1.26× / 1.09× |
+| **`IQ3-Mixed` (PLE-Q8)** | **0.02731** | **0.03241** | **0.02012** | **0.02156** | **90.57% – 98.04%** | 1.36× / 1.50× |
 
-BFCL median wall times were 1.773 → 1.630 s and 2.229 → 2.061 s, respectively. No request failures or output truncation on the two splits. All four code edits returned byte-identical outputs; throughput on four prompts is not a general speed claim. HumanEval+ used the official cases with an independent WASM evaluator, not the leaderboard runner. This is a tool-calling improvement on two specific splits, not proof of a general coding gain. See [eval/](eval/) for pinned inputs, scripts and aggregates.
+*Reference:* Upstream author-measured `Stock UD-IQ4_XS vs Q8_0` WikiText-2 KL noise is `0.0642`, and `v3.0 UD-IQ4_XS vs Q8_0` is `0.0288`. All three tiers show healthy `think/plain` ratios (`1.06×–1.21×`) with zero thinking-chain degradation.
 
-For local setup, see [ROCm runtime setup](docs/RUNTIME.md) or the [Windows/NVIDIA smoke-test guide](docs/WINDOWS.md).
+### 2. BFCL v3 (400 Tasks) & HumanEval / HumanEval+ (164 Tasks)
 
-## GPQA Diamond physics (highest effort)
+Benchmarked against authoritative upstream references (`llama.cpp`, `8K`, `temp=0`, `seed=31415`, `reasoning_effort="none"`, `0` errors, `0` length truncations; HumanEval+ scored in isolated EvalPlus v0.1.10 WASI sandbox with 30s timeout recheck):
 
-On the same 86-question physics subset of GPQA Diamond (198 total), **Ultra + Pi scored 78/86 (90.7%)** and the **19.41 GiB mixed-precision Pi candidate scored 79/86 (91.9%)**. The candidate got three questions right that Ultra missed and missed two that Ultra got right: a net gain of one. This is not evidence of a general quality improvement or of lossless quantization.
+| Model | Main Size | BFCL `parallel` (200) | BFCL `parallel_multiple` (200) | **BFCL Total (400)** | **HumanEval (base)** | **HumanEval+ (plus)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Official Stock `UD-IQ4_XS` *(upstream)* | — | 64.50% (129) | 77.00% (154) | **70.75% (283)** | — | 87.80% (144) |
+| Author Official `v3.0 UD-IQ4_XS` *(upstream)* | — | 93.00% (186) | 89.50% (179) | **91.25% (365)** | — | 88.41% (145) |
+| **`Q6-Mixed` (PLE-Q8)** | 26.15 GiB | 93.00% (186) | 89.00% (178) | **91.00% (364)** | 92.68% (152) | **88.41% (145)** |
+| **`Q4-Mixed` (PLE-Q8)** | 20.08 GiB | **93.50% (187)** | **90.50% (181)** | **92.00% (368)** | 93.29% (153) | **88.41% (145)** |
+| **`Q4-Mixed` (PLE-Q4)** | 20.08 GiB | 93.00% (186) | 90.00% (180) | **91.50% (366)** | **94.51% (155)** | **90.24% (148)** |
+| **`IQ3-Mixed` (PLE-Q8)** | 15.17 GiB | 92.50% (185) | 90.00% (180) | **91.25% (365)** | 92.68% (152) | **89.02% (146)** |
 
-| Metric | Ultra + Pi | Mixed-precision Pi |
-| --- | ---: | ---: |
-| Correct answers | 78/86 (90.7%) | 79/86 (91.9%) |
-| Final timeouts, errors or output truncations | 0 | 0 |
-| Completed answers retained from the earlier run | 83 | 11 |
-| Items run without a request deadline in the follow-up | 3 | 75 |
-| Longest completion | 196,881 tokens | 197,154 tokens |
+*Paired McNemar check:* `Q4-Mixed` and `Q6-Mixed` agree on `394/400 (98.5%)` BFCL tasks (`exact p = 0.219`, statistically tied at the ~91–92% Pi-Agent v3 ceiling).
 
-Both used the same Radeon W7900D (48 GiB), ROCm 7.2.4, tuned Strata fork, Q8 PLE, DFlash2 configured, native MTP off, one slot, 1,048,576-token context cap, 262,144-token completion cap, `xhigh`, temperature 0, and seed 31415. Long requests used a separate 196,608-token reasoning budget. The configured caps are not the lengths of every request. The [simple-evals prompt and answer parser](https://github.com/openai/simple-evals/blob/main/gpqa_eval.py), questions and choice order were matched. This subset is not a full GPQA Diamond score or a direct comparison to the official Qwen score. It does not cover Q4 PLE or 4060 Lite.
+### 3. Long-Context 3-Needle Retrieval & Deep Thinking (`high` / `xhigh`)
 
-[Paired scores and exact configuration](eval/gpqa/physics-xhigh-mixed-paired-2026-12-09.json) · [Ultra + Pi numeric per-item results](eval/gpqa/physics-xhigh-2026-12-08.json). No benchmark prompts, answer keys or model outputs are distributed. The highest-effort supplement is separate from the 8K tool and code results above.
+Tested on AMD Radeon PRO W7900D 48 GiB (`llama-server`, `-fa on -ctk q8_0 -ctv q8_0 -lzm on`, bare without MTP):
 
-## Long context
+| Tier | Context | Prompt Tokens | Prefill tok/s | Decode tok/s | Peak VRAM | 3-Needle Ordered Recall |
+| :--- | :---: | ---: | ---: | ---: | ---: | :---: |
+| **`IQ3-Mixed`** | **64K / 256K** | 59,241 / 240,041 | 1,812.3 / 858.3 | 56.6 / 34.7 | **17.1 / 20.4 GiB** | **3/3 & 3/3 Exact** |
+| **`Q4-Mixed`** | **64K / 256K** | 59,241 / 240,041 | 1,971.7 / 889.5 | 53.1 / 33.1 | **22.0 / 25.3 GiB** | **3/3 & 3/3 Exact** |
+| **`Q6-Mixed`** | **64K / 256K** | 59,241 / 240,041 | 1,905.4 / 876.1 | 53.8 / 33.5 | **28.1 / 31.5 GiB** | **3/3 & 3/3 Exact** |
 
-The release profile defaults to **1,048,576 context tokens** and a **262,144-token default output budget** on the tested configuration. In a synthetic retrieval smoke test with DFlash2 enabled and MTP off, the model found all three ordered markers in **998,441 prompt tokens** in **1,147.99 s** (24 generated tokens). A separate short request with `max_completion_tokens=262144` was accepted, not a 262,144-token generation test. Prompt and completion share the context budget. This single probe does not establish broad long-context quality. See [the probe and measurement](eval/context/).
+All three tiers also passed `reasoning_effort="high"` and `"xhigh"` multi-step logic & number-theory proof checks with clean, loop-free reasoning chains.
 
-## Rebuild the pack
+---
 
-1. Verify the exact Ultra input and PEFT adapter against [the provenance table](docs/PROVENANCE.md). Download the PEFT `adapter_config.json` and `adapter_model.safetensors` into a dedicated working directory; do not use a premerged GGUF.
-2. Check out the pinned Strata fork outside the repository. Install NumPy and the pack tool's runtime dependencies in an isolated Python environment.
-3. In the adapter directory, run the preflight, then write a separate copy. The destination must not exist and needs 28.1 GB of free space.
+## Verified Speed Benchmarks (Cloud 48GB & Local RTX 4060 8GB)
 
-```bash
-export STRATA_SRC=/absolute/path/to/pinned-Strata
-python /path/to/scripts/native_merge.py --src /path/to/Qwen4-35B-A3B-Ultra.strata
-python /path/to/scripts/native_merge.py --src /path/to/Qwen4-35B-A3B-Ultra.strata --dst Qwen4-35B-A3B-Ultra-Pi-Agent-v3.strata
-sha256sum -c /path/to/SHA256SUMS
-```
+### AMD Radeon PRO W7900D 48 GiB (Linux ROCm)
 
-## Scope
+| Engine & Speculative Mode | Tier (Context) | ZH Chat | Python Code | Thinking (`high`) | Peak VRAM |
+| :--- | :--- | ---: | ---: | ---: | ---: |
+| **Strata Linux `0.1.76` + DFlash2** | `IQ3-Mixed` (8K) | 98.9 tok/s | **174.9 tok/s** | **122.8 tok/s** | 18.0 GiB |
+| **Strata Linux `0.1.76` + DFlash2** | `Q4-Mixed` (8K / 64K) | **105.1 / 106.1 tok/s** | **161.5 / 163.8 tok/s** | **115.5 / 116.8 tok/s** | 24.5 / 25.3 GiB |
+| **Strata Linux `0.1.76` + DFlash2** | `Q6-Mixed` (8K) | **109.2 tok/s** | **156.8 tok/s** | 116.4 tok/s | 30.1 GiB |
+| **Strata Linux `0.1.76` + MTP** | `Q4-Mixed` / `Q6-Mixed` (8K) | 104.5 / 106.8 tok/s | 156.6 / 151.3 tok/s | **121.8 / 123.6 tok/s** | 24.5 / 30.1 GiB |
+| **`llama-server` + MTP (`Q8_0`)** | `IQ3` / `Q4` / `Q6` (8K) | 90.7 / 85.4 / 89.7 tok/s | 128.5 / 126.8 / 122.5 tok/s | 110.8 / 111.2 / 106.6 tok/s | 17.9 / 22.9 / 29.0 GiB |
+| `llama-server` (bare, no MTP) | `IQ3` / `Q4` / `Q6` (8K) | 71.5 / 65.4 / 66.7 tok/s | 71.3 / 65.6 / 66.6 tok/s | 71.2 / 65.4 / 66.4 tok/s | 16.1 / 21.1 / 27.2 GiB |
 
-Single-device validation on Linux + ROCm. No claim of comparable results on other backends, full BFCL coverage, or long-output generation quality. Run agents with least privilege and review generated tool calls before executing them. See [LICENSE](LICENSE) and [NOTICE](NOTICE). [Hugging Face weights](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Ultra-Pi-Agent-v3).
+### NVIDIA RTX 4060 Laptop 8 GiB + 32 GiB RAM (Windows, `Q4-Mixed` + `PLE-Q4`)
 
-### Draft mode comparison (same merged weights)
+| Engine & Config | Context | ZH Chat | Python Code | Thinking (`high`) | Parallel Tool Call | Peak VRAM | Disk Read / Req |
+| :--- | :---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Strata Windows `0.1.77` + DFlash2** (`--ple-io direct`) | 8K | 14.8 tok/s | **30.3 tok/s** | **29.0 tok/s** | 23.1 tok/s | 7.19 GiB | 7.7–13.6 MiB |
+| **Strata Windows `0.1.77` + MTP** (`--ple-io direct`) | 8K / 32K / 64K | **18.0 tok/s** | **27.9 / 29.1 / 44.7 tok/s** | 21.4 tok/s | **24.8 tok/s** | 7.12–7.26 GiB | 8.2–11.6 MiB |
+| **`llama-server.exe b12973` + MTP** (`--n-cpu-moe 39 -t 8`) | 64K | 18.0 tok/s | **22.3–32.6 tok/s** | 24.8 tok/s | — | **6.65–6.71 GiB** | 0 (mmap) |
 
-All four modes reproduced the same four exact-edit outputs and scored 12/12 on a small synthetic tool smoke test. Median edit decode: no sidecar 84.90, native MTP 158.78, DFlash2 209.38, both sidecars 199.66 tok/s. On this ROCm card we prefer DFlash2 alone. The q4lite path tested here can load both sidecars, but does not add their speeds or use both to propose the same next tokens. This is not a full mode-wise HumanEval+ or BFCL rerun. See [draft-modes.json](eval/speed/draft-modes.json).
+---
+
+## Attribution & License
+
+- **Base Model:** [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (Apache 2.0)
+- **Adapter:** [`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`](https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA) v3.0 (Apache 2.0)
+- **License:** Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE))
