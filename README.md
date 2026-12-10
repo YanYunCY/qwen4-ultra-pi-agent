@@ -97,6 +97,19 @@ Tested on AMD Radeon PRO W7900D 48 GiB (`llama-server`, `-fa on -ctk q8_0 -ctv q
 
 All three tiers also passed `reasoning_effort="high"` and `"xhigh"` multi-step logic & number-theory proof checks with clean, loop-free reasoning chains.
 
+### 4. Full GPQA-Diamond (198 Tasks, `xhigh`, Local RTX 4060 8 GiB)
+
+Zero-shot `pass@1` evaluated directly against the model endpoint (bypassing Pi Agent) on **NVIDIA RTX 4060 Laptop 8 GiB + 32 GiB RAM** with Strata `0.1.77` + DFlash2 (`Q4K-Mixed` + `PLE-Q4`, `96K` context, official Qwen4 sampling: `reasoning_effort=xhigh`, `temp=1.0`, `top_p=0.95`, `top_k=20`, `min_p=0`, `pp=0`, `rp=1.0`, `seed=42`; full contamination-free log in [eval/gpqa/diamond-198-xhigh-q4k-mixed-2026-12-10.md](eval/gpqa/diamond-198-xhigh-q4k-mixed-2026-12-10.md) & [JSON](eval/gpqa/diamond-198-xhigh-q4k-mixed-2026-12-10.json)):
+
+| Scope / Domain | All Items (198) | Naturally Completed *(No 48K Cap)* | Hit Strata 48K Guard | Throughput & Stability |
+| :--- | :---: | :---: | :---: | :--- |
+| **Overall GPQA-Diamond** | **`84.34%` (167/198)** | **`87.57%` (162/185)** | `38.5%` (5/13) | **`82.8 tok/s`** mean (`115.9` peak) · `1.53M` tok in `5.39 h` · `0` errors |
+| **Physics** | **`95.3%` (82/86)** | **`95.3%` (81/85)** | `1/1` | Up from `90.7%` (78/86) on legacy v0.1.0 |
+| **Chemistry** | `80.6%` (75/93) | **`85.5%` (71/83)** | `4/10` | `10` long organic synthesis items hit the 48K reasoning guard |
+| **Biology** | `52.6%` (10/19) | `58.8%` (10/17) | `0/2` | Known domain trade-off of `Pi-Agent-LoRA v3.0` + coding-focused `imatrix` + `PLE-Q4` |
+
+*Honest note vs Stock BF16 references (`86.9%` HF community / `88.72%` ISTA-DASLab 3-run `xhigh` uncapped):* On naturally completed items without Strata's 96K-context `49,152`-token reasoning cap, `Q4K-Mixed` reaches **`87.57%`** (`-1.15%` vs Stock BF16) with **`95.3%` Physics**. The overall `84.34%` gap comes from `13` items hitting the 48K cap (`8` errors) and Biology (`52.6%`) reflecting the coding-specialized LoRA & `imatrix` calibration — both targeted in our upcoming **v4** full-256-expert balanced release.
+
 ---
 
 ## Verified Speed Benchmarks (Cloud 48GB & Local RTX 4060 8GB)
