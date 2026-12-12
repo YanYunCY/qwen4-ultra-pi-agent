@@ -4,6 +4,8 @@
 
 # Qwen4-35B-A3B Pi-Agent v3（BF16 融合 · 分层混合量化 GGUF）
 
+> **v4 预览版（2026-12-12）：** Standard + Uncensored 双线，全专家 imatrix，按实测 KL 选配方。Q4K：KL 0.0204（对 v4 BF16），BFCL 363/400，HumanEval+ 147/164，GPQA-Diamond 补测修正 175/198（严格 64K 为 171/198）。详见 [docs/V4.md](docs/V4.md) · 下载：[Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
+
 基于官方 [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) 与 [`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v3.0)](https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA)，采用 **离线 FP32 → BF16 精确融合 + 250-chunk 无泄漏中英/思考均衡 `imatrix` 分层混合量化** 构建的独立 GGUF 权重。
 
 每份独立的 `--no-ple --no-nextn` GGUF **同时原生通吃 `llama.cpp`（`--ple -lzm on`）与 Strata（`qwen4_split_gguf.py` + `iq_pack.py --compat-bf16`）**，路由专家零重采样复用。

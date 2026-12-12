@@ -1,0 +1,83 @@
+{
+ "reference": "v4-Standard BF16 (same PLE Q8 sidecar)",
+ "protocol": "llama-perplexity --kl-divergence, ctx 512, 12 chunks per domain",
+ "weights": {
+  "wiki": 0.25,
+  "code": 0.35,
+  "stem": 0.4
+ },
+ "results": {
+  "Standard-Q4K": {
+   "wiki": 0.040212,
+   "wiki_top1_pct": 90.915,
+   "code": 0.00669,
+   "code_top1_pct": 98.17,
+   "stem": 0.020028,
+   "stem_top1_pct": 94.248,
+   "weighted": 0.020406
+  },
+  "Standard-Q4": {
+   "wiki": 0.024978,
+   "wiki_top1_pct": 92.81,
+   "code": 0.004761,
+   "code_top1_pct": 98.007,
+   "stem": 0.013432,
+   "stem_top1_pct": 95.163,
+   "weighted": 0.013284
+  },
+  "Standard-IQ3": {
+   "wiki": 0.073996,
+   "wiki_top1_pct": 88.66,
+   "code": 0.01341,
+   "code_top1_pct": 97.059,
+   "stem": 0.035344,
+   "stem_top1_pct": 92.451,
+   "weighted": 0.03733
+  },
+  "Standard-Q6": {
+   "wiki": 0.010951,
+   "wiki_top1_pct": 94.967,
+   "code": 0.002261,
+   "code_top1_pct": 98.791,
+   "stem": 0.006752,
+   "stem_top1_pct": 96.078,
+   "weighted": 0.00623
+  },
+  "Uncensored-Q4K": {
+   "wiki": 0.043315,
+   "wiki_top1_pct": 90.588,
+   "code": 0.007265,
+   "code_top1_pct": 98.072,
+   "stem": 0.021352,
+   "stem_top1_pct": 93.431,
+   "weighted": 0.021912
+  },
+  "Uncensored-Q4": {
+   "wiki": 0.027534,
+   "wiki_top1_pct": 92.386,
+   "code": 0.00526,
+   "code_top1_pct": 97.908,
+   "stem": 0.015048,
+   "stem_top1_pct": 94.739,
+   "weighted": 0.014744
+  },
+  "Uncensored-IQ3": {
+   "wiki": 0.074607,
+   "wiki_top1_pct": 87.843,
+   "code": 0.013158,
+   "code_top1_pct": 97.255,
+   "stem": 0.03669,
+   "stem_top1_pct": 92.745,
+   "weighted": 0.037933
+  },
+  "Uncensored-Q6": {
+   "wiki": 0.014101,
+   "wiki_top1_pct": 94.346,
+   "code": 0.002888,
+   "code_top1_pct": 98.627,
+   "stem": 0.008388,
+   "stem_top1_pct": 95.523,
+   "weighted": 0.007891
+  }
+ }
+}

@@ -1,0 +1,13 @@
+# Qwen4-35B-A3B Pi-Agent v4 Mixed-Precision GGUF checksums (2026-12-12)
+9f1f3f0f6519182abc160f0dd041658fa5f40bb8dffab27e7295619d56b82e1d  Qwen4-35B-A3B-v4-Standard-IQ3-Mixed.gguf
+e97d54bd1da0d1535c1e850645700a94e9617c5e87934e0ea0583a502503dbf4  Qwen4-35B-A3B-v4-Standard-Q4K-Mixed.gguf
+6a994a1355ffc732fd2794d3f777dfe72d18105210c2cd4bd70dae5095d0f766  Qwen4-35B-A3B-v4-Standard-Q4-Mixed.gguf
+1a71f2da70125ed03282faddd16d201f249bb767f875c765ddd559d932f84b9c  Qwen4-35B-A3B-v4-Standard-Q6-Mixed.gguf
+e37b394d5265ca330900e45efe62c72e7c42f3f09d753e4b02c86d681c442ac1  Qwen4-35B-A3B-v4-Uncensored-IQ3-Mixed.gguf
+0d53e58acbe16cad52ed119085aaee2d52f7ed7afc99968b090c9978c3c964bc  Qwen4-35B-A3B-v4-Uncensored-Q4K-Mixed.gguf
+73c739773a9408438a929d8e27aced05f67abc785af4629e46d16088b2d1a2f2  Qwen4-35B-A3B-v4-Uncensored-Q4-Mixed.gguf
+b751ffba6fd28391573dd83c64b947ce716cf25b548d244bbabe01a77c028070  Qwen4-35B-A3B-v4-Uncensored-Q6-Mixed.gguf
+
+# Shared upstream PLE sidecars (unchanged from v3)
+2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60  Qwen4-35B-A3B-PLE-Q4.gguf
+d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56  Qwen4-35B-A3B-PLE-Q8_0.gguf
