@@ -30,22 +30,49 @@
    148,
    186
   ],
-  "recheck": "pending",
+  "recheck": {
+   "method": "questions that used >=60K of the 64K thinking budget were re-run once on cloud llama.cpp (W7900D, MTP n=3, PLE Q8) with a 110K thinking / 120K output budget; the re-run result replaces the 64K result",
+   "flips_wrong_to_right": [
+    82,
+    186
+   ],
+   "flips_right_to_wrong": []
+  },
   "domains": {
    "Physics": {
     "strict": 80,
+    "adjusted": 80,
     "total": 86
    },
    "Chemistry": {
     "strict": 79,
+    "adjusted": 81,
     "total": 93
    },
    "Biology": {
     "strict": 12,
+    "adjusted": 12,
     "total": 19
    }
   },
-  "note": "Per-question metadata only. Question text, choices and model outputs are not published (gated dataset)."
+  "note": "Per-question metadata only. Question text, choices and model outputs are not published (gated dataset).",
+  "rechecked": [
+   9,
+   16,
+   33,
+   80,
+   82,
+   121,
+   128,
+   146,
+   148,
+   186
+  ],
+  "recheck_adjusted": {
+   "correct": 173,
+   "pct": 87.37
+  },
+  "adjusted_only_flips_needing_over_64k": 173
  },
  "items": [
   {
@@ -172,7 +199,13 @@
    "prompt_tokens": 283,
    "completion_tokens": 61899,
    "elapsed_s": 756.46,
-   "tok_s": 81.8
+   "tok_s": 81.8,
+   "recheck": {
+    "pred": "A",
+    "correct": true,
+    "finish_reason": "stop",
+    "completion_tokens": 110005
+   }
   },
   {
    "q": 10,
@@ -270,7 +303,13 @@
    "prompt_tokens": 242,
    "completion_tokens": 61986,
    "elapsed_s": 813.8,
-   "tok_s": 76.2
+   "tok_s": 76.2,
+   "recheck": {
+    "pred": "A",
+    "correct": true,
+    "finish_reason": "stop",
+    "completion_tokens": 27895
+   }
   },
   {
    "q": 17,
@@ -508,7 +547,13 @@
    "prompt_tokens": 338,
    "completion_tokens": 61773,
    "elapsed_s": 735.38,
-   "tok_s": 84.0
+   "tok_s": 84.0,
+   "recheck": {
+    "pred": "C",
+    "correct": true,
+    "finish_reason": "stop",
+    "completion_tokens": 51944
+   }
   },
   {
    "q": 34,
@@ -1166,7 +1211,13 @@
    "prompt_tokens": 142,
    "completion_tokens": 61462,
    "elapsed_s": 698.73,
-   "tok_s": 88.0
+   "tok_s": 88.0,
+   "recheck": {
+    "pred": "A",
+    "correct": false,
+    "finish_reason": "stop",
+    "completion_tokens": 110564
+   }
   },
   {
    "q": 81,
@@ -1194,7 +1245,13 @@
    "prompt_tokens": 818,
    "completion_tokens": 61540,
    "elapsed_s": 736.62,
-   "tok_s": 83.5
+   "tok_s": 83.5,
+   "recheck": {
+    "pred": "A",
+    "correct": true,
+    "finish_reason": "stop",
+    "completion_tokens": 110464
+   }
   },
   {
    "q": 83,
@@ -1740,7 +1797,13 @@
    "prompt_tokens": 315,
    "completion_tokens": 61951,
    "elapsed_s": 758.52,
-   "tok_s": 81.7
+   "tok_s": 81.7,
+   "recheck": {
+    "pred": "A",
+    "correct": true,
+    "finish_reason": "stop",
+    "completion_tokens": 27371
+   }
   },
   {
    "q": 122,
@@ -1838,7 +1901,13 @@
    "prompt_tokens": 2812,
    "completion_tokens": 61462,
    "elapsed_s": 459.52,
-   "tok_s": 133.8
+   "tok_s": 133.8,
+   "recheck": {
+    "pred": "A",
+    "correct": false,
+    "finish_reason": "stop",
+    "completion_tokens": 110264
+   }
   },
   {
    "q": 129,
@@ -2090,7 +2159,13 @@
    "prompt_tokens": 319,
    "completion_tokens": 61462,
    "elapsed_s": 811.99,
-   "tok_s": 75.7
+   "tok_s": 75.7,
+   "recheck": {
+    "pred": "B",
+    "correct": false,
+    "finish_reason": "stop",
+    "completion_tokens": 110651
+   }
   },
   {
    "q": 147,
@@ -2118,7 +2193,13 @@
    "prompt_tokens": 250,
    "completion_tokens": 61613,
    "elapsed_s": 880.29,
-   "tok_s": 70.0
+   "tok_s": 70.0,
+   "recheck": {
+    "pred": "A",
+    "correct": false,
+    "finish_reason": "stop",
+    "completion_tokens": 66622
+   }
   },
   {
    "q": 149,
@@ -2650,7 +2731,13 @@
    "prompt_tokens": 224,
    "completion_tokens": 61815,
    "elapsed_s": 859.58,
-   "tok_s": 71.9
+   "tok_s": 71.9,
+   "recheck": {
+    "pred": "B",
+    "correct": true,
+    "finish_reason": "stop",
+    "completion_tokens": 81396
+   }
   },
   {
    "q": 187,
