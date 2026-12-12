@@ -11,3 +11,9 @@ b751ffba6fd28391573dd83c64b947ce716cf25b548d244bbabe01a77c028070  Qwen4-35B-A3B-
 # Shared upstream PLE sidecars (unchanged from v3)
 2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60  Qwen4-35B-A3B-PLE-Q4.gguf
 d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56  Qwen4-35B-A3B-PLE-Q8_0.gguf
+
+# v4.1 Uncensored (2026-12-13)
+303122946913623178bdfa30731b30b2c37d4e0f8119e071e70a190ca013fbab  Qwen4-35B-A3B-v4.1-Uncensored-IQ3-Mixed.gguf
+81f8014e5807c5ae9928a3cb21560f546e501842bb9d4ed29470142c8df7241b  Qwen4-35B-A3B-v4.1-Uncensored-Q4K-Mixed.gguf
+2fd4b1077d21cd90ac9d74a6d07989a905fbc8a6f7afdf24469cc107ea684d3c  Qwen4-35B-A3B-v4.1-Uncensored-Q4-Mixed.gguf
+43ef2366df7e93a4e9aa57311a106e0f02e6b061751a4ff1968eb9ed50d9aeb1  Qwen4-35B-A3B-v4.1-Uncensored-Q6-Mixed.gguf
