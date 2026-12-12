@@ -1,0 +1,25 @@
+{
+  "elapsed_s": 347.5,
+  "groups": {
+    "parallel": {
+      "pass": 187,
+      "valid": 200,
+      "pct": 93.5,
+      "errors": 0,
+      "length": 0
+    },
+    "parallel_multiple": {
+      "pass": 179,
+      "valid": 200,
+      "pct": 89.5,
+      "errors": 0,
+      "length": 0
+    }
+  },
+  "total": {
+    "pass": 366,
+    "valid": 400,
+    "pct": 91.5,
+    "errors": 0
+  }
+}

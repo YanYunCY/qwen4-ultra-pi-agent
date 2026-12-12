@@ -1,0 +1,55 @@
+{
+ "reference": "Stock Qwen4-35B-A3B BF16 (no LoRA), same PLE Q8 sidecar, same texts/protocol as eval/kl/v4/kl_summary.json",
+ "notes": {
+  "unsloth_*": "two-shard files; shard 2 is Unsloth's own PLE table, used as shipped",
+  "ista_GSQ-RCO-IQ3_S": "shard 2 (PLE table) is not downloadable from ModelScope; measured with the PLE Q8 sidecar",
+  "stock_plain_Q4_K_M": "llama-quantize Q4_K_M default recipe, no imatrix, built from Stock BF16"
+ },
+ "results": {
+  "ista_GSQ-RCO-IQ3_S": {
+   "wiki": 0.132054,
+   "wiki_top1_pct": 85.556,
+   "code": 0.022409,
+   "code_top1_pct": 96.699,
+   "stem": 0.053838,
+   "stem_top1_pct": 91.144,
+   "weighted": 0.062392
+  },
+  "stock_plain_Q4_K_M": {
+   "wiki": 0.135392,
+   "wiki_top1_pct": 84.15,
+   "code": 0.038806,
+   "code_top1_pct": 95.425,
+   "stem": 0.080764,
+   "stem_top1_pct": 89.673,
+   "weighted": 0.079736
+  },
+  "unsloth_UD-IQ3_XXS": {
+   "wiki": 0.102685,
+   "wiki_top1_pct": 86.569,
+   "code": 0.018892,
+   "code_top1_pct": 96.275,
+   "stem": 0.043906,
+   "stem_top1_pct": 91.34,
+   "weighted": 0.049846
+  },
+  "unsloth_UD-Q4_K_M": {
+   "wiki": 0.052229,
+   "wiki_top1_pct": 91.046,
+   "code": 0.010591,
+   "code_top1_pct": 97.418,
+   "stem": 0.02142,
+   "stem_top1_pct": 94.216,
+   "weighted": 0.025332
+  },
+  "unsloth_UD-Q4_K_XL": {
+   "wiki": 0.045576,
+   "wiki_top1_pct": 90.621,
+   "code": 0.010102,
+   "code_top1_pct": 97.516,
+   "stem": 0.022673,
+   "stem_top1_pct": 93.366,
+   "weighted": 0.023999
+  }
+ }
+}

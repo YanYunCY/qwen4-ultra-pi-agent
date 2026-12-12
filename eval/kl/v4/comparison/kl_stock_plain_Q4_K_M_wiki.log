@@ -1,0 +1,62 @@
+0.16.700.671 W resolve_fused_ops: layer 3 is assigned to device ROCm0 but Flash Attention over K/V rows is assigned to device CPU (usually due to missing support)
+0.16.700.675 W resolve_fused_ops: Flash Attention over K/V rows not supported, set to disabled
+0.16.751.939 I cmn          init: llama threadpool init, n_threads = 16
+0.17.102.839 I 
+0.17.103.006 I system_info: n_threads = 16 (n_threads_batch = 16) / 128 | ROCm : NO_VMM = 1 | FA_QUANTS = q4_0-q4_0,q8_0-q8_0,f16-f16,bf16-bf16,f8_e4m3-f8_e4m3 | CPU : SSE3 = 1 | SSSE3 = 1 | AVX = 1 | AVX2 = 1 | F16C = 1 | FMA = 1 | BMI2 = 1 | AVX512 = 1 | AVX512_VBMI = 1 | AVX512_VNNI = 1 | AVX512_BF16 = 1 | LLAMAFILE = 1 | OPENMP = 1 | REPACK = 1 | 
+0.17.292.409 I kl_divergence: computing over 12 chunks, n_ctx=512, batch_size=512, n_seq=1
+0.18.441.759 I kl_divergence: 1.15 seconds per pass - ETA 0.22 minutes
+
+chunk             PPL               ln(PPL(Q)/PPL(base))          KL Divergence              Δp RMS            Same top p
+   1       4.1387 ±    0.5963       0.01311 ±    0.03474       0.12548 ±    0.01929     9.969 ±  1.641 %    85.882 ±  2.185 %
+   2       4.7549 ±    0.4931       0.04563 ±    0.02507       0.11542 ±    0.01393    10.151 ±  1.388 %    86.667 ±  1.507 %
+   3       5.4838 ±    0.4919       0.03689 ±    0.02387       0.13218 ±    0.01097    10.916 ±  1.024 %    85.098 ±  1.288 %
+   4       6.1023 ±    0.4793       0.02732 ±    0.02076       0.13246 ±    0.00919    11.009 ±  0.845 %    84.510 ±  1.133 %
+   5       6.2895 ±    0.4380       0.02337 ±    0.01852       0.13280 ±    0.00805    11.160 ±  0.758 %    84.863 ±  1.004 %
+   6       6.5708 ±    0.4217       0.02885 ±    0.01737       0.14241 ±    0.00798    10.940 ±  0.657 %    84.248 ±  0.932 %
+   7       6.8003 ±    0.4105       0.02563 ±    0.01614       0.13605 ±    0.00711    10.425 ±  0.594 %    83.810 ±  0.872 %
+   8       7.5829 ±    0.4449       0.01968 ±    0.01510       0.13212 ±    0.00643    10.079 ±  0.549 %    83.922 ±  0.813 %
+   9       8.1128 ±    0.4509       0.01961 ±    0.01405       0.12767 ±    0.00577     9.709 ±  0.508 %    84.009 ±  0.765 %
+  10       8.0406 ±    0.4216       0.01554 ±    0.01327       0.12649 ±    0.00565     9.773 ±  0.503 %    84.275 ±  0.721 %
+  11       8.0670 ±    0.4018       0.01792 ±    0.01249       0.12679 ±    0.00545     9.682 ±  0.472 %    84.242 ±  0.688 %
+  12       8.3532 ±    0.4081       0.02231 ±    0.01235       0.13539 ±    0.00564     9.781 ±  0.445 %    84.150 ±  0.660 %
+
+====== Perplexity statistics ======
+Mean PPL(Q)                   :   8.353241 ±   0.408051
+Mean PPL(base)                :   8.168964 ±   0.400406
+Cor(ln(PPL(Q)), ln(PPL(base))):  96.81%
+Mean ln(PPL(Q)/PPL(base))     :   0.022308 ±   0.012352
+Mean PPL(Q)/PPL(base)         :   1.022558 ±   0.012631
+Mean PPL(Q)-PPL(base)         :   0.184277 ±   0.102313
+
+====== KL divergence statistics ======
+Mean    KLD:   0.135392 ±   0.005638
+Maximum KLD:   4.570978
+99.9%   KLD:   3.682440
+99.0%   KLD:   1.451297
+95.0%   KLD:   0.539932
+90.0%   KLD:   0.293434
+Median  KLD:   0.051680
+10.0%   KLD:   0.001104
+ 5.0%   KLD:   0.000167
+ 1.0%   KLD:   0.000009
+ 0.1%   KLD:   0.000000
+Minimum KLD:  -0.000005
+
+====== Token probability statistics ======
+Mean    Δp: -1.043 ± 0.176 %
+Maximum Δp: 80.283%
+99.9%   Δp: 66.637%
+99.0%   Δp: 23.906%
+95.0%   Δp:  9.993%
+90.0%   Δp:  5.729%
+75.0%   Δp:  0.887%
+Median  Δp: -0.014%
+25.0%   Δp: -2.334%
+10.0%   Δp: -8.565%
+ 5.0%   Δp: -14.502%
+ 1.0%   Δp: -35.323%
+ 0.1%   Δp: -79.744%
+Minimum Δp: -96.086%
+RMS Δp    :  9.781 ± 0.445 %
+Same top p: 84.150 ± 0.660 %
+

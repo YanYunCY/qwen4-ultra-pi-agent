@@ -1,0 +1,62 @@
+{
+ "label": "v4_unc_q4k",
+ "model": "qwen4-35b-a3b-pi-agent-v4-Uncensored-Q4K-Mixed",
+ "summary": {
+  "zh_chat": {
+   "median_tok_s": 74.31,
+   "median_ttft": 0.073,
+   "prompt_tokens": 59,
+   "prefill_tps": null,
+   "peak_vram_mib": 7146,
+   "tool_calls": null
+  },
+  "code": {
+   "median_tok_s": 98.31,
+   "median_ttft": 0.088,
+   "prompt_tokens": 61,
+   "prefill_tps": null,
+   "peak_vram_mib": 7134,
+   "tool_calls": null
+  },
+  "thinking": {
+   "median_tok_s": 97.75,
+   "median_ttft": 0.197,
+   "prompt_tokens": 70,
+   "prefill_tps": null,
+   "peak_vram_mib": 7134,
+   "tool_calls": null
+  },
+  "tool_parallel": {
+   "median_tok_s": 68.36,
+   "median_ttft": 0.185,
+   "prompt_tokens": 365,
+   "prefill_tps": null,
+   "peak_vram_mib": 7132,
+   "tool_calls": 6
+  },
+  "ctx32k": {
+   "median_tok_s": 62.08,
+   "median_ttft": 24.825,
+   "prompt_tokens": 26203,
+   "prefill_tps": 1055.5,
+   "peak_vram_mib": 7458,
+   "tool_calls": null
+  },
+  "ctx64k": {
+   "median_tok_s": 62.16,
+   "median_ttft": 35.509,
+   "prompt_tokens": 56058,
+   "prefill_tps": 1578.7,
+   "peak_vram_mib": 7570,
+   "tool_calls": null
+  },
+  "ctx90k": {
+   "median_tok_s": 64.19,
+   "median_ttft": 49.229,
+   "prompt_tokens": 78457,
+   "prefill_tps": 1593.7,
+   "peak_vram_mib": 7534,
+   "tool_calls": null
+  }
+ }
+}

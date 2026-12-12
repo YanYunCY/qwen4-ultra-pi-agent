@@ -4,7 +4,7 @@
 
 # Qwen4-35B-A3B Pi-Agent v3 (BF16-Merged Mixed-Precision GGUF)
 
-> **v4 preview (2026-12-12):** Standard + Uncensored tracks, full-expert imatrix, recipes picked by measured KL. Q4K: KL 0.0204 (vs v4 BF16), BFCL 363/400, HumanEval+ 147/164, GPQA-Diamond 175/198 recheck-adjusted (171/198 strict 64K). Details: [docs/V4.md](docs/V4.md) · Downloads: [Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
+> **v4 preview (2026-12-12):** Standard + Uncensored tracks, full-expert imatrix, recipes picked by measured KL. Q4K: KL 0.0204 (vs v4 BF16), BFCL 363/400, HumanEval+ 147/164, 4060 laptop 61–97 tok/s, lower KL than Unsloth UD-Q4_K_XL at 4.8 GiB smaller, GPQA-Diamond 175/198 recheck-adjusted (171/198 strict 64K). Details: [docs/V4.md](docs/V4.md) · Downloads: [Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
 
 Architecture-aware, leak-free `imatrix`-calibrated mixed-precision GGUF quantizations of **`Qwen/Qwen4-35B-A3B`** with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v3.0)** merged offline in **FP32 → BF16** prior to first-time quantization.
 

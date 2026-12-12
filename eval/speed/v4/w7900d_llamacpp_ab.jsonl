@@ -1,0 +1,7 @@
+{"tag": "A_q8kv_mtp3", "short": {"ctx": 31, "prefill_tps": 59.9, "decode_tps": 132.4, "n": 1024, "draft_acc": 0.769}, "long": {"ctx": 54997, "prefill_tps": 1726.7, "decode_tps": 89.5, "n": 512, "draft_acc": 0.651}}
+{"tag": "B_f16kv_mtp3", "short": {"ctx": 31, "prefill_tps": 71.6, "decode_tps": 136.3, "n": 1024, "draft_acc": 0.77}, "long": {"ctx": 54997, "prefill_tps": 1774.2, "decode_tps": 100.8, "n": 512, "draft_acc": 0.686}}
+{"tag": "C_wmma_f16kv_mtp3", "short": {"ctx": 31, "prefill_tps": 72.9, "decode_tps": 137.4, "n": 1024, "draft_acc": 0.77}, "long": {"ctx": 54997, "prefill_tps": 1777.2, "decode_tps": 101.3, "n": 512, "draft_acc": 0.686}}
+{"tag": "D_wmma_q8kv_mtp3", "short": {"ctx": 31, "prefill_tps": 59.7, "decode_tps": 134.2, "n": 1024, "draft_acc": 0.769}, "long": {"ctx": 54997, "prefill_tps": 1762.5, "decode_tps": 91.3, "n": 512, "draft_acc": 0.651}}
+{"tag": "E_wmma_f16kv_nospec", "short": {"ctx": 31, "prefill_tps": 67.1, "decode_tps": 72.5, "n": 1024, "draft_acc": 0.0}, "long": {"ctx": 54997, "prefill_tps": 1809.9, "decode_tps": 60.9, "n": 512, "draft_acc": 0.0}}
+{"tag": "F_wmma_f16kv_mtp2", "short": {"ctx": 31, "prefill_tps": 76.0, "decode_tps": 117.5, "n": 1024, "draft_acc": 0.79}, "long": {"ctx": 54997, "prefill_tps": 1778.8, "decode_tps": 90.4, "n": 512, "draft_acc": 0.742}}
+{"tag": "G_wmma_f16kv_mtp4", "short": {"ctx": 31, "prefill_tps": 75.6, "decode_tps": 118.4, "n": 1024, "draft_acc": 0.606}, "long": {"ctx": 54997, "prefill_tps": 1777.6, "decode_tps": 94.9, "n": 512, "draft_acc": 0.598}}
