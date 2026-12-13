@@ -44,6 +44,19 @@ $env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'
 - **Sustained Long-Session Prefill (RTX 4060 8 GB):** up to **`1,206–1,833 tok/s`** on 4K–42K tool outputs, cache-hit TTFT **`0.17–0.33 s`**.
 - **Recommended Thinking Level:** use **`reasoning_effort="high"`** for daily coding (or `"low"` for quick edits) — `"xhigh"` can overthink on routine tasks and burn 20K–30K tokens in a single turn.
 
+### v4.2-Uncensored RTX 4060 8 GB + 32 GB RAM Measured Sweep (`Q4K` 18.22 GiB vs `IQ3` 15.43 GiB)
+
+Because v4/v4.2 `Q4K-Mixed` (`18.22 GiB`) holds slightly higher precision layers than v3 (`17.76 GiB`), use **`STRATA_RESIDENT_HEADROOM_GIB=4.5`** (with `~23 GB` free RAM at launch) for `0` expert disk reads, and **do NOT add `--vram-reserve-mib 832`** (measured `-10.2 tok/s` penalty). Full JSON: [`eval/speed/v4/rtx4060_v42_sweep.json`](../eval/speed/v4/rtx4060_v42_sweep.json).
+
+| Config | Avg tok/s | ZH | Code | Thinking (`high`) | Tool | Pinned Experts | Disk Blobs | Free RAM | Peak VRAM |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **`v4.2 Q4K` 64K (`HEADROOM=4.5`, no VR)** | **75.6** | 67.1 | **89.5** | **88.2** | **57.7** | 15.11 GiB | **0** | 4.86 GB | 6,892 MiB |
+| **`v4.2 Q4K` 96K (`HEADROOM=4.5`, no VR)** | **72.0** | 62.8 | **82.0** | **86.5** | 56.5 | 15.21 GiB | **0** | 5.28 GB | 6,911 MiB |
+| **`v4.2 IQ3` 96K (`HEADROOM=5.5`, no VR)** | 68.1 | 61.9 | 73.2 | 83.7 | 53.7 | 12.53 GiB | **0** | **7.80 GB** | 7,100 MiB |
+| `v4.2 Q4K` 96K + `--vram-reserve-mib 832` | 61.8 | 52.5 | 68.5 | 69.9 | 56.3 | 15.21 GiB | 0 | 4.66 GB | 7,053 MiB |
+
+- **On-Demand Auto-Load / Idle-Unload Proxy:** [`scripts/strata-ondemand-proxy.cjs`](../scripts/strata-ondemand-proxy.cjs) provides an Ollama-style OpenAI-compatible local proxy (`0` idle VRAM/RAM; auto-loads Strata on first request and unloads after `LLAMA_IDLE_MIN` idle minutes).
+
 ---
 
 ## Hardware Tier Sizing
@@ -55,9 +68,9 @@ $env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'
 | **24 GB VRAM** (RTX 3090/4090) | **`Q4-Mixed` (20.08 GiB)** *(or `Q4K-Mixed` for 256K)* | `PLE-Q4` or `PLE-Q8_0` | 100% of `Q4-Mixed` resident in VRAM; `Q4K-Mixed` runs 256K in `23.0 GiB` |
 | **32–48 GB VRAM** (RTX 5090 / W7900D) | **`Q6-Mixed` (26.15 GiB)** | `PLE-Q8_0.gguf` | Near-BF16 lossless (`0.0028–0.0050` KL), 256K context in `31.5 GiB` VRAM |
 
-Verify any downloaded GGUF against [SHA256SUMS](../SHA256SUMS):
+Verify any downloaded GGUF against [SHA256SUMS-v4](../SHA256SUMS-v4) (or legacy v3 [SHA256SUMS](../SHA256SUMS)):
 ```powershell
-Get-FileHash -Algorithm SHA256 D:\Models\Qwen4-35B-A3B-Pi-Agent-v3-Q4K-Mixed.gguf
+Get-FileHash -Algorithm SHA256 D:\Models\Qwen4-35B-A3B-v4.2-Uncensored-Q4K-Mixed.gguf
 ```
 
 ---
@@ -69,8 +82,8 @@ $py    = "$env:LOCALAPPDATA\Strata\terminal\0.1.78\python\python.exe"
 $tools = "$env:LOCALAPPDATA\Strata\terminal\0.1.78\tools"
 
 # 1. One-time zero-requantize pack (~40s; zero expert duplication)
-& $py "$tools\qwen4_split_gguf.py" --gguf D:\Models\Qwen4-35B-A3B-Pi-Agent-v3-Q4K-Mixed.gguf --out D:\Models\q4k-mixed-strata\trunk40.gguf
-& $py "$tools\iq_pack.py" --gguf D:\Models\q4k-mixed-strata\trunk40.gguf --out D:\Models\q4k-mixed-strata\pack --compat-bf16
+& $py "$tools\qwen4_split_gguf.py" --gguf D:\Models\Qwen4-35B-A3B-v4.2-Uncensored-Q4K-Mixed.gguf --out D:\Models\v42-q4k-unc-strata\trunk40.gguf
+& $py "$tools\iq_pack.py" --gguf D:\Models\v42-q4k-unc-strata\trunk40.gguf --out D:\Models\v42-q4k-unc-strata\pack --compat-bf16
 
 # 2. Pack MTP sidecar (provides draft_vocab.bin + optional MTP mode) and DFlash2 pack
 & $py "$tools\qwen4_mtp_rt.py" --gguf D:\qwen4-q4\mtp-Qwen4-35B-A3B-Q8_0.gguf --out D:\Models\q4-mixed-strata\mtp-rt-iq4nl --experts iq4_nl

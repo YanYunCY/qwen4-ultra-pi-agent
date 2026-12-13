@@ -7,16 +7,17 @@ Each released GGUF is a standalone `--no-ple --no-nextn` file compatible with bo
 Requires a `llama.cpp` build with native `qwen4exp`, `--ple`, and `-lzm on` support (tested on commit `d264076`).
 
 ```bash
-# Full GPU offload + Q8 PLE + MTP speculative decoding (64K / 256K supported)
+# Full GPU offload + Q8 PLE + MTP n=3 + f16 KV (fastest on 48 GB GPUs: 137.4 tok/s short / 101.3 tok/s @ 55K)
 llama-server \
-  -m /path/to/Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf \
+  -m /path/to/Qwen4-35B-A3B-v4.2-Uncensored-Q4-Mixed.gguf \
   --ple /path/to/Qwen4-35B-A3B-PLE-Q8_0.gguf \
   -lzm on -ngl 999 -fa on \
-  -ctk q8_0 -ctv q8_0 -c 65536 -np 1 -t 8 --jinja \
-  --spec-type draft-mtp --spec-draft-n-max 2 --spec-draft-p-min 0 \
-  -md /path/to/mtp-Qwen4-35B-A3B-Q8_0.gguf -ctkd q8_0 -ctvd q8_0 \
+  -ctk f16 -ctv f16 -c 131072 -np 1 -t 8 --jinja \
+  --spec-type draft-mtp --spec-draft-n-max 3 --spec-draft-p-min 0 \
+  -md /path/to/mtp-Qwen4-35B-A3B-Q8_0.gguf -ctkd f16 -ctvd f16 \
   --host 127.0.0.1 --port 8081
 ```
+*(Swap in `v4-Standard-Q4-Mixed.gguf` or `Q6-Mixed.gguf` as needed; on 48 GB cards `f16` KV is 13% faster than `q8_0` at 55K context.)*
 
 - Swap `Q4-Mixed.gguf` for `Q6-Mixed.gguf` on 32–48 GB GPUs for near-lossless fidelity (`0.0028–0.0050` KL vs BF16; 256K uses ~31.5 GiB VRAM).
 - Omit the `--spec-type draft-mtp ...` flags if running without MTP (`~65–72 tok/s` bare on W7900D; `~85–127 tok/s` with MTP).
@@ -28,7 +29,7 @@ Convert the GGUF once into a zero-requantize Strata native pack (takes ~40 secon
 ```bash
 # 1. Split merged llama.cpp tensors into Strata 40-layer trunk layout (byte-exact slices)
 python tools/qwen4_split_gguf.py \
-  --gguf /path/to/Qwen4-35B-A3B-Pi-Agent-v3-Q4-Mixed.gguf \
+  --gguf /path/to/Qwen4-35B-A3B-v4.2-Uncensored-Q4-Mixed.gguf \
   --out  /path/to/strata-q4/trunk40.gguf
 
 # 2. Build native dense index (experts stay in trunk40.gguf, zero duplication)

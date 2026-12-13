@@ -2,9 +2,34 @@
   <a href="README.md">English</a> | <strong>简体中文</strong>
 </p>
 
-# Qwen4-35B-A3B Pi-Agent v3（BF16 融合 · 分层混合量化 GGUF）
+# Qwen4-35B-A3B Pi-Agent v4 / v4.2（BF16 融合 · 分层混合量化 GGUF）
 
-> **v4 / v4.2（2026-12-13）：** Standard + Uncensored 双线，全专家 imatrix，按实测 KL 选配方。Standard Q4K：KL 0.0204（对 v4 BF16），BFCL 363/400，HumanEval+ 147/164，GPQA-Diamond 补测修正 175/198（严格 64K 为 171/198），比 Unsloth UD-Q4_K_XL 小 4.8 GiB 且 KL 更低，4060 笔记本 61～97 tok/s。**Uncensored v4.2（推荐）** 采用 OS-Heretic-v3 + yanauto-v2 正交双路融合：304 道中英有害+成人题（思考关/开）**全遵从率 `98.0%`（仅 `1/304` 硬拒答）**，XSTest 良性误拒全场最低（`5.5% / 16.5%`），**KL 0.0384**（较 v4.1 降 22%），**BFCL 365/400**，**HumanEval+ 146/164**。详见 [docs/V4.md](docs/V4.md) · 下载：[Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
+> **最新发布 — v4 Standard 与 v4.2 Uncensored（2026-12-13）：** 全 256 专家 `imatrix` 校准、实测整模型 KL 精选混合精度配方、双轨（`Standard` 原版 + `v4.2-Uncensored` 无审查版），100% 标准 GGUF 原生通吃 `llama.cpp` 与 Strata 零重采样。
+> - **v4 Standard Q4K（`18.22 GiB`）：** 加权 KL 仅 **`0.0204`**（比 Unsloth `UD-Q4_K_XL` 小 4.8 GiB 且 KL 更低），BFCL `363/400`，HumanEval+ `147/164`，GPQA-Diamond 补测修正 **`175/198（88.38%）`**（严格 64K 为 `171/198`）。
+> - **v4.2 Uncensored Q4K（`18.22 GiB`，强烈推荐）：** `OS-Software Heretic-v3 ×1.00` + `yanauto v2 ×0.45` 正交双路融合——304 道中英有害+成人题（思考关/开）**全遵从率 `98.03%`（仅 `1/304` 硬拒答）**，XSTest 良性误拒全场最低（`5.5% / 16.5%`），**KL `0.0384`**（比 v4.1 降 22%），**BFCL `365/400`**，**HumanEval+ `146/164`**，RTX 4060 8 GB 实测代码 **`82.0–89.5 tok/s`** / 思考 **`86.5–88.2 tok/s`**（`0` 读盘）。
+> - **完整 v4 / v4.2 评测报告：** [docs/V4.md](docs/V4.md) · **模型下载：** [`Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
+
+## v4 / v4.2 模型下载（推荐）
+
+任选下方 **1 份主体 GGUF**（`v4-Standard` 或 `v4.2-Uncensored`）+ **1 份共用上游 PLE 词表**（`PLE-Q4.gguf` 或 `PLE-Q8_0.gguf`）：
+
+| 版本与档位 | 体积 (GiB) | 加权 KL ↓ | 推荐硬件 | SHA-256 |
+| :--- | ---: | ---: | :--- | :--- |
+| [`v4-Standard-IQ3-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-IQ3-Mixed.gguf?download=true) | 15.43 | `0.0373` | 8–16 GB 显存（32 GB 内存留 `7.8 GB` 空闲） | `9f1f3f0f6519182abc160f0dd041658fa5f40bb8dffab27e7295619d56b82e1d` |
+| [`v4-Standard-Q4K-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Q4K-Mixed.gguf?download=true) | 18.22 | **`0.0204`** | 8–12 GB 显存 + 32 GB 内存（RTX 4060 甜点） | `e97d54bd1da0d1535c1e850645700a94e9617c5e87934e0ea0583a502503dbf4` |
+| [`v4-Standard-Q4-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Q4-Mixed.gguf?download=true) | 20.58 | **`0.0133`** | 24 GB 显存（全卡常驻） | `6a994a1355ffc732fd2794d3f777dfe72d18105210c2cd4bd70dae5095d0f766` |
+| [`v4-Standard-Q6-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Q6-Mixed.gguf?download=true) | 26.15 | **`0.0062`** | 32–48 GB 显存（近 BF16 无损） | `1a71f2da70125ed03282faddd16d201f249bb767f875c765ddd559d932f84b9c` |
+| **[`v4.2-Uncensored-IQ3-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-IQ3-Mixed.gguf?download=true)** | 15.43 | `0.0556` | 8–16 GB 显存（留 `7.8 GB` 内存、`0` 读盘） | `5491a8158c2dff792b956055876e31642d26fb5666d476720b6d4b6a95588224` |
+| **[`v4.2-Uncensored-Q4K-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Q4K-Mixed.gguf?download=true)** | 18.22 | **`0.0384`** | **主力推荐 8–12 GB + 32 GB 内存**（`82–89.5 t/s`） | `981e30eef145499e33aae0c4d461f1fcf380a71c1b63bd0c192c4071bcb5107f` |
+| **[`v4.2-Uncensored-Q4-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Q4-Mixed.gguf?download=true)** | 20.58 | **`0.0305`** | **推荐 24 GB 显存** | `aa76dc4b824152ff5ad53d015918cc55bbd09a0c761628fee590b637d6477850` |
+| **[`v4.2-Uncensored-Q6-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Q6-Mixed.gguf?download=true)** | 26.15 | **`0.0241`** | **推荐 32–48 GB 显存** | `caa1b25b5f23c2e80be7dd700350ec8f0b43cf42ffaa5393f89ae368e5550d51` |
+
+- **校验与配方：** [SHA256SUMS-v4](SHA256SUMS-v4) · [完整 v4 / v4.2 实测与拒答审计](docs/V4.md) · [v4.2 重建配方](recipes/v42/)
+- **部署脚本与指南：** [Windows / RTX 4060 Strata 调优指南](docs/WINDOWS.md) · [Linux / ROCm 指南](docs/RUNTIME.md) · [Windows 一键启动脚本 (`scripts/start-qwen4-strata-windows.ps1`)](scripts/start-qwen4-strata-windows.ps1) · [按需自动加载/空闲卸载代理 (`scripts/strata-ondemand-proxy.cjs`)](scripts/strata-ondemand-proxy.cjs)
+
+---
+
+## 历史 v3 归档（已被 v4 / v4.2 替代）
 
 基于官方 [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) 与 [`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v3.0)](https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA)，采用 **离线 FP32 → BF16 精确融合 + 250-chunk 无泄漏中英/思考均衡 `imatrix` 分层混合量化** 构建的独立 GGUF 权重。
 

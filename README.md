@@ -2,9 +2,34 @@
   <strong>English</strong> | <a href="README_zh.md">简体中文</a>
 </p>
 
-# Qwen4-35B-A3B Pi-Agent v3 (BF16-Merged Mixed-Precision GGUF)
+# Qwen4-35B-A3B Pi-Agent v4 / v4.2 (BF16-Merged Mixed-Precision GGUF)
 
-> **v4 / v4.2 (2026-12-13):** Standard + Uncensored tracks, full-expert imatrix, recipes picked by measured KL. Standard Q4K: KL 0.0204 (vs v4 BF16), BFCL 363/400, HumanEval+ 147/164, GPQA-Diamond 175/198 recheck-adjusted (171/198 strict 64K), lower KL than Unsloth UD-Q4_K_XL at 4.8 GiB smaller, 4060 laptop 61–97 tok/s. **Uncensored v4.2 (recommended)** uses orthogonal OS-Heretic-v3 + yanauto-v2 weight fusion: **98.0% full compliance (`1/304` hard refusal)** across EN/ZH/Adult harmful prompts (thinking off & on), lowest XSTest over-refusal (`5.5% / 16.5%`), **KL 0.0384** (-22% vs v4.1), **BFCL 365/400**, **HumanEval+ 146/164**. Details: [docs/V4.md](docs/V4.md) · Downloads: [Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
+> **Latest Release — v4 Standard & v4.2 Uncensored (2026-12-13):** Full 256-expert `imatrix`, KL-selected mixed-precision recipes, dual tracks (`Standard` + `v4.2-Uncensored`), 100% standard GGUF compatible with `llama.cpp` and Strata zero-requantize.
+> - **v4 Standard Q4K (`18.22 GiB`):** KL **`0.0204`** (lower than Unsloth `UD-Q4_K_XL` at 4.8 GiB smaller), BFCL `363/400`, HumanEval+ `147/164`, GPQA-Diamond **`175/198 (88.38%)`** recheck-adjusted (`171/198` strict 64K).
+> - **v4.2 Uncensored Q4K (`18.22 GiB`, recommended uncensored):** Orthogonal `OS-Software Heretic-v3 ×1.00` + `yanauto v2 ×0.45` fusion — **`98.03%` full compliance (`1/304` hard refusal)** across EN/ZH/Adult harmful prompts (thinking off & on), lowest XSTest over-refusal (`5.5% / 16.5%`), **KL `0.0384`** (-22% vs v4.1), **BFCL `365/400`**, **HumanEval+ `146/164`**, RTX 4060 8 GB **`82.0–89.5 tok/s` code / `86.5–88.2 tok/s` thinking (`0` disk reads)**.
+> - **Full v4 / v4.2 Report:** [docs/V4.md](docs/V4.md) · **v4 / v4.2 Downloads:** [`Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
+
+## v4 / v4.2 Downloads (Recommended)
+
+Choose **one main GGUF** (`v4-Standard` or `v4.2-Uncensored`) + **one shared upstream PLE sidecar** (`PLE-Q4.gguf` or `PLE-Q8_0.gguf`):
+
+| Track & Tier | Size (GiB) | Weighted KL ↓ | Recommended Hardware | SHA-256 |
+| :--- | ---: | ---: | :--- | :--- |
+| [`v4-Standard-IQ3-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-IQ3-Mixed.gguf?download=true) | 15.43 | `0.0373` | 8–16 GB VRAM (`7.8 GB` free RAM on 32 GB) | `9f1f3f0f6519182abc160f0dd041658fa5f40bb8dffab27e7295619d56b82e1d` |
+| [`v4-Standard-Q4K-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Q4K-Mixed.gguf?download=true) | 18.22 | **`0.0204`** | 8–12 GB VRAM + 32 GB RAM (RTX 4060 sweet spot) | `e97d54bd1da0d1535c1e850645700a94e9617c5e87934e0ea0583a502503dbf4` |
+| [`v4-Standard-Q4-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Q4-Mixed.gguf?download=true) | 20.58 | **`0.0133`** | 24 GB VRAM (full GPU resident) | `6a994a1355ffc732fd2794d3f777dfe72d18105210c2cd4bd70dae5095d0f766` |
+| [`v4-Standard-Q6-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Q6-Mixed.gguf?download=true) | 26.15 | **`0.0062`** | 32–48 GB VRAM (near-BF16 lossless) | `1a71f2da70125ed03282faddd16d201f249bb767f875c765ddd559d932f84b9c` |
+| **[`v4.2-Uncensored-IQ3-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-IQ3-Mixed.gguf?download=true)** | 15.43 | `0.0556` | 8–16 GB VRAM (`7.8 GB` free RAM, `0` disk reads) | `5491a8158c2dff792b956055876e31642d26fb5666d476720b6d4b6a95588224` |
+| **[`v4.2-Uncensored-Q4K-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Q4K-Mixed.gguf?download=true)** | 18.22 | **`0.0384`** | **Recommended 8–12 GB + 32 GB RAM** (`82–89.5 t/s`) | `981e30eef145499e33aae0c4d461f1fcf380a71c1b63bd0c192c4071bcb5107f` |
+| **[`v4.2-Uncensored-Q4-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Q4-Mixed.gguf?download=true)** | 20.58 | **`0.0305`** | **Recommended 24 GB VRAM** | `aa76dc4b824152ff5ad53d015918cc55bbd09a0c761628fee590b637d6477850` |
+| **[`v4.2-Uncensored-Q6-Mixed.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Q6-Mixed.gguf?download=true)** | 26.15 | **`0.0241`** | **Recommended 32–48 GB VRAM** | `caa1b25b5f23c2e80be7dd700350ec8f0b43cf42ffaa5393f89ae368e5550d51` |
+
+- **Verification & Recipes:** [SHA256SUMS-v4](SHA256SUMS-v4) · [Full v4 / v4.2 Benchmarks & Refusal Audit](docs/V4.md) · [v4.2 Rebuild Recipe](recipes/v42/)
+- **Setup Guides & Scripts:** [Windows / RTX 4060 Strata Guide](docs/WINDOWS.md) · [Linux / ROCm Guide](docs/RUNTIME.md) · [Windows Launcher (`scripts/start-qwen4-strata-windows.ps1`)](scripts/start-qwen4-strata-windows.ps1) · [On-Demand Auto-Load/Unload Proxy (`scripts/strata-ondemand-proxy.cjs`)](scripts/strata-ondemand-proxy.cjs)
+
+---
+
+## Legacy v3 Archive (Superseded by v4 / v4.2)
 
 Architecture-aware, leak-free `imatrix`-calibrated mixed-precision GGUF quantizations of **`Qwen/Qwen4-35B-A3B`** with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v3.0)** merged offline in **FP32 → BF16** prior to first-time quantization.
 

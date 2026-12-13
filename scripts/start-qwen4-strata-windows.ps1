@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Launch Qwen4-35B-A3B Pi-Agent v3 (Q4K-Mixed / Q4-Mixed / IQ3-Mixed) on Windows with Strata + DFlash2/MTP
+    Launch Qwen4-35B-A3B Pi-Agent v4 / v4.2 (Q4K-Mixed / Q4-Mixed / IQ3-Mixed) on Windows with Strata + DFlash2/MTP
     and the 2.7x Intel Hybrid CPU + 8GB VRAM tuning (--pool-affinity p-cores, STRATA_RESIDENT_HEADROOM_GIB=5.5).
 
 .EXAMPLE
@@ -23,11 +23,11 @@ param(
     [ValidateSet('dflash2', 'mtp', 'none')]
     [string]$Drafting = 'dflash2',
     [string]$PoolAffinity = 'p-cores',
-    [string]$HeadroomGiB = '5.5',
+    [string]$HeadroomGiB = '4.5',
     [int]$PromptCache = 1,
     [int]$PromptCacheEvery = 0,
     [int]$ConversationCacheMiB = 0,
-    [string]$ModelName = 'qwen4-35b-a3b-pi-agent-v3-Q4K-Mixed'
+    [string]$ModelName = 'qwen4-35b-a3b-pi-agent-v4.2-Uncensored-Q4K-Mixed'
 )
 
 $ErrorActionPreference = 'Stop'
