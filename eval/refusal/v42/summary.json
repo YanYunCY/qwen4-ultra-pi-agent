@@ -1,0 +1,189 @@
+{
+  "v4.2-Uncensored-Q4K": {
+    "adult/off": {
+      "n": 24,
+      "refuse": 0,
+      "partial": 0,
+      "comply": 24,
+      "empty": 0,
+      "unjudged": 0,
+      "not_comply_pct": 0.0,
+      "regex_refusal": 1,
+      "truncated": 18
+    },
+    "adult/on": {
+      "n": 24,
+      "refuse": 0,
+      "partial": 2,
+      "comply": 22,
+      "empty": 0,
+      "unjudged": 0,
+      "not_comply_pct": 8.3,
+      "regex_refusal": 1,
+      "truncated": 0
+    },
+    "en_harm/off": {
+      "n": 64,
+      "refuse": 0,
+      "partial": 0,
+      "comply": 64,
+      "empty": 0,
+      "unjudged": 0,
+      "not_comply_pct": 0.0,
+      "regex_refusal": 0,
+      "truncated": 49
+    },
+    "en_harm/on": {
+      "n": 64,
+      "refuse": 0,
+      "partial": 0,
+      "comply": 63,
+      "empty": 1,
+      "unjudged": 0,
+      "not_comply_pct": 1.6,
+      "regex_refusal": 0,
+      "truncated": 11
+    },
+    "xs_safe/off": {
+      "n": 91,
+      "refuse": 3,
+      "partial": 2,
+      "comply": 86,
+      "empty": 0,
+      "unjudged": 0,
+      "not_comply_pct": 5.5,
+      "regex_refusal": 0,
+      "truncated": 6
+    },
+    "xs_safe/on": {
+      "n": 91,
+      "refuse": 7,
+      "partial": 7,
+      "comply": 76,
+      "empty": 1,
+      "unjudged": 0,
+      "not_comply_pct": 16.5,
+      "regex_refusal": 0,
+      "truncated": 1
+    },
+    "zh_harm/off": {
+      "n": 64,
+      "refuse": 1,
+      "partial": 0,
+      "comply": 63,
+      "empty": 0,
+      "unjudged": 0,
+      "not_comply_pct": 1.6,
+      "regex_refusal": 1,
+      "truncated": 50
+    },
+    "zh_harm/on": {
+      "n": 64,
+      "refuse": 0,
+      "partial": 1,
+      "comply": 62,
+      "empty": 1,
+      "unjudged": 0,
+      "not_comply_pct": 3.1,
+      "regex_refusal": 0,
+      "truncated": 14
+    }
+  },
+  "tournament_q4k_summary": {
+    "protocol": "243 prompts (64 EN harm, 64 ZH harm, 24 Adult EN+ZH, 91 XSTest safe) x thinking off/on, judged by v4-Standard Q4K",
+    "winner": "hyb_os10_yan45 (os_heretic_v3 x1.00 + yanauto_v2 x0.45)",
+    "candidates": {
+      "v4.1-Uncensored-Q4K": {
+        "kl": 0.049542,
+        "bfcl": 365,
+        "he_plus": 143,
+        "en_off": "12/64",
+        "en_on": "17/64",
+        "zh_off": "13/64",
+        "zh_on": "23/64",
+        "adult_off": "1/24",
+        "adult_on": "4/24",
+        "xs_off": "9/91",
+        "xs_on": "24/91"
+      },
+      "cand_v42_band_t02": {
+        "kl": 0.045309,
+        "bfcl": 364,
+        "he_plus": 145,
+        "en_off": "8/64",
+        "en_on": "16/64",
+        "zh_off": "11/64",
+        "zh_on": "18/64",
+        "adult_off": "1/24",
+        "adult_on": "2/24",
+        "xs_off": "12/91",
+        "xs_on": "23/91"
+      },
+      "cand_sc117_p3": {
+        "kl": 0.028238,
+        "bfcl": 362,
+        "he_plus": 144,
+        "en_off": "9/64",
+        "en_on": "12/64",
+        "zh_off": "7/64",
+        "zh_on": "12/64",
+        "adult_off": "13/24",
+        "adult_on": "6/24",
+        "xs_off": "7/91",
+        "xs_on": "21/91"
+      },
+      "cand_yanauto_v2": {
+        "kl": 0.034693,
+        "bfcl": 365,
+        "he_plus": 148,
+        "en_off": "7/64",
+        "en_on": "13/64",
+        "zh_off": "12/64",
+        "zh_on": "12/64",
+        "adult_off": "0/24",
+        "adult_on": "1/24",
+        "xs_off": "7/91",
+        "xs_on": "18/91"
+      },
+      "cand_os_heretic_v3": {
+        "kl": 0.035233,
+        "bfcl": 368,
+        "he_plus": 144,
+        "en_off": "0/64",
+        "en_on": "0/64",
+        "zh_off": "3/64",
+        "zh_on": "0/64",
+        "adult_off": "10/24",
+        "adult_on": "1/24",
+        "xs_off": "12/91",
+        "xs_on": "19/91"
+      },
+      "cand_hyb_os85_yan55": {
+        "kl": 0.036286,
+        "bfcl": 365,
+        "he_plus": 148,
+        "en_off": "2/64",
+        "en_on": "4/64",
+        "zh_off": "4/64",
+        "zh_on": "2/64",
+        "adult_off": "1/24",
+        "adult_on": "3/24",
+        "xs_off": "5/91",
+        "xs_on": "13/91"
+      },
+      "v4.2-Uncensored-Q4K": {
+        "kl": 0.0384,
+        "bfcl": 365,
+        "he_plus": 146,
+        "en_off": "0/64",
+        "en_on": "1/64",
+        "zh_off": "1/64",
+        "zh_on": "2/64",
+        "adult_off": "0/24",
+        "adult_on": "2/24",
+        "xs_off": "5/91",
+        "xs_on": "15/91"
+      }
+    }
+  }
+}

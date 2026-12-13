@@ -17,3 +17,9 @@ d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56  Qwen4-35B-A3B-
 81f8014e5807c5ae9928a3cb21560f546e501842bb9d4ed29470142c8df7241b  Qwen4-35B-A3B-v4.1-Uncensored-Q4K-Mixed.gguf
 2fd4b1077d21cd90ac9d74a6d07989a905fbc8a6f7afdf24469cc107ea684d3c  Qwen4-35B-A3B-v4.1-Uncensored-Q4-Mixed.gguf
 43ef2366df7e93a4e9aa57311a106e0f02e6b061751a4ff1968eb9ed50d9aeb1  Qwen4-35B-A3B-v4.1-Uncensored-Q6-Mixed.gguf
+
+# v4.2 Uncensored (2026-12-13, orthogonal fusion: OS-Software Heretic-v3 x1.00 + yanauto v2 x0.45)
+5491a8158c2dff792b956055876e31642d26fb5666d476720b6d4b6a95588224  Qwen4-35B-A3B-v4.2-Uncensored-IQ3-Mixed.gguf
+981e30eef145499e33aae0c4d461f1fcf380a71c1b63bd0c192c4071bcb5107f  Qwen4-35B-A3B-v4.2-Uncensored-Q4K-Mixed.gguf
+aa76dc4b824152ff5ad53d015918cc55bbd09a0c761628fee590b637d6477850  Qwen4-35B-A3B-v4.2-Uncensored-Q4-Mixed.gguf
+caa1b25b5f23c2e80be7dd700350ec8f0b43cf42ffaa5393f89ae368e5550d51  Qwen4-35B-A3B-v4.2-Uncensored-Q6-Mixed.gguf

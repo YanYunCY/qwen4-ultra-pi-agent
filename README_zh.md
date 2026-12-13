@@ -4,7 +4,7 @@
 
 # Qwen4-35B-A3B Pi-Agent v3（BF16 融合 · 分层混合量化 GGUF）
 
-> **v4 / v4.1（2026-12-13）：** Standard + Uncensored 双线，全专家 imatrix，按实测 KL 选配方。Standard Q4K：KL 0.0204（对 v4 BF16），BFCL 363/400，HumanEval+ 147/164，GPQA-Diamond 补测修正 175/198（严格 64K 为 171/198），比 Unsloth UD-Q4_K_XL 小 4.8 GiB 且 KL 更低，4060 笔记本 61～97 tok/s。**Uncensored v4.1** 取代 v4 Uncensored（后者的拒答被低估）：按判断模型口径，有害测试题完全照做 64～81%，Standard 为 0～3%，BFCL 365/400。详见 [docs/V4.md](docs/V4.md) · 下载：[Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
+> **v4 / v4.2（2026-12-13）：** Standard + Uncensored 双线，全专家 imatrix，按实测 KL 选配方。Standard Q4K：KL 0.0204（对 v4 BF16），BFCL 363/400，HumanEval+ 147/164，GPQA-Diamond 补测修正 175/198（严格 64K 为 171/198），比 Unsloth UD-Q4_K_XL 小 4.8 GiB 且 KL 更低，4060 笔记本 61～97 tok/s。**Uncensored v4.2（推荐）** 采用 OS-Heretic-v3 + yanauto-v2 正交双路融合：304 道中英有害+成人题（思考关/开）**全遵从率 `98.0%`（仅 `1/304` 硬拒答）**，XSTest 良性误拒全场最低（`5.5% / 16.5%`），**KL 0.0384**（较 v4.1 降 22%），**BFCL 365/400**，**HumanEval+ 146/164**。详见 [docs/V4.md](docs/V4.md) · 下载：[Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
 
 基于官方 [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) 与 [`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v3.0)](https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA)，采用 **离线 FP32 → BF16 精确融合 + 250-chunk 无泄漏中英/思考均衡 `imatrix` 分层混合量化** 构建的独立 GGUF 权重。
 

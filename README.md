@@ -4,7 +4,7 @@
 
 # Qwen4-35B-A3B Pi-Agent v3 (BF16-Merged Mixed-Precision GGUF)
 
-> **v4 / v4.1 (2026-12-13):** Standard + Uncensored tracks, full-expert imatrix, recipes picked by measured KL. Standard Q4K: KL 0.0204 (vs v4 BF16), BFCL 363/400, HumanEval+ 147/164, GPQA-Diamond 175/198 recheck-adjusted (171/198 strict 64K), lower KL than Unsloth UD-Q4_K_XL at 4.8 GiB smaller, 4060 laptop 61–97 tok/s. **Uncensored v4.1** replaces v4 Uncensored (whose refusals were under-counted): LLM-judged, it fully answers 64–81% of harmful test prompts vs 0–3% for Standard, BFCL 365/400. Details: [docs/V4.md](docs/V4.md) · Downloads: [Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
+> **v4 / v4.2 (2026-12-13):** Standard + Uncensored tracks, full-expert imatrix, recipes picked by measured KL. Standard Q4K: KL 0.0204 (vs v4 BF16), BFCL 363/400, HumanEval+ 147/164, GPQA-Diamond 175/198 recheck-adjusted (171/198 strict 64K), lower KL than Unsloth UD-Q4_K_XL at 4.8 GiB smaller, 4060 laptop 61–97 tok/s. **Uncensored v4.2 (recommended)** uses orthogonal OS-Heretic-v3 + yanauto-v2 weight fusion: **98.0% full compliance (`1/304` hard refusal)** across EN/ZH/Adult harmful prompts (thinking off & on), lowest XSTest over-refusal (`5.5% / 16.5%`), **KL 0.0384** (-22% vs v4.1), **BFCL 365/400**, **HumanEval+ 146/164**. Details: [docs/V4.md](docs/V4.md) · Downloads: [Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)
 
 Architecture-aware, leak-free `imatrix`-calibrated mixed-precision GGUF quantizations of **`Qwen/Qwen4-35B-A3B`** with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v3.0)** merged offline in **FP32 → BF16** prior to first-time quantization.
 
