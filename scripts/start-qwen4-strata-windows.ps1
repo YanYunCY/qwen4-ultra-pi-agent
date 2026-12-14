@@ -1,14 +1,14 @@
 <#
 .SYNOPSIS
     Launch Qwen4-35B-A3B Pi-Agent v4 / v4.2 (Q4K-Mixed / Q4-Mixed / IQ3-Mixed) on Windows with Strata + DFlash2/MTP
-    and the 2.7x Intel Hybrid CPU + 8GB VRAM tuning (--pool-affinity p-cores, STRATA_RESIDENT_HEADROOM_GIB=5.5).
+    and the 2.7x Intel Hybrid CPU + 8GB VRAM tuning (--pool-affinity p-cores, STRATA_RESIDENT_HEADROOM_GIB=4.5, no --vram-reserve-mib).
 
 .EXAMPLE
-    # Recommended 96K golden sweet spot (73.9 tok/s code, 6.73 GiB VRAM, 5.2 GiB free RAM on 32GB):
-    .\start-qwen4-strata-windows.ps1 -PackDir "D:\Models\q4k-mixed-strata" -PleGguf "D:\Models\Qwen4-35B-A3B-PLE-Q4.gguf"
+    # Recommended v4.2 96K sweet spot (82.0 tok/s code / 86.5 tok/s thinking, 6.9 GiB VRAM, 5.3 GiB free RAM, 0 disk reads on 32GB):
+    .\start-qwen4-strata-windows.ps1 -PackDir "D:\Models\v42-q4k-unc-strata" -PleGguf "D:\Models\Qwen4-35B-A3B-PLE-Q4.gguf"
 
-    # Maximum 128K context (67.8 tok/s code, 6.84 GiB VRAM):
-    .\start-qwen4-strata-windows.ps1 -PackDir "D:\Models\q4k-mixed-strata" -PleGguf "D:\Models\Qwen4-35B-A3B-PLE-Q4.gguf" -Context 131072
+    # Maximum 64K fastest mode (89.5 tok/s code / 88.2 tok/s thinking, 0 disk reads):
+    .\start-qwen4-strata-windows.ps1 -PackDir "D:\Models\v42-q4k-unc-strata" -PleGguf "D:\Models\Qwen4-35B-A3B-PLE-Q4.gguf" -Context 65536
 #>
 param(
     [Parameter(Mandatory = $true)]
@@ -93,6 +93,7 @@ $profileObj = @{
     drafting     = $Drafting
     effort       = 'high'
     thinking     = 'on'
+    reasoning_budget_tokens = 65536
     gpu          = 0
     open_browser = $false
     display_name = $ModelName

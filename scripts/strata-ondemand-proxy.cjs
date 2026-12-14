@@ -17,6 +17,10 @@ const MEM_GUARD_SCRIPT = process.env.MEM_GUARD_SCRIPT || '';
 const PRE_LAUNCH_MIN_FREE_GB = 22.8;
 const MIN_HEADROOM_GIB = 4.5;
 const MAX_PINNED_EXPERTS_GIB = 15.5;
+const RUNTIME_GUARD_MIN_FREE_GB = 3.0;
+const RUNTIME_GUARD_TARGET_FREE_GB = 4.5;
+const RUNTIME_GUARD_INTERVAL_MS = 30 * 1000;
+const RUNTIME_GUARD_COOLDOWN_MS = 120 * 1000;
 
 const CFG = {
   host: '127.0.0.1',
@@ -47,7 +51,7 @@ const ARGS = [
 
 function computeHeadroomGiB() {
   const freeGiB = require('os').freemem() / 2 ** 30;
-  // Strata uses ~2.8 GiB before FileExpertSource + 0.25 GiB margin; cap pinned complement <= 13.2 GiB to avoid Windows pinned-memory-exhausted
+  // Strata uses ~2.8 GiB before FileExpertSource + 0.25 GiB margin; cap pinned complement <= MAX_PINNED_EXPERTS_GIB (15.5 GiB for v4/v4.2 Q4K full-resident, 0 disk reads)
   const capHeadroom = freeGiB - 2.8 - 0.25 - MAX_PINNED_EXPERTS_GIB;
   return Math.max(MIN_HEADROOM_GIB, Math.round(capHeadroom * 10) / 10);
 }
@@ -109,9 +113,10 @@ function killTree(pid) {
 
 function killOrphans() {
   // Clean up any stale strata/llama backend left behind on the internal port or using our profile.
+  const profileBaseRe = path.basename(PROFILE_PATH).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   spawnSync('powershell.exe', ['-NoProfile', '-Command',
     `$pids = @(); ` +
-    `$pids += (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'profile-pi-ondemand\\.json' -or ($_.Name -eq 'llama-server.exe' -and $_.CommandLine -match '--port ${CFG.backendPort}\\b') } | Select-Object -ExpandProperty ProcessId); ` +
+    `$pids += (Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match '${profileBaseRe}' -or ($_.Name -eq 'llama-server.exe' -and $_.CommandLine -match '--port ${CFG.backendPort}\\b') } | Select-Object -ExpandProperty ProcessId); ` +
     `$pids += (Get-NetTCPConnection -LocalPort ${CFG.backendPort} -State Listen -ErrorAction SilentlyContinue | Select-Object -ExpandProperty OwningProcess); ` +
     `foreach ($p in ($pids | Select-Object -Unique)) { if ($p -and $p -gt 4) { & taskkill.exe /PID $p /T /F 2>$null | Out-Null } }`],
     { windowsHide: true });
@@ -159,6 +164,51 @@ function preLaunchBoost() {
   });
 }
 
+let runtimeGuardTimer = null;
+let runtimeGuardRunning = false;
+let lastRuntimeGuardAt = 0;
+
+function stopRuntimeMemoryGuard() {
+  if (runtimeGuardTimer) {
+    clearInterval(runtimeGuardTimer);
+    runtimeGuardTimer = null;
+    log('runtime memory guard stopped (backend unloaded)');
+  }
+}
+
+function startRuntimeMemoryGuard() {
+  if (runtimeGuardTimer || !MEM_GUARD_SCRIPT || !fs.existsSync(MEM_GUARD_SCRIPT)) return;
+  log(`runtime memory guard started (trigger < ${RUNTIME_GUARD_MIN_FREE_GB} GB, target ${RUNTIME_GUARD_TARGET_FREE_GB} GB, every ${RUNTIME_GUARD_INTERVAL_MS / 1000}s)`);
+  runtimeGuardTimer = setInterval(() => {
+    if (!child || !ready) { stopRuntimeMemoryGuard(); return; }
+    if (runtimeGuardRunning) return;
+    const now = Date.now();
+    if (now - lastRuntimeGuardAt < RUNTIME_GUARD_COOLDOWN_MS) return;
+    const freeBefore = require('os').freemem() / 2 ** 30;
+    if (freeBefore >= RUNTIME_GUARD_MIN_FREE_GB) return;
+    runtimeGuardRunning = true;
+    lastRuntimeGuardAt = now;
+    log(`runtime memory guard trigger: free ${freeBefore.toFixed(2)} GB < ${RUNTIME_GUARD_MIN_FREE_GB} GB`);
+    const p = spawn('powershell.exe', [
+      '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', MEM_GUARD_SCRIPT,
+      '-RuntimeGuardOnce', '-TargetFreeGB', String(RUNTIME_GUARD_TARGET_FREE_GB), '-ReserveFreeGB', String(RUNTIME_GUARD_TARGET_FREE_GB),
+    ], { windowsHide: true, stdio: 'ignore' });
+    let done = false;
+    const finish = (why) => {
+      if (done) return;
+      done = true;
+      clearTimeout(t);
+      runtimeGuardRunning = false;
+      const freeAfter = require('os').freemem() / 2 ** 30;
+      log(`runtime memory guard ${why}: free ${freeBefore.toFixed(2)} -> ${freeAfter.toFixed(2)} GB`);
+    };
+    const t = setTimeout(() => { try { p.kill(); } catch {} finish('timeout'); }, 12000);
+    p.on('exit', (code) => finish(`done (code ${code})`));
+    p.on('error', (e) => finish(`error (${e.message})`));
+  }, RUNTIME_GUARD_INTERVAL_MS);
+  if (runtimeGuardTimer.unref) runtimeGuardTimer.unref();
+}
+
 function ensureBackend() {
   if (child && ready) return Promise.resolve();
   if (startPromise) return startPromise;
@@ -181,7 +231,7 @@ function ensureBackend() {
     c.on('error', (e) => fail(`spawn error ${e.message}`));
     c.on('exit', (code) => {
       log(`strata backend exited (code ${code})`);
-      if (child === c) { child = null; ready = false; loadedAt = null; }
+      if (child === c) { child = null; ready = false; loadedAt = null; stopRuntimeMemoryGuard(); }
       fail(`strata exited during load (code ${code}); see ${CFG.logErr}`);
     });
     const tick = async () => {
@@ -190,6 +240,7 @@ function ensureBackend() {
         log(`strata loaded in ${((Date.now() - t0) / 1000).toFixed(1)} s (pid ${c.pid})`);
         if (child !== c) return fail('backend exited during ready check');
         settled = true; ready = true; loadedAt = Date.now(); lastActivity = Date.now();
+        startRuntimeMemoryGuard();
         return resolve();
       }
       if (Date.now() - t0 > CFG.startTimeoutMs) {
@@ -336,6 +387,7 @@ function stopBackend(reason) {
   const pid = child.pid;
   log(`unloading strata (${reason}, pid ${pid})`);
   child = null; ready = false; loadedAt = null;
+  stopRuntimeMemoryGuard();
   killTree(pid);
   return true;
 }
