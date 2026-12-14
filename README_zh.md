@@ -19,7 +19,7 @@
 | :--- | :--- | :--- | :--- |
 | **GGUF**（`llama.cpp`、Strata、Ollama、LM Studio） | [`v4-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)（`IQ3_S`、`Q4_K_M`、`Q4_K_L`、`Q6_K`） | [`v4-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF)（`IQ3_S`、`Q4_K_M`、`Q4_K_L`、`Q6_K`） | 标准 `--no-ple --no-nextn` 文件；需搭配上游共用 `PLE-Q4` 或 `PLE-Q8_0` |
 | **Apple Silicon MLX 4-bit**（OXIL、`mlx-lm`） | [`v4-Standard-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Standard-MLX-4bit) | [`v4.2-Uncensored-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4.2-Uncensored-MLX-4bit) | 35.22 GB 混合精度 MLX（稠密层 8-bit、`lm_head` 6-bit、专家与 `gs=32` PLE 4-bit；含 MTP 与视觉塔） |
-| **NVIDIA Blackwell Basalt**（`jesdga95/basalt`） | [`v4-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Basalt) *（构建中）* | [`v4-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Basalt)（`NVFP4.basalt`，32.02 GiB） | 单文件 `.basalt`：NVFP4 专家、INT8 稠密与输出头、FP8 超连接、IQ4_NL PLE、DFlash 2、MTP、视觉塔 |
+| **NVIDIA Blackwell Basalt**（`jesdga95/basalt`） | [`v4-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Basalt)（`NVFP4.basalt`，32.02 GiB） | [`v4-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Basalt)（`NVFP4.basalt`，32.02 GiB） | 单文件 `.basalt`：NVFP4 专家、INT8 稠密与输出头、FP8 超连接、IQ4_NL PLE、DFlash 2、MTP、视觉塔 |
 
 - **技术报告与原始日志：** [docs/V4.md](docs/V4.md) · **部署文档：** [Windows / RTX 4060 Strata](docs/WINDOWS.md) · [Linux / ROCm](docs/RUNTIME.md) · [脚本目录](scripts/)
 
