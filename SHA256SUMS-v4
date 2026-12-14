@@ -1,25 +1,25 @@
 # Qwen4-35B-A3B Pi-Agent v4 Mixed-Precision GGUF checksums (2026-12-12)
-9f1f3f0f6519182abc160f0dd041658fa5f40bb8dffab27e7295619d56b82e1d  Qwen4-35B-A3B-v4-Standard-IQ3-Mixed.gguf
-e97d54bd1da0d1535c1e850645700a94e9617c5e87934e0ea0583a502503dbf4  Qwen4-35B-A3B-v4-Standard-Q4K-Mixed.gguf
-6a994a1355ffc732fd2794d3f777dfe72d18105210c2cd4bd70dae5095d0f766  Qwen4-35B-A3B-v4-Standard-Q4-Mixed.gguf
-1a71f2da70125ed03282faddd16d201f249bb767f875c765ddd559d932f84b9c  Qwen4-35B-A3B-v4-Standard-Q6-Mixed.gguf
-e37b394d5265ca330900e45efe62c72e7c42f3f09d753e4b02c86d681c442ac1  Qwen4-35B-A3B-v4-Uncensored-IQ3-Mixed.gguf
-0d53e58acbe16cad52ed119085aaee2d52f7ed7afc99968b090c9978c3c964bc  Qwen4-35B-A3B-v4-Uncensored-Q4K-Mixed.gguf
-73c739773a9408438a929d8e27aced05f67abc785af4629e46d16088b2d1a2f2  Qwen4-35B-A3B-v4-Uncensored-Q4-Mixed.gguf
-b751ffba6fd28391573dd83c64b947ce716cf25b548d244bbabe01a77c028070  Qwen4-35B-A3B-v4-Uncensored-Q6-Mixed.gguf
+9f1f3f0f6519182abc160f0dd041658fa5f40bb8dffab27e7295619d56b82e1d  Qwen4-35B-A3B-v4-Standard-Mixed-IQ3_S.gguf
+e97d54bd1da0d1535c1e850645700a94e9617c5e87934e0ea0583a502503dbf4  Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_M.gguf
+6a994a1355ffc732fd2794d3f777dfe72d18105210c2cd4bd70dae5095d0f766  Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_L.gguf
+1a71f2da70125ed03282faddd16d201f249bb767f875c765ddd559d932f84b9c  Qwen4-35B-A3B-v4-Standard-Mixed-Q6_K.gguf
+e37b394d5265ca330900e45efe62c72e7c42f3f09d753e4b02c86d681c442ac1  legacy/Qwen4-35B-A3B-v4-Uncensored-Mixed-IQ3_S.gguf
+0d53e58acbe16cad52ed119085aaee2d52f7ed7afc99968b090c9978c3c964bc  legacy/Qwen4-35B-A3B-v4-Uncensored-Mixed-Q4_K_M.gguf
+73c739773a9408438a929d8e27aced05f67abc785af4629e46d16088b2d1a2f2  legacy/Qwen4-35B-A3B-v4-Uncensored-Mixed-Q4_K_L.gguf
+b751ffba6fd28391573dd83c64b947ce716cf25b548d244bbabe01a77c028070  legacy/Qwen4-35B-A3B-v4-Uncensored-Mixed-Q6_K.gguf
 
 # Shared upstream PLE sidecars (unchanged from v3)
 2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60  Qwen4-35B-A3B-PLE-Q4.gguf
 d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56  Qwen4-35B-A3B-PLE-Q8_0.gguf
 
 # v4.1 Uncensored (2026-12-13)
-303122946913623178bdfa30731b30b2c37d4e0f8119e071e70a190ca013fbab  Qwen4-35B-A3B-v4.1-Uncensored-IQ3-Mixed.gguf
-81f8014e5807c5ae9928a3cb21560f546e501842bb9d4ed29470142c8df7241b  Qwen4-35B-A3B-v4.1-Uncensored-Q4K-Mixed.gguf
-2fd4b1077d21cd90ac9d74a6d07989a905fbc8a6f7afdf24469cc107ea684d3c  Qwen4-35B-A3B-v4.1-Uncensored-Q4-Mixed.gguf
-43ef2366df7e93a4e9aa57311a106e0f02e6b061751a4ff1968eb9ed50d9aeb1  Qwen4-35B-A3B-v4.1-Uncensored-Q6-Mixed.gguf
+303122946913623178bdfa30731b30b2c37d4e0f8119e071e70a190ca013fbab  legacy/Qwen4-35B-A3B-v4.1-Uncensored-Mixed-IQ3_S.gguf
+81f8014e5807c5ae9928a3cb21560f546e501842bb9d4ed29470142c8df7241b  legacy/Qwen4-35B-A3B-v4.1-Uncensored-Mixed-Q4_K_M.gguf
+2fd4b1077d21cd90ac9d74a6d07989a905fbc8a6f7afdf24469cc107ea684d3c  legacy/Qwen4-35B-A3B-v4.1-Uncensored-Mixed-Q4_K_L.gguf
+43ef2366df7e93a4e9aa57311a106e0f02e6b061751a4ff1968eb9ed50d9aeb1  legacy/Qwen4-35B-A3B-v4.1-Uncensored-Mixed-Q6_K.gguf
 
 # v4.2 Uncensored (2026-12-13, orthogonal fusion: OS-Software Heretic-v3 x1.00 + yanauto v2 x0.45)
-5491a8158c2dff792b956055876e31642d26fb5666d476720b6d4b6a95588224  Qwen4-35B-A3B-v4.2-Uncensored-IQ3-Mixed.gguf
-981e30eef145499e33aae0c4d461f1fcf380a71c1b63bd0c192c4071bcb5107f  Qwen4-35B-A3B-v4.2-Uncensored-Q4K-Mixed.gguf
-aa76dc4b824152ff5ad53d015918cc55bbd09a0c761628fee590b637d6477850  Qwen4-35B-A3B-v4.2-Uncensored-Q4-Mixed.gguf
-caa1b25b5f23c2e80be7dd700350ec8f0b43cf42ffaa5393f89ae368e5550d51  Qwen4-35B-A3B-v4.2-Uncensored-Q6-Mixed.gguf
+5491a8158c2dff792b956055876e31642d26fb5666d476720b6d4b6a95588224  Qwen4-35B-A3B-v4.2-Uncensored-Mixed-IQ3_S.gguf
+981e30eef145499e33aae0c4d461f1fcf380a71c1b63bd0c192c4071bcb5107f  Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_M.gguf
+aa76dc4b824152ff5ad53d015918cc55bbd09a0c761628fee590b637d6477850  Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_L.gguf
+caa1b25b5f23c2e80be7dd700350ec8f0b43cf42ffaa5393f89ae368e5550d51  Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q6_K.gguf

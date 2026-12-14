@@ -70,7 +70,7 @@ Because v4/v4.2 `Q4K-Mixed` (`18.22 GiB`) holds slightly higher precision layers
 
 Verify any downloaded GGUF against [SHA256SUMS-v4](../SHA256SUMS-v4) (or legacy v3 [SHA256SUMS](../SHA256SUMS)):
 ```powershell
-Get-FileHash -Algorithm SHA256 D:\Models\Qwen4-35B-A3B-v4.2-Uncensored-Q4K-Mixed.gguf
+Get-FileHash -Algorithm SHA256 D:\Models\Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_M.gguf
 ```
 
 ---
@@ -82,7 +82,7 @@ $py    = "$env:LOCALAPPDATA\Strata\terminal\0.1.78\python\python.exe"
 $tools = "$env:LOCALAPPDATA\Strata\terminal\0.1.78\tools"
 
 # 1. One-time zero-requantize pack (~40s; zero expert duplication)
-& $py "$tools\qwen4_split_gguf.py" --gguf D:\Models\Qwen4-35B-A3B-v4.2-Uncensored-Q4K-Mixed.gguf --out D:\Models\v42-q4k-unc-strata\trunk40.gguf
+& $py "$tools\qwen4_split_gguf.py" --gguf D:\Models\Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_M.gguf --out D:\Models\v42-q4k-unc-strata\trunk40.gguf
 & $py "$tools\iq_pack.py" --gguf D:\Models\v42-q4k-unc-strata\trunk40.gguf --out D:\Models\v42-q4k-unc-strata\pack --compat-bf16
 
 # 2. Pack MTP sidecar (provides draft_vocab.bin + optional MTP mode) and DFlash2 pack
