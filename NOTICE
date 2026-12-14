@@ -1,3 +1,23 @@
+Qwen4-35B-A3B Pi-Agent v4 / v4.2
+Independent community derivative, not an official release from the upstream authors.
+
+Current GGUF releases modify the Qwen team’s Qwen4-35B-A3B base checkpoint:
+they merge James Arslan’s Pi-Agent LoRA v3.0 (revision 08c9142) and apply
+an imatrix-guided mixed-precision quantization recipe. The optional v4.2 track
+also incorporates changes derived from the two upstream works listed below.
+
+Base: https://huggingface.co/Qwen/Qwen4-35B-A3B
+Adapter: https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA
+v4.2 sources:
+  https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF
+  https://huggingface.co/yanauto/Qwen4-35B-A3B-Heretic
+
+The PLE lookup table is a separate Strata upstream dependency; optional
+drafters and other runtime assets are credited in the respective model cards.
+This distribution is licensed under Apache License 2.0; see LICENSE.
+
+Historical Ultra + Pi-Agent v3 notice (retained for archived builds)
+-------------------------------------------------------------------
 Qwen4-35B-A3B Ultra + Pi-Agent v3, an independent community derivative.
 
 The model pack is based on Qwen4-35B-A3B by the Qwen team at Alibaba

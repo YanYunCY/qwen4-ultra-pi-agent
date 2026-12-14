@@ -46,13 +46,13 @@ $env:STRATA_RESIDENT_HEADROOM_GIB = '5.5'
 
 ### v4.2-Uncensored RTX 4060 8 GB + 32 GB RAM Measured Sweep (`Q4K` 18.22 GiB vs `IQ3` 15.43 GiB)
 
-Because v4/v4.2 `Q4K-Mixed` (`18.22 GiB`) holds slightly higher precision layers than v3 (`17.76 GiB`), use **`STRATA_RESIDENT_HEADROOM_GIB=4.5`** (with `~23 GB` free RAM at launch) for `0` expert disk reads, and **do NOT add `--vram-reserve-mib 832`** (measured `-10.2 tok/s` penalty). Full JSON: [`eval/speed/v4/rtx4060_v42_sweep.json`](../eval/speed/v4/rtx4060_v42_sweep.json).
+Below are decode rates with the stated context caps, not necessarily that many input tokens. The Q4 runs without extra VRAM reserve used headroom 4.5 and started with about 23 GB free RAM; the 68.1 tok/s IQ3 run used headroom 7.0. On the 96K Q4 profiles, adding a VRAM reserve and changing other inputs was associated with 72.0 vs 61.8 tok/s; the sweep was not a one-variable test. Full JSON: [`eval/speed/v4/rtx4060_v42_sweep.json`](../eval/speed/v4/rtx4060_v42_sweep.json).
 
 | Config | Avg tok/s | ZH | Code | Thinking (`high`) | Tool | Pinned Experts | Disk Blobs | Free RAM | Peak VRAM |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | **`v4.2 Q4K` 64K (`HEADROOM=4.5`, no VR)** | **75.6** | 67.1 | **89.5** | **88.2** | **57.7** | 15.11 GiB | **0** | 4.86 GB | 6,892 MiB |
 | **`v4.2 Q4K` 96K (`HEADROOM=4.5`, no VR)** | **72.0** | 62.8 | **82.0** | **86.5** | 56.5 | 15.21 GiB | **0** | 5.28 GB | 6,911 MiB |
-| **`v4.2 IQ3` 96K (`HEADROOM=5.5`, no VR)** | 68.1 | 61.9 | 73.2 | 83.7 | 53.7 | 12.53 GiB | **0** | **7.80 GB** | 7,100 MiB |
+| **`v4.2 IQ3` 96K (`HEADROOM=7.0`, no VR)** | 68.1 | 61.9 | 73.2 | 83.7 | 53.7 | 12.53 GiB | **0** | **7.80 GB** | 7,100 MiB |
 | `v4.2 Q4K` 96K + `--vram-reserve-mib 832` | 61.8 | 52.5 | 68.5 | 69.9 | 56.3 | 15.21 GiB | 0 | 4.66 GB | 7,053 MiB |
 
 - **On-Demand Auto-Load / Idle-Unload Proxy:** [`scripts/strata-ondemand-proxy.cjs`](../scripts/strata-ondemand-proxy.cjs) provides an Ollama-style OpenAI-compatible local proxy (`0` idle VRAM/RAM; auto-loads Strata on first request and unloads after `LLAMA_IDLE_MIN` idle minutes).

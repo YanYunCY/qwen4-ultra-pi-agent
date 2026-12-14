@@ -6,6 +6,13 @@
 
 Mixed-precision releases of **`Qwen/Qwen4-35B-A3B`** merged with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v3.0, rev `08c9142`)** in BF16 prior to quantization. Available across three runtimes: standard **GGUF** (`llama.cpp` / Strata), **Apple Silicon MLX 4-bit** (OXIL / `mlx-lm`), and **NVIDIA Blackwell Basalt NVFP4** (`jesdga95/basalt`).
 
+## Start here
+
+**Start here: v4-Standard Q4_K_M.** Download [Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_M.gguf?download=true) (19.6 GB) and [Qwen4-35B-A3B-PLE-Q4.gguf](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true) (11.52 GB), about **31.1 GB of downloads** together. These are disk sizes, not VRAM requirements. Choose exact filenames: the Hub's automated `:Q4_K_M` snippets don't distinguish Standard from v4.2 and don't fetch the external PLE table.
+
+- **Windows / RTX 4060 Laptop 8 GB + 32 GB RAM:** use the [Strata CPU/GPU MoE guide](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/docs/WINDOWS.md). It keeps RAM-resident experts on the CPU path. The speed sweep below is for specific v4.2 configs, not a guarantee for Standard or other machines.
+- **Linux / larger GPUs:** use [llama.cpp / ROCm](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/docs/RUNTIME.md). Start without a drafter; add MTP only after a successful text reply.
+
 ## Format & Platform Index
 
 | Runtime / Platform | `v4-Standard` | `v4.2-Uncensored` | Notes |
@@ -24,7 +31,7 @@ Mixed-precision releases of **`Qwen/Qwen4-35B-A3B`** merged with **`jamesarslan/
 
 Standard uniform quantization degrades Qwen4-35B-A3B disproportionately because its 40-layer hybrid GDN / full-attention MoE architecture exhibits sharp sensitivity differences across structural tensors, layer depths, and projection roles (`ffn_down_exps` vs `ffn_gate/up_exps`). To preserve capability at lower bitrates:
 
-1. **BF16 Merge and Full-Expert Calibration:** The Pi-Agent LoRA (`r=32, alpha=64`, 310 dense target tensors) is merged in FP32 and rounded once to BF16 before quantization. An importance matrix ([`imatrix/v4_golden_final.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/blob/main/imatrix/v4_golden_final.imatrix.gguf)) is collected across all 256 routed experts per layer so low-frequency experts remain calibrated.
+1. **BF16 Merge and Expert Calibration:** The Pi-Agent LoRA (`r=32, alpha=64`, 310 dense target tensors) is merged in FP32 and rounded once to BF16 before quantization. An importance matrix ([`imatrix/v4_golden_final.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/blob/main/imatrix/v4_golden_final.imatrix.gguf)) recorded nonzero counts for 10,235 of 10,240 routed experts across 40 layers.
 2. **Lossless Structural Tensors:** Across all four GGUF tiers, hyper-connections (`hc_attn/ffn_down_inject`, `hc_attn/ffn_up`, `output_hc_*`), GDN control parameters (`ssm_beta_alpha`), sparse attention indexers (`indexer.k/q_proj`), and PLE projections (`ple_value`, `ple_conv1d`) remain unquantized in `BF16`. Attention, GDN, shared-expert, and `ple_key` projections remain at `Q8_0` or `Q6_K`.
 3. **Non-Uniform MoE Layer Allocation:** Candidate recipes were evaluated with whole-model 3-domain weighted KL divergence (`0.25 wiki + 0.35 code + 0.40 STEM`) against the merged BF16 model (`recipes/v4/final_choice.json`). Bits are reallocated from lower-sensitivity mid-layer `gate/up` projections into high-sensitivity layer bands and `down_proj` matrices:
 
@@ -35,7 +42,7 @@ Standard uniform quantization degrades Qwen4-35B-A3B disproportionately because 
 | `Q4_K_L` | 20.58 | `Q8_0` (`token_embd/output` `Q6_K`) | L0–3, L36–39: `Q5_K` / `Q5_K` | L4–35: `IQ4_NL` / `IQ4_XS` | L15–25 `down` → `Q5_K`; L26–35 `gate/up` → `Q4_K` |
 | `Q6_K` | 26.15 | `Q8_0` (`token_embd/output` `Q8_0`) | L0–3, L36–39: `Q8_0` / `Q6_K` | L4–35: `Q6_K` / `Q5_K` | — |
 
-On `Q4_K_M`, this reallocation reduced weighted KL from `0.0245` (uniform baseline candidate `C1`) to `0.0204` (`P2_p512`) at `18.22 GiB`, achieving lower KL than Unsloth `UD-Q4_K_XL` (`0.0240`) at `4.80 GiB` smaller file size.
+Against the same merged BF16 reference, the `Q4_K_M` recipe reduced weighted KL from `0.02453` (C1, 17.75 GiB) to `0.02041` (P2_p512, 18.22 GiB), a 16.8% reduction at +0.47 GiB. Third-party stock quants use stock BF16: cross-reference KL is not a head-to-head capability result.
 
 ### 2. `v4.2-Uncensored`: Single-Pass FP32 Orthogonal Two-Path Fusion
 
@@ -58,11 +65,11 @@ Choose **one main GGUF** + **one shared upstream PLE sidecar** (`PLE-Q4.gguf` fo
 
 | Track & Tier | Size (GiB) | Weighted KL ↓ | Target Hardware | SHA-256 |
 | :--- | ---: | ---: | :--- | :--- |
-| [`v4-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-IQ3_S.gguf?download=true) | 15.43 | `0.0373` | 8–16 GB VRAM (`7.8 GB` free RAM on 32 GB) | `9f1f3f0f6519182abc160f0dd041658fa5f40bb8dffab27e7295619d56b82e1d` |
+| [`v4-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-IQ3_S.gguf?download=true) | 15.43 | `0.0373` | 8–16 GB VRAM (`7.8 GB` free after load in tested v4.2 configuration) | `9f1f3f0f6519182abc160f0dd041658fa5f40bb8dffab27e7295619d56b82e1d` |
 | [`v4-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.0204` | 8–12 GB VRAM + 32 GB RAM (recommended standard) | `e97d54bd1da0d1535c1e850645700a94e9617c5e87934e0ea0583a502503dbf4` |
-| [`v4-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_L.gguf?download=true) | 20.58 | `0.0133` | 24 GB VRAM (full GPU resident) | `6a994a1355ffc732fd2794d3f777dfe72d18105210c2cd4bd70dae5095d0f766` |
+| [`v4-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_L.gguf?download=true) | 20.58 | `0.0133` | 24 GB VRAM (main weights only; runtime memory extra) | `6a994a1355ffc732fd2794d3f777dfe72d18105210c2cd4bd70dae5095d0f766` |
 | [`v4-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.0062` | 32–48 GB VRAM (near-BF16) | `1a71f2da70125ed03282faddd16d201f249bb767f875c765ddd559d932f84b9c` |
-| [`v4.2-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.43 | `0.0556` | 8–16 GB VRAM (`7.8 GB` free RAM, 0 disk reads) | `5491a8158c2dff792b956055876e31642d26fb5666d476720b6d4b6a95588224` |
+| [`v4.2-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.43 | `0.0556` | 8–16 GB VRAM (`7.8 GB` free after load, not minimum RAM, 0 disk reads) | `5491a8158c2dff792b956055876e31642d26fb5666d476720b6d4b6a95588224` |
 | [`v4.2-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.0384` | 8–12 GB VRAM + 32 GB RAM (recommended uncensored) | `981e30eef145499e33aae0c4d461f1fcf380a71c1b63bd0c192c4071bcb5107f` |
 | [`v4.2-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_L.gguf?download=true) | 20.58 | `0.0305` | 24 GB VRAM (uncensored) | `aa76dc4b824152ff5ad53d015918cc55bbd09a0c761628fee590b637d6477850` |
 | [`v4.2-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.0241` | 32–48 GB VRAM (uncensored) | `caa1b25b5f23c2e80be7dd700350ec8f0b43cf42ffaa5393f89ae368e5550d51` |
@@ -92,14 +99,17 @@ Measured on held-out 3-domain slices (`llama-perplexity --kl-divergence`, ctx 51
 
 BFCL v3 (400 tasks, `parallel + parallel_multiple`, thinking off `temp=0`), HumanEval+ (164 tasks, EvalPlus, thinking off `temp=0`), and GPQA-Diamond (198 tasks, `xhigh`, `temp=1.0`):
 
-| Model | Size (GiB) | BFCL v3 (400) | HumanEval+ (164) | GPQA-Diamond (198, `xhigh`) |
-| :--- | ---: | ---: | ---: | :--- |
-| Official Stock `Qwen4-35B-A3B` *(upstream refs)* | BF16 / IQ4 | 283 (70.75%) | 144 (87.80%) | 86.9%–88.7% *(BF16 refs)* |
-| Upstream Author `Pi-Agent v3.0 UD-IQ4_XS` | — | 365 (91.25%) | 145 (88.41%) | — |
-| **v4-Standard Q4_K_M (ours)** | 18.22 | 363 (90.75%) | **147 (89.63%)** | **175/198 (88.38%)** *(64K: 171)* |
-| **v4-Standard Q6_K (ours)** | 26.15 | **365 (91.25%)** | **147 (89.63%)** | — |
-| **v4.2-Uncensored Q4_K_M (ours)** | 18.22 | **365 (91.25%)** | 146 (89.02%) | 166/198 (83.84%) *(2-seed pass@2: 88.89%)* |
-| *Legacy v3 Q4K-Mixed (previous gen, 48K cap)* | 17.76 | 366 (91.50%) | 146 (89.02%) | 167/198 (84.34%) |
+| Model | Size (GiB) | BFCL v3 (400) | HumanEval+ (164) | GPQA first pass / upstream ref. | Selective recheck | Two-seed pass@2 |
+| :--- | ---: | ---: | ---: | :--- | :--- | :--- |
+| Official Stock `Qwen4-35B-A3B` *(upstream refs)* | BF16 / IQ4 | 283 (70.75%) | 144 (87.80%) | 86.9%–88.7% *(BF16 references; different protocols)* | — | — |
+| Upstream Author `Pi-Agent v3.0 UD-IQ4_XS` | — | 365 (91.25%) | 145 (88.41%) | — | — | — |
+| **v4-Standard Q4_K_M (ours)** | 18.22 | 363 (90.75%) | **147 (89.63%)** | 171/198 (86.36%) | 175/198 (88.38%) | — |
+| **v4-Standard Q6_K (ours)** | 26.15 | **365 (91.25%)** | **147 (89.63%)** | — | — | — |
+| **v4.2-Uncensored Q4_K_M (ours)** | 18.22 | **365 (91.25%)** | 146 (89.02%) | 165/198 (83.33%) | 166/198 (83.84%) | 176/198 (88.89%) |
+| *Legacy v3 Q4K-Mixed (previous gen, 48K cap)* | 17.76 | 366 (91.50%) | 146 (89.02%) | 167/198 (84.34%) | — | — |
+
+
+> **GPQA protocol:** The first-pass runs used `xhigh` (64K target thinking budget, `max_tokens=81920` as logged). Runs with `seed=42` mixed W7900D/llama.cpp with PLE-Q8 and RTX 4060/Strata with PLE-Q4. v4.2's log notes several cloud answers at 67K–86K total tokens, so the table does not certify a uniform hard 64K cap. Selective rechecks used a 110K thinking / 128K output budget (not a new full run). The `seed=1042` run was cloud-only and scored 162/198 (81.82%); the two first-pass scores average 82.58%. Two-seed pass@2 counts a question if either run got it right, not single-run accuracy. Upstream rows are references, not a matched rerun. [Per-run logs](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/tree/main/eval/gpqa/v4).
 
 ### 3. Refusal & Over-Refusal Comparison (`Q4_K_M`, LLM Judge, 243 Prompts × Thinking Off / On)
 
@@ -117,15 +127,15 @@ All candidates applied to identical `v4-Standard` BF16 → `Q4_K_M`, judged by `
 
 ## Verified Speed Benchmarks
 
-### Consumer Laptop: RTX 4060 8 GB + 32 GB RAM (Windows, Strata `0.1.77` + DFlash2 + `--pool-affinity p-cores`)
+### Consumer Laptop: RTX 4060 8 GB + 32 GB RAM (Windows, Strata engine `0.1.77` + DFlash2 profile (MTP assets also loaded, as recorded) + `--pool-affinity p-cores`)
 
-Note: Pin Intel hybrid CPUs with `--pool-affinity p-cores`, set `STRATA_RESIDENT_HEADROOM_GIB=4.5`, and omit `--vram-reserve-mib 832` (reduces hot-expert VRAM cache by `-10.2 tok/s`). Full sweep: [`eval/speed/v4/rtx4060_v42_sweep.json`](eval/speed/v4/rtx4060_v42_sweep.json); scripts: [`scripts/`](scripts/).
+For the two Q4 rows, HEADROOM=4.5 and the sweep started with approximately 23 GB free RAM. The 96K Q4 result was 72.0 tok/s without the extra reserve vs 61.8 tok/s in a separately configured reserve row; this was not a one-variable test. The 64K/96K figures are configured context caps. [Sweep JSON](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/blob/main/eval/speed/v4/rtx4060_v42_sweep.json).
 
 | Config (`v4.2-Uncensored`, `PLE-Q4`) | Avg tok/s | Code | Thinking (`high`) | ZH Chat | Tool Call | Disk Blobs | Free RAM | Peak VRAM |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `Q4_K_M` 64K (`HEADROOM=4.5`) | 75.6 | 89.5 | 88.2 | 67.1 | 57.7 | 0 | 4.86 GB | 6.73 GiB |
 | `Q4_K_M` 96K (`HEADROOM=4.5`, daily driver) | 72.0 | 82.0 | 86.5 | 62.8 | 56.5 | 0 | 5.28 GB | 6.75 GiB |
-| `IQ3_S` 96K (`HEADROOM=5.5`, high RAM headroom) | 68.1 | 73.2 | 83.7 | 61.9 | 53.7 | 0 | 7.80 GB | 6.93 GiB |
+| `IQ3_S` 96K (`HEADROOM=7.0`, high RAM headroom) | 68.1 | 73.2 | 83.7 | 61.9 | 53.7 | 0 | 7.80 GB | 6.93 GiB |
 
 ### Workstation GPU: AMD Radeon PRO W7900D 48 GB (Linux ROCm, `llama.cpp` `d3178706`, `PLE-Q8_0`)
 

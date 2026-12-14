@@ -4,12 +4,14 @@ Each released GGUF is a standalone `--no-ple --no-nextn` file compatible with bo
 
 ## Option 1: `llama.cpp` (`llama-server`)
 
-Requires a `llama.cpp` build with native `qwen4exp`, `--ple`, and `-lzm on` support (tested on commit `d264076`).
+Use the [main GGUF by filename](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF#active-files), [PLE-Q8_0](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true), and the optional [MTP Q8_0 draft file](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/blob/3491e7c/mtp-Qwen4-35B-A3B-Q8_0.gguf). The configured context cap in the example is not the measured occupied context.
+
+Requires a `llama.cpp` build with native `qwen4exp`, `--ple`, and `-lzm on` support (the speed table records `d3178706`).
 
 ```bash
 # Full GPU offload + Q8 PLE + MTP n=3 + f16 KV (fastest on 48 GB GPUs: 137.4 tok/s short / 101.3 tok/s @ 55K)
 llama-server \
-  -m /path/to/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_L.gguf \
+  -m /path/to/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_M.gguf \
   --ple /path/to/Qwen4-35B-A3B-PLE-Q8_0.gguf \
   -lzm on -ngl 999 -fa on \
   -ctk f16 -ctv f16 -c 131072 -np 1 -t 8 --jinja \
@@ -17,9 +19,9 @@ llama-server \
   -md /path/to/mtp-Qwen4-35B-A3B-Q8_0.gguf -ctkd f16 -ctvd f16 \
   --host 127.0.0.1 --port 8081
 ```
-*(Swap in `v4-Standard-Mixed-Q4_K_L.gguf` or `Q6-Mixed.gguf` as needed; on 48 GB cards `f16` KV is 13% faster than `q8_0` at 55K context.)*
+*(Swap in `v4-Standard-Mixed-Q4_K_L.gguf` or `Qwen4-35B-A3B-v4-Standard-Mixed-Q6_K.gguf` as needed; on 48 GB cards `f16` KV is 13% faster than `q8_0` at 55K context.)*
 
-- Swap `Q4-Mixed.gguf` for `Q6-Mixed.gguf` on 32–48 GB GPUs for near-lossless fidelity (`0.0028–0.0050` KL vs BF16; 256K uses ~31.5 GiB VRAM).
+- Swap `Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_L.gguf` for `Qwen4-35B-A3B-v4-Standard-Mixed-Q6_K.gguf` on 32–48 GB GPUs for lower KL (v4-Standard Q6_K: `0.00623` weighted KL against merged v4-Standard BF16; see [V4.md](V4.md)). Verify actual VRAM at your context length.
 - Omit the `--spec-type draft-mtp ...` flags if running without MTP (`~65–72 tok/s` bare on W7900D; `~85–127 tok/s` with MTP).
 
 ## Option 2: Native Strata Linux (`0.2.29` / ROCm `0.1.76` or CUDA)

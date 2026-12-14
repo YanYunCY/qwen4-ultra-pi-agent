@@ -6,6 +6,13 @@
 
 基于 **`Qwen/Qwen4-35B-A3B`** 与 **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`（v3.0，rev `08c9142`）** 在 BF16 精度下融合后导出的多平台混合精度模型。覆盖三类运行环境：标准 **GGUF**（`llama.cpp` / Strata）、**Apple Silicon MLX 4-bit**（OXIL / `mlx-lm`）以及 **NVIDIA Blackwell Basalt NVFP4**（`jesdga95/basalt`）。
 
+## 先下载这两个文件
+
+**第一次用：选 v4-Standard Q4_K_M。** 下载 [Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_M.gguf?download=true)（19.6 GB）和 [Qwen4-35B-A3B-PLE-Q4.gguf](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true)（11.52 GB），合计约 **31.1 GB 下载量**，并不是显存门槛。HF 自动生成的 `:Q4_K_M` 命令不区分 Standard 和 v4.2，也不会下载仓库外的 PLE，请按完整文件名选。
+
+- **Windows / RTX 4060 笔记本 8 GB + 32 GB 内存：** 用 [Strata CPU/GPU 混合部署](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/docs/WINDOWS.md)，内存里的专家由 CPU 计算。下方速度来自特定 v4.2 配置，不能直接套到 Standard 或其他机器。
+- **Linux / 大显存：** 看 [llama.cpp / ROCm 指南](https://github.com/YanYunCY/qwen4-ultra-pi-agent/blob/main/docs/RUNTIME.md)。先不加草稿模型，确认纯文本能正常生成，再启用 MTP。
+
 ## 平台与格式索引
 
 | 运行环境 / 平台 | `v4-Standard` | `v4.2-Uncensored` | 说明 |
@@ -24,7 +31,7 @@
 
 Qwen4-35B-A3B 采用 40 层 GDN 与全注意力混合 MoE 架构，不同结构张量、层深位置以及矩阵角色（`ffn_down_exps` 与 `ffn_gate/up_exps`）对低比特量化的敏感度差异明显。为在控制体积的同时降低精度损失，本项目的 GGUF 量化采用以下流程：
 
-1. **BF16 融合与全 256 专家 `imatrix` 校准：** 先在 FP32 中将 Pi-Agent LoRA（`r=32, alpha=64`，310 个稠密目标张量）合并并单次舍入回 BF16，随后采集覆盖每层全部 256 个路由专家的校准矩阵（[`imatrix/v4_golden_final.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/blob/main/imatrix/v4_golden_final.imatrix.gguf)），避免低频专家缺乏激活统计。
+1. **BF16 融合与路由专家 `imatrix` 校准：** 先在 FP32 中将 Pi-Agent LoRA（`r=32, alpha=64`，310 个稠密目标张量）合并并单次舍入回 BF16，随后采集校准矩阵（[`imatrix/v4_golden_final.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/blob/main/imatrix/v4_golden_final.imatrix.gguf)），40 层共 10,235 / 10,240 个专家有非零计数。
 2. **结构敏感张量保留无损 BF16：** 四个档位均将超连接（`hc_attn/ffn_down_inject`、`hc_attn/ffn_up`、`output_hc_*`）、GDN 控制参数（`ssm_beta_alpha`）、稀疏注意力索引器（`indexer.k/q_proj`）以及 PLE 投影（`ple_value`、`ple_conv1d`）保持为未量化的 `BF16`；注意力、GDN、共享专家与 `ple_key` 保持 `Q8_0` 或 `Q6_K`。
 3. **路由专家按层段非均匀分配比特：** 候选配方以三域加权 KL 散度（`0.25 wiki + 0.35 code + 0.40 STEM`，相对融合后的 BF16）为目标逐轮筛选（[`recipes/v4/final_choice.json`](recipes/v4/final_choice.json)），将比特预算从低敏感度中段 `gate/up` 转移至高敏感度层段及 `ffn_down_exps`：
 
@@ -35,7 +42,7 @@ Qwen4-35B-A3B 采用 40 层 GDN 与全注意力混合 MoE 架构，不同结构�
 | `Q4_K_L` | 20.58 | `Q8_0`（`token_embd/output` `Q6_K`） | L0–3、L36–39：`Q5_K` / `Q5_K` | L4–35：`IQ4_NL` / `IQ4_XS` | L15–25 `down` → `Q5_K`；L26–35 `gate/up` → `Q4_K` |
 | `Q6_K` | 26.15 | `Q8_0`（`token_embd/output` `Q8_0`） | L0–3、L36–39：`Q8_0` / `Q6_K` | L4–35：`Q6_K` / `Q5_K` | — |
 
-在 `Q4_K_M` 档位上，该重分配将加权 KL 从均匀基线候选 `C1` 的 `0.0245` 降至 `0.0204`（`P2_p512`，18.22 GiB），体积比 Unsloth `UD-Q4_K_XL`（23.02 GiB）小 `4.80 GiB` 且 KL 更低（`0.0204` vs `0.0240`）。
+相对同一份融合 BF16，`Q4_K_M` 三域加权 KL 从 `0.02453`（C1，17.75 GiB）降至 `0.02041`（P2_p512，18.22 GiB），下降 16.8%，体积增加 0.47 GiB。社区原版量化对照的是原版 BF16，跨参考的 KL 不能当作模型能力排名。
 
 ### 2. `v4.2-Uncensored`：单次 FP32 正交双路权重融合
 
@@ -58,11 +65,11 @@ Qwen4-35B-A3B 采用 40 层 GDN 与全注意力混合 MoE 架构，不同结构�
 
 | 版本与档位 | 体积 (GiB) | 加权 KL ↓ | 适用硬件 | SHA-256 |
 | :--- | ---: | ---: | :--- | :--- |
-| [`v4-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-IQ3_S.gguf?download=true) | 15.43 | `0.0373` | 8–16 GB 显存（32 GB 内存留 `7.8 GB` 空闲） | `9f1f3f0f6519182abc160f0dd041658fa5f40bb8dffab27e7295619d56b82e1d` |
+| [`v4-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-IQ3_S.gguf?download=true) | 15.43 | `0.0373` | 8–16 GB 显存（32 GB 内存，测试启动后剩 `7.8 GB`） | `9f1f3f0f6519182abc160f0dd041658fa5f40bb8dffab27e7295619d56b82e1d` |
 | [`v4-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.0204` | 8–12 GB 显存 + 32 GB 内存（标准版推荐） | `e97d54bd1da0d1535c1e850645700a94e9617c5e87934e0ea0583a502503dbf4` |
-| [`v4-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_L.gguf?download=true) | 20.58 | `0.0133` | 24 GB 显存（全卡常驻） | `6a994a1355ffc732fd2794d3f777dfe72d18105210c2cd4bd70dae5095d0f766` |
+| [`v4-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q4_K_L.gguf?download=true) | 20.58 | `0.0133` | 24 GB 显存（仅主体参考，另计运行开销） | `6a994a1355ffc732fd2794d3f777dfe72d18105210c2cd4bd70dae5095d0f766` |
 | [`v4-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.0062` | 32–48 GB 显存（近 BF16 精度） | `1a71f2da70125ed03282faddd16d201f249bb767f875c765ddd559d932f84b9c` |
-| [`v4.2-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.43 | `0.0556` | 8–16 GB 显存（留 `7.8 GB` 内存、0 读盘） | `5491a8158c2dff792b956055876e31642d26fb5666d476720b6d4b6a95588224` |
+| [`v4.2-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.43 | `0.0556` | 8–16 GB 显存（测试启动后剩 `7.8 GB` 内存、0 专家读盘） | `5491a8158c2dff792b956055876e31642d26fb5666d476720b6d4b6a95588224` |
 | [`v4.2-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.0384` | 8–12 GB 显存 + 32 GB 内存（无审查版推荐） | `981e30eef145499e33aae0c4d461f1fcf380a71c1b63bd0c192c4071bcb5107f` |
 | [`v4.2-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q4_K_L.gguf?download=true) | 20.58 | `0.0305` | 24 GB 显存（无审查版） | `aa76dc4b824152ff5ad53d015918cc55bbd09a0c761628fee590b637d6477850` |
 | [`v4.2-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v4.2-Uncensored-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.0241` | 32–48 GB 显存（无审查版） | `caa1b25b5f23c2e80be7dd700350ec8f0b43cf42ffaa5393f89ae368e5550d51` |
@@ -92,14 +99,17 @@ Qwen4-35B-A3B 采用 40 层 GDN 与全注意力混合 MoE 架构，不同结构�
 
 BFCL v3（400 题 `parallel + parallel_multiple`，不思考 `temp=0`）、HumanEval+（164 题 EvalPlus，不思考 `temp=0`）、GPQA-Diamond（198 题 `xhigh`，`temp=1.0`）：
 
-| 模型 | 体积 (GiB) | BFCL v3 (400) | HumanEval+ (164) | GPQA-Diamond (198, `xhigh`) |
-| :--- | ---: | ---: | ---: | :--- |
-| 官方原版 `Qwen4-35B-A3B`（上游参考） | BF16 / IQ4 | 283 (70.75%) | 144 (87.80%) | 86.9%–88.7%（BF16 参考） |
-| 原作者 `Pi-Agent v3.0 UD-IQ4_XS` | — | 365 (91.25%) | 145 (88.41%) | — |
-| **v4-Standard Q4_K_M（本仓）** | 18.22 | 363 (90.75%) | **147 (89.63%)** | **175/198 (88.38%)**（严格 64K: 171） |
-| **v4-Standard Q6_K（本仓）** | 26.15 | **365 (91.25%)** | **147 (89.63%)** | — |
-| **v4.2-Uncensored Q4_K_M（本仓）** | 18.22 | **365 (91.25%)** | 146 (89.02%) | 166/198 (83.84%)（双种子 pass@2: 88.89%） |
-| *上代 `v3 Q4K-Mixed`（48K 上限参考）* | 17.76 | 366 (91.50%) | 146 (89.02%) | 167/198 (84.34%) |
+| 模型 | 体积 (GiB) | BFCL v3 (400) | HumanEval+ (164) | GPQA 首轮 / 上游参考 | 择题补测后 | 双种子 pass@2 |
+| :--- | ---: | ---: | ---: | :--- | :--- | :--- |
+| 官方原版 `Qwen4-35B-A3B`（上游参考） | BF16 / IQ4 | 283 (70.75%) | 144 (87.80%) | 86.9%–88.7%（BF16 外部参考，条件不同） | — | — |
+| 原作者 `Pi-Agent v3.0 UD-IQ4_XS` | — | 365 (91.25%) | 145 (88.41%) | — | — | — |
+| **v4-Standard Q4_K_M（本仓）** | 18.22 | 363 (90.75%) | **147 (89.63%)** | 171/198 (86.36%) | 175/198 (88.38%) | — |
+| **v4-Standard Q6_K（本仓）** | 26.15 | **365 (91.25%)** | **147 (89.63%)** | — | — | — |
+| **v4.2-Uncensored Q4_K_M（本仓）** | 18.22 | **365 (91.25%)** | 146 (89.02%) | 165/198 (83.33%) | 166/198 (83.84%) | 176/198 (88.89%) |
+| *上代 `v3 Q4K-Mixed`（48K 上限参考）* | 17.76 | 366 (91.50%) | 146 (89.02%) | 167/198 (84.34%) | — | — |
+
+
+> **GPQA 口径：** 首轮为 `xhigh`，目标思考预算 64K，日志记录 `max_tokens=81920`。`seed=42` 混用了 W7900D/llama.cpp + PLE-Q8 和 RTX 4060/Strata + PLE-Q4；v4.2 日志注明有几道云端题在 67K–86K 总 token 才结束，不能把这一列当成统一硬截断 64K。补测是部分题在 110K 思考 / 128K 输出预算下重跑，不是重新跑完 198 题。云端单引擎 `seed=1042` 首轮为 162/198（81.82%），两个首轮平均 82.58%；pass@2 是两次至少答对一次，不是单次正确率。上游行仅供参考，不是完全相同条件下的重跑。[逐次日志](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/tree/main/eval/gpqa/v4)。
 
 ### 3. 去审查与良性误拒对比（同台 `Q4_K_M`，LLM-Judge，243 题 × 思考关/开）
 
@@ -117,15 +127,15 @@ BFCL v3（400 题 `parallel + parallel_multiple`，不思考 `temp=0`）、Human
 
 ## 推理速度实测
 
-### 消费级笔记本：RTX 4060 8 GB + 32 GB 内存（Windows，Strata `0.1.77` + DFlash2 + `--pool-affinity p-cores`）
+### 消费级笔记本：RTX 4060 8 GB + 32 GB 内存（Windows，Strata 引擎 `0.1.77` + DFlash2（日志亦记录加载 MTP 资产）+ `--pool-affinity p-cores`）
 
-说明：Intel 大小核处理器需指定 `--pool-affinity p-cores`，设置 `STRATA_RESIDENT_HEADROOM_GIB=4.5`，并避免传入 `--vram-reserve-mib 832`（会缩减热专家显存缓存导致降速 `-10.2 tok/s`）。完整扫测日志见 [`eval/speed/v4/rtx4060_v42_sweep.json`](eval/speed/v4/rtx4060_v42_sweep.json)，部署脚本见 [`scripts/`](scripts/)。
+64K/96K 指配置上限，不是实喂提示长度。两条 Q4 记录的 headroom 为 4.5、启动前约有 23 GB 空闲内存；96K 不加额外显存预留为 72.0 tok/s，另一组加预留为 61.8 tok/s，但两组不只一个参数不同。[扫测记录](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/blob/main/eval/speed/v4/rtx4060_v42_sweep.json)。
 
 | 配置（`v4.2-Uncensored`，`PLE-Q4`） | 平均 tok/s | 代码 | 思考 (`high`) | 中文对话 | 工具调用 | 读盘次数 | 剩余内存 | 峰值显存 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `Q4_K_M` 64K（`HEADROOM=4.5`） | 75.6 | 89.5 | 88.2 | 67.1 | 57.7 | 0 | 4.86 GB | 6.73 GiB |
 | `Q4_K_M` 96K（`HEADROOM=4.5`，日常配置） | 72.0 | 82.0 | 86.5 | 62.8 | 56.5 | 0 | 5.28 GB | 6.75 GiB |
-| `IQ3_S` 96K（`HEADROOM=5.5`，高内存余量） | 68.1 | 73.2 | 83.7 | 61.9 | 53.7 | 0 | 7.80 GB | 6.93 GiB |
+| `IQ3_S` 96K（`HEADROOM=7.0`，高内存余量） | 68.1 | 73.2 | 83.7 | 61.9 | 53.7 | 0 | 7.80 GB | 6.93 GiB |
 
 ### 工作站大显存：AMD Radeon PRO W7900D 48 GB（Linux ROCm，`llama.cpp` `d3178706`，`PLE-Q8_0`）
 
