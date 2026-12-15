@@ -21,7 +21,7 @@ Mixed-precision releases of **`Qwen/Qwen4-35B-A3B`** merged with **`jamesarslan/
 | **Apple Silicon MLX 4-bit** (OXIL, `mlx-lm`) | [`v4-Standard-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Standard-MLX-4bit) | [`v4.2-Uncensored-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4.2-Uncensored-MLX-4bit) | 35.22 GB mixed MLX (8-bit dense, 6-bit `lm_head`, 4-bit experts & `gs=32` PLE; MTP + Vision included) |
 | **NVIDIA Blackwell Basalt** (`jesdga95/basalt`) | [`v4-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Basalt) (`NVFP4.basalt`, 32.02 GiB) | [`v4-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Basalt) (`NVFP4.basalt`, 32.02 GiB) | Single-file `.basalt` pack: NVFP4 experts, INT8 dense & `lm_head`, FP8 HC, IQ4_NL PLE, DFlash 2, MTP, Vision |
 
-- **Technical Report & Raw Logs:** [docs/V4.md](docs/V4.md) · **Deployment Guides:** [Windows / RTX 4060 Strata](docs/WINDOWS.md) · [Linux / ROCm](docs/RUNTIME.md) · [Scripts](scripts/)
+- **Hugging Face Collection (All Platforms):** [`Qwen4-35B-A3B Pi-Agent v4 / v4.2`](https://huggingface.co/collections/Yanyun233/qwen4-35b-a3b-pi-agent-v4-v42-6b20a95d15b6d7a0e23e18b7) · **Technical Report & Raw Logs:** [docs/V4.md](docs/V4.md) · **Deployment Guides:** [Windows / RTX 4060 Strata](docs/WINDOWS.md) · [Linux / ROCm](docs/RUNTIME.md) · [Scripts](scripts/)
 
 ---
 
@@ -144,6 +144,17 @@ For the two Q4 rows, HEADROOM=4.5 and the sweep started with approximately 23 GB
 | `f16` KV + MTP `n=3` (recommended) | 137.4 tok/s | 101.3 tok/s |
 | `q8_0` KV + MTP `n=3` | 132.4 tok/s | 89.5 tok/s |
 | `f16` KV, bare (no speculative decoding) | 72.5 tok/s | 60.9 tok/s |
+
+### Blackwell GPU: RTX 5070 Ti 16 GB + 128 GB RAM (Windows 11, Basalt `fc721dec25`, `v4.2-Uncensored-NVFP4.basalt`, `--kv int8 --ple-io ram`)
+
+Community benchmark run on `basalt-bench` (`30.3–30.6 GiB` loaded in RAM/VRAM, 19 s load, zero stalls). Special thanks to **[@Fish8AI](https://x.com/Fish8AI)** for testing and sharing these results:
+
+| Workload (`pp16384` + 3 decode suites) | MTP Drafter | MTP Accept / Len | DFlash 2 Drafter | DFlash 2 Accept / Len |
+| :--- | ---: | :---: | ---: | :---: |
+| Prompt Prefill (`pp16384`, 16,676 tok) | 15,384 tok/s *(wall 14,857)* | — | **18,245 tok/s** *(wall 15,179)* | — |
+| Conversation (`tg conv`, 1,200 tok) | 288.7 tok/s | 67.8% (len 3.12) | **292.3 tok/s** | 75.3% (len 3.41) |
+| Structured / JSON (`tg struct`, 7,230 tok) | 661.9 tok/s | 94.6% (len 6.83) | **672.5 tok/s** | 95.6% (len 6.82) |
+| Long Prose (`tg prose`, ~1,200 tok) | **250.9 tok/s** | 59.9% (len 1.72) | 224.9 tok/s | 61.1% (len 1.69) |
 
 ---
 

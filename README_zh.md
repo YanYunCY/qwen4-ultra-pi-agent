@@ -21,7 +21,7 @@
 | **Apple Silicon MLX 4-bit**（OXIL、`mlx-lm`） | [`v4-Standard-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Standard-MLX-4bit) | [`v4.2-Uncensored-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4.2-Uncensored-MLX-4bit) | 35.22 GB 混合精度 MLX（稠密层 8-bit、`lm_head` 6-bit、专家与 `gs=32` PLE 4-bit；含 MTP 与视觉塔） |
 | **NVIDIA Blackwell Basalt**（`jesdga95/basalt`） | [`v4-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Basalt)（`NVFP4.basalt`，32.02 GiB） | [`v4-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Basalt)（`NVFP4.basalt`，32.02 GiB） | 单文件 `.basalt`：NVFP4 专家、INT8 稠密与输出头、FP8 超连接、IQ4_NL PLE、DFlash 2、MTP、视觉塔 |
 
-- **技术报告与原始日志：** [docs/V4.md](docs/V4.md) · **部署文档：** [Windows / RTX 4060 Strata](docs/WINDOWS.md) · [Linux / ROCm](docs/RUNTIME.md) · [脚本目录](scripts/)
+- **Hugging Face 全平台合集：** [`Qwen4-35B-A3B Pi-Agent v4 / v4.2`](https://huggingface.co/collections/Yanyun233/qwen4-35b-a3b-pi-agent-v4-v42-6b20a95d15b6d7a0e23e18b7) · **技术报告与原始日志：** [docs/V4.md](docs/V4.md) · **部署文档：** [Windows / RTX 4060 Strata](docs/WINDOWS.md) · [Linux / ROCm](docs/RUNTIME.md) · [脚本目录](scripts/)
 
 ---
 
@@ -144,6 +144,17 @@ BFCL v3（400 题 `parallel + parallel_multiple`，不思考 `temp=0`）、Human
 | `f16` KV + MTP `n=3`（推荐） | 137.4 tok/s | 101.3 tok/s |
 | `q8_0` KV + MTP `n=3` | 132.4 tok/s | 89.5 tok/s |
 | `f16` KV 裸跑（无投机解码） | 72.5 tok/s | 60.9 tok/s |
+
+### Blackwell 显卡：RTX 5070 Ti 16 GB + 128 GB 内存（Windows 11，Basalt `fc721dec25`，`v4.2-Uncensored-NVFP4.basalt`，`--kv int8 --ple-io ram`）
+
+社区使用 `basalt-bench` 实测（RAM/VRAM 占用 `30.3–30.6 GiB`，加载耗时 19 秒，全程零卡顿）。感谢 **[@Fish8AI](https://x.com/Fish8AI)** 实测并提供完整数据：
+
+| 测试项（`pp16384` + 三项解码） | MTP 草稿模型 | MTP 接受率 / 步长 | DFlash 2 草稿模型 | DFlash 2 接受率 / 步长 |
+| :--- | ---: | :---: | ---: | :---: |
+| 提示词预填充（`pp16384`，16,676 tok） | 15,384 tok/s *（墙钟 14,857）* | — | **18,245 tok/s** *（墙钟 15,179）* | — |
+| 日常对话（`tg conv`，1,200 tok） | 288.7 tok/s | 67.8%（步长 3.12） | **292.3 tok/s** | 75.3%（步长 3.41） |
+| 结构化 / JSON（`tg struct`，7,230 tok） | 661.9 tok/s | 94.6%（步长 6.83） | **672.5 tok/s** | 95.6%（步长 6.82） |
+| 长文本生成（`tg prose`，约 1,200 tok） | **250.9 tok/s** | 59.9%（步长 1.72） | 224.9 tok/s | 61.1%（步长 1.69） |
 
 ---
 
