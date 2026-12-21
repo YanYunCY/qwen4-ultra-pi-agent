@@ -1,0 +1,12 @@
+e75af7699a5829fa1c7e93ddaa4d15c4b499ab64dd2f70d79f0cca84a8e2accb  Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf
+86e9d7798752c6078147794271b73955199c99d0b904b917a9b508761f611556  Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf
+4868a6b0ca7ac7d24ac6b4fa58ee099eb046cad48309763158eba6ddb46afb8e  Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf
+61c71d51f2d1d6b1928ced585037f365881264d4e78f9f78b6d1aca63f78c057  Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf
+0d8de7cf5360465e9c02d7fb7f9124b0d07bca7c1852c9d0ae5171386b828689  Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf
+16f745b4840da7e9aee79e9a5e21984b4ca7eda47cc672f2cd8c32b846608600  Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf
+021fb9bb62abe78eb4c3302c035cf356089f7fdd7137b44b9a05be70ca7ced0a  Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf
+797fa962424c52a3cc983d6233ddbaff7fc16c45deade6241bbd21626ff17584  Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_L.gguf
+0ae371a05680f60815d6384f6e7483fb2dd0d9f60c5e248d2ed816824a35149c  Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf
+dc632ed64a7eec710c96523c61d26a6f39f488161be170eba3d48cc5d0597421  Qwen4-35B-A3B-v5-Uncensored-Mixed-Q6_K.gguf
+bb5cba2aa1652906d6be343d6f81848257aa310e265160ee47f5aac050e64e6f  mmproj-Qwen4-35B-A3B-v5-BF16.gguf
+a3aa3f2355ee3afc6498685259f0dc655df63a007203f52c0882cb516720b051  imatrix/v5_golden_10240.imatrix.gguf

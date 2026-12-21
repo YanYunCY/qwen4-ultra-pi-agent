@@ -1,0 +1,22 @@
+{
+  "v4_B0_q6k": {
+    "base_pass1": 0.927,
+    "plus_pass1": 0.86
+  },
+  "v5_std_q6k": {
+    "base_pass1": 0.945,
+    "plus_pass1": 0.89
+  },
+  "v5_std_q4km": {
+    "base_pass1": 0.927,
+    "plus_pass1": 0.878
+  },
+  "v5_std_iq4xs": {
+    "base_pass1": 0.921,
+    "plus_pass1": 0.866
+  },
+  "v5_unc_q4km": {
+    "base_pass1": 0.933,
+    "plus_pass1": 0.884
+  }
+}

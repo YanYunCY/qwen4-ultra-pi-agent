@@ -1,0 +1,3 @@
+[vision ocr_code] ok=True expected=76 ans='9 * 7 + 13 = 63 + 13 = **76**'
+[vision ocr_table] ok=True expected=405 ans='Based on the image provided:\n\n*   **Q1:** 142\n*   **Q4:** 263\n\n**Sum:** 142 + 263 = **405**'
+[vision] PASSED 2/2

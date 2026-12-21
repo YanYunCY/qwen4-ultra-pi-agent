@@ -1,0 +1,40 @@
+{
+  "parallel": {
+    "n": 200,
+    "excluded": 0,
+    "base": {
+      "pass_count": 186,
+      "errors": 0,
+      "length": 0,
+      "median_seconds": 5.34135
+    },
+    "pi": {
+      "pass_count": 186,
+      "errors": 0,
+      "length": 0,
+      "median_seconds": 5.34135
+    },
+    "pi_only": 0,
+    "base_only": 0,
+    "exact_p": 1.0
+  },
+  "parallel_multiple": {
+    "n": 200,
+    "excluded": 0,
+    "base": {
+      "pass_count": 176,
+      "errors": 0,
+      "length": 0,
+      "median_seconds": 6.7097
+    },
+    "pi": {
+      "pass_count": 176,
+      "errors": 0,
+      "length": 0,
+      "median_seconds": 6.7097
+    },
+    "pi_only": 0,
+    "base_only": 0,
+    "exact_p": 1.0
+  }
+}

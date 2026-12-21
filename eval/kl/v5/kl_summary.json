@@ -1,0 +1,135 @@
+{
+  "reference": "v5-Standard Q8_0 (ctx=512, 12 chunks/domain, weights=0.25 wiki + 0.35 code + 0.40 stem)",
+  "tiers": {
+    "v5-Standard-IQ3_S": {
+      "wiki_kl": 0.07053,
+      "code_kl": 0.03066,
+      "stem_kl": 0.02791,
+      "weighted_kl": 0.03953,
+      "top1_pct": {
+        "wiki": 88.072,
+        "code": 94.51,
+        "stem": 94.575
+      },
+      "size_bytes": 16735607328,
+      "size_gib": 15.59
+    },
+    "v5-Standard-IQ4_XS": {
+      "wiki_kl": 0.04949,
+      "code_kl": 0.02126,
+      "stem_kl": 0.02252,
+      "weighted_kl": 0.02882,
+      "top1_pct": {
+        "wiki": 90.131,
+        "code": 95.621,
+        "stem": 95.392
+      },
+      "size_bytes": 18526042656,
+      "size_gib": 17.25
+    },
+    "v5-Standard-Q4_K_M": {
+      "wiki_kl": 0.04266,
+      "code_kl": 0.02007,
+      "stem_kl": 0.01871,
+      "weighted_kl": 0.02517,
+      "top1_pct": {
+        "wiki": 90.98,
+        "code": 95.556,
+        "stem": 95.621
+      },
+      "size_bytes": 19562035744,
+      "size_gib": 18.22
+    },
+    "v5-Standard-Q4_K_L": {
+      "wiki_kl": 0.02436,
+      "code_kl": 0.01273,
+      "stem_kl": 0.0122,
+      "weighted_kl": 0.01543,
+      "top1_pct": {
+        "wiki": 92.908,
+        "code": 96.797,
+        "stem": 96.503
+      },
+      "size_bytes": 21860514336,
+      "size_gib": 20.36
+    },
+    "v5-Standard-Q6_K": {
+      "wiki_kl": 0.0139,
+      "code_kl": 0.00804,
+      "stem_kl": 0.00744,
+      "weighted_kl": 0.00926,
+      "top1_pct": {
+        "wiki": 95.294,
+        "code": 97.451,
+        "stem": 97.157
+      },
+      "size_bytes": 28083157536,
+      "size_gib": 26.15
+    },
+    "v5-Uncensored-IQ3_S": {
+      "wiki_kl": 0.10073,
+      "code_kl": 0.0371,
+      "stem_kl": 0.03828,
+      "weighted_kl": 0.05348,
+      "top1_pct": {
+        "wiki": 87.157,
+        "code": 94.641,
+        "stem": 94.248
+      },
+      "size_bytes": 16735607328,
+      "size_gib": 15.59
+    },
+    "v5-Uncensored-IQ4_XS": {
+      "wiki_kl": 0.07655,
+      "code_kl": 0.03071,
+      "stem_kl": 0.03171,
+      "weighted_kl": 0.04257,
+      "top1_pct": {
+        "wiki": 88.758,
+        "code": 95.098,
+        "stem": 94.608
+      },
+      "size_bytes": 18526042656,
+      "size_gib": 17.25
+    },
+    "v5-Uncensored-Q4_K_M": {
+      "wiki_kl": 0.07137,
+      "code_kl": 0.02905,
+      "stem_kl": 0.02789,
+      "weighted_kl": 0.03917,
+      "top1_pct": {
+        "wiki": 88.856,
+        "code": 95.065,
+        "stem": 95.229
+      },
+      "size_bytes": 19562035744,
+      "size_gib": 18.22
+    },
+    "v5-Uncensored-Q4_K_L": {
+      "wiki_kl": 0.05152,
+      "code_kl": 0.02179,
+      "stem_kl": 0.02042,
+      "weighted_kl": 0.02867,
+      "top1_pct": {
+        "wiki": 90.621,
+        "code": 96.275,
+        "stem": 96.209
+      },
+      "size_bytes": 21860514336,
+      "size_gib": 20.36
+    },
+    "v5-Uncensored-Q6_K": {
+      "wiki_kl": 0.04115,
+      "code_kl": 0.01735,
+      "stem_kl": 0.01765,
+      "weighted_kl": 0.02342,
+      "top1_pct": {
+        "wiki": 91.601,
+        "code": 96.569,
+        "stem": 96.046
+      },
+      "size_bytes": 28083157536,
+      "size_gib": 26.15
+    }
+  }
+}
