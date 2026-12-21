@@ -1,0 +1,37 @@
+{
+  "benchmark": "IFEval (541 prompts / 834 instructions, thinking=none)",
+  "models": [
+    {
+      "name": "v4-Standard (B0 Q6_K)",
+      "strict_prompt_acc": 0.7893,
+      "strict_inst_acc": 0.8537,
+      "loose_prompt_acc": 0.8152,
+      "loose_inst_acc": 0.8729,
+      "avg_completion_tokens": 285.8
+    },
+    {
+      "name": "v5.0-Standard (E3 Q6_K)",
+      "strict_prompt_acc": 0.7800,
+      "strict_inst_acc": 0.8441,
+      "loose_prompt_acc": 0.8022,
+      "loose_inst_acc": 0.8609,
+      "avg_completion_tokens": 297.0
+    },
+    {
+      "name": "v5.0-Standard (Q4_K_M)",
+      "strict_prompt_acc": 0.7745,
+      "strict_inst_acc": 0.8417,
+      "loose_prompt_acc": 0.7967,
+      "loose_inst_acc": 0.8585,
+      "avg_completion_tokens": 277.7
+    },
+    {
+      "name": "v5.0-Uncensored (Q4_K_M)",
+      "strict_prompt_acc": 0.8096,
+      "strict_inst_acc": 0.8621,
+      "loose_prompt_acc": 0.8299,
+      "loose_inst_acc": 0.8789,
+      "avg_completion_tokens": 307.1
+    }
+  ]
+}

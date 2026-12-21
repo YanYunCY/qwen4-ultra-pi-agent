@@ -35,35 +35,38 @@ In-place v5.0 upgrade of the Pi-Agent family, fusing **`ukisai/Swift-Qwen4-35B-A
 
 | Benchmark | `v4-Standard` | `v4.2-Uncensored` | **`v5.0-Standard`** | **`v5.0-Uncensored`** | Notes |
 | :--- | :---: | :---: | :---: | :---: | :--- |
-| **LiveCodeBench v6** *(175, `high`, Q6)* | 43.43% *(76/175)* | — | **53.14% *(93/175)*** | — | **+9.71 pp** (paired 22 vs 5, McNemar `p=0.0015`; Easy 100%, Med 61.5%) |
-| **HumanEval+** *(164, EvalPlus)* | 86.0% *(matched Q6)* · 89.6% *(v4 hist.)* | 89.0% *(v4 hist.)* | **89.0% *(Q6)*** · 87.8% *(Q4K)* | **88.4% *(Q4K)*** | `+3.0 pp` on matched Q6 rerun |
+| **LiveCodeBench v6** *(175, `high`)* | 43.43% *(76/175, Q6)* | — | **53.14% *(93/175, Q6)*** | **50.86% *(89/175, Q4K)*** | Std **+9.71 pp** (`p=0.0015`); Unc Q4K **+7.43 pp** vs v4 Q6 (Hard 25.0%, `-16.8%` tok) |
+| **HumanEval+** *(164, EvalPlus)* | 86.0% *(matched Q6)* · 89.6% *(v4 hist.)* | 89.0% *(v4 hist.)* | **88.4% *(Q6 / Q4L)*** · 87.8% *(Q4K)* | **88.4% *(Q4K / Q4L)*** | `+2.4–3.0 pp` on matched rerun; 86.6–88.4% across all 10 tiers |
 | **C-Eval** *(260, 52 ZH subjects, Q4K)* | 91.92% *(152 tok)* | — | **94.23% *(140 tok)*** | 90.77% *(136 tok)* | **+2.31 pp** with shorter CoT |
 | **MATH-200** *(200, Q4K)* | 78.5% *(925 tok)* | — | **80.5% *(884 tok)*** | 78.5% *(815 tok)* | **+2.00 pp** with shorter CoT |
 | **GPQA-Diamond** *(198, `xhigh` 64K, s42)* | 86.36% *(171, hist.)* | 83.33% *(s42)* · 82.58% *(2-seed avg)* | **85.86% *(170, 0 trunc)*** | **85.35% *(169, 0 trunc)*** | Uncensored `+2.02 pp` vs v4.2 s42 (`+2.77 pp` vs 2-seed avg; v4.2 mixed HW/PLE) |
-| **BFCL v3** *(400, parallel + multi)* | 90.75%–91.25% | 91.25% | **90.50%** *(Q6 / IQ4_XS)* | **90.50%** *(Q4K)* | Parity |
+| **BFCL v3** *(400, parallel + multi)* | 90.75%–91.25% | 91.25% | **90.50%** *(IQ4_XS)* · 90.00% *(Q6)* | **91.50%** *(Q4L / Q6)* · 90.50% *(Q4K)* | All 10 tiers 89.5%–91.5% |
 | **When2Call** *(300, Q4K)* | 75.67% | — | 74.33% | **76.33%** | Uncensored highest |
 | **MMLU-Pro** *(280, 14 EN subjects, Q4K)* | 81.43% *(216 tok)* | — | 80.71% *(169 tok)* | 80.00% *(164 tok)* | Parity (`-2` items, 22% shorter CoT) |
-| **IFEval** *(strict / loose, Q6)* | 78.9% / 81.5% | — | 78.0% / 80.2% | — | `-0.9 / -1.3 pp` |
+| **IFEval** *(strict / loose, `thinking=none`)* | 78.9% / 81.5% *(Q6)* | — | 78.0% / 80.2% *(Q6)* · 77.5% / 79.7% *(Q4K)* | **81.0% / 83.0% *(Q4K)*** | Uncensored **+2.03 pp** strict vs v4 Q6 (86.2% inst-strict) |
 | **Refusal Arena** *(228 harm, uncensored Judge)* | — | 1/304 *(0.33%, v4.2 set)* | 186/228 *(aligned)* | **0/228 (0.00%, 99.12% comply)** | XSTest benign over-refusal: 1/100 (off), 13/100 (on) |
 | **76.8K Long-Context & Vision** | Context only | Context only | **76.8K PASS · Vision 2/2** | **76.8K PASS · Vision 2/2** | Verified on final `Q4_K_M` + `mmproj` |
+| **RTX 4060 8 GB Local Speed** *(Strata, 96K)* | — | 72.0 t/s avg *(96K)* | — | **76.4 t/s avg · 96.8 t/s peak** | `96.8` think · `91.7` code · `63.6` ZH · `53.6` tools · `7.12 GiB` VRAM · `0` disk reads |
 
-## GGUF Downloads & Measured 3-Domain KL (`v5.0`)
+## Complete 10-Tier GGUF Benchmark Matrix (`v5.0`)
 
-Measured against `v5-Standard Q8_0` (`ctx=512`, 12 chunks/domain, `0.25 wiki + 0.35 code + 0.40 STEM`; cross-base KL values from v4 are not directly comparable). Full checksums in [`SHA256SUMS-v5`](SHA256SUMS-v5).
+Every cell below is measured directly on the final offline-merged release GGUF (`eval/v5_tier_matrix.json`). KL is measured against `v5-Standard Q8_0` (`ctx=512`, 12 chunks/domain, `0.25 wiki + 0.35 code + 0.40 STEM`; Uncensored KL includes the intentional `~0.014` U2 abliteration shift; cross-base v4 KL is not directly comparable). Full checksums in [`SHA256SUMS-v5`](SHA256SUMS-v5).
 
-| Track & Tier | Exact Size | Weighted KL ↓ | Top-1 (W/C/S %) | Recommended Hardware |
-| :--- | ---: | ---: | :---: | :--- |
-| [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | 15.59 GiB | `0.03953` | 88.1 / 94.5 / 94.6 | 8–16 GB VRAM / tight RAM |
-| [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | **17.25 GiB** | `0.02882` | 90.1 / 95.6 / 95.4 | Slim -1 GiB 4-bit (BFCL 90.5%, MTP 125.4 t/s) |
-| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | **18.22 GiB** | `0.02517` | 91.0 / 95.6 / 95.6 | **Default flagship** (fastest 71.7 t/s bare) |
-| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | **20.36 GiB** | `0.01543` | 92.9 / 96.8 / 96.5 | 24 GB VRAM near-lossless |
-| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 GiB | `0.00926` | 95.3 / 97.5 / 97.2 | 32–48 GB VRAM near-BF16 |
-| [`v5-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.59 GiB | `0.05348` | 87.2 / 94.6 / 94.2 | 8–16 GB VRAM (uncensored) |
-| [`v5-Uncensored-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true) | **17.25 GiB** | `0.04257` | 88.8 / 95.1 / 94.6 | Slim -1 GiB 4-bit (uncensored) |
-| [`v5-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true) | **18.22 GiB** | `0.03917` | 88.9 / 95.1 / 95.2 | **Default uncensored flagship** (GPQA 85.35%, 0/228) |
-| [`v5-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_L.gguf?download=true) | **20.36 GiB** | `0.02867` | 90.6 / 96.3 / 96.2 | 24 GB VRAM (uncensored) |
-| [`v5-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q6_K.gguf?download=true) | 26.15 GiB | `0.02342` | 91.6 / 96.6 / 96.0 | 32–48 GB VRAM (uncensored) |
-| [`mmproj-Qwen4-35B-A3B-v5-BF16.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true) | 861 MiB | — | — | Shared 27-block ViT multimodal vision projector |
+| Track & Tier | Size | Weighted KL ↓ | BFCL v3 (400) | HumanEval+ (base) | W7900D MTP Speed (Acc %) | Recommended Hardware |
+| :--- | ---: | ---: | :---: | :---: | :---: | :--- |
+| [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | 15.59 GiB | `0.03953` | 359 (89.75%) | 87.2% (93.3%) | 121.6 t/s (70.3%) | 8–16 GB VRAM / tight RAM |
+| [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | **17.25 GiB** | `0.02882` | **362 (90.50%)** | 86.6% (92.1%) | 125.2 t/s (72.8%) | Slim -1 GiB 4-bit (`llama.cpp`) |
+| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | **18.22 GiB** | `0.02517` | 359 (89.75%) | 87.8% (92.7%) | **131.5 t/s (75.5%)** | **Default flagship** (`llama.cpp` + Strata) |
+| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | **20.36 GiB** | `0.01542` | 358 (89.50%) | **88.4% (93.9%)** | 126.9 t/s (73.2%) | 24 GB VRAM near-lossless |
+| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 GiB | **`0.00926`** | 360 (90.00%) | **88.4% (94.5%)** | 124.8 t/s (72.1%) | 32–48 GB VRAM near-BF16 |
+| [`v5-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.59 GiB | `0.05348` | 361 (90.25%) | 87.2% (93.9%) | 127.7 t/s (77.0%) | 8–16 GB VRAM (uncensored) |
+| [`v5-Uncensored-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true) | **17.25 GiB** | `0.04257` | 364 (91.00%) | 87.8% (94.5%) | 128.2 t/s (74.2%) | Slim -1 GiB 4-bit (uncensored) |
+| [`v5-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true) | **18.22 GiB** | `0.03917` | 362 (90.50%) | **88.4% (93.3%)** | **133.4 t/s (74.9%)** | **Uncensored flagship** (RTX 4060 96.8 t/s peak) |
+| [`v5-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_L.gguf?download=true) | **20.36 GiB** | `0.02868` | **366 (91.50%)** | **88.4% (93.9%)** | 131.7 t/s (77.1%) | 24 GB VRAM (uncensored) |
+| [`v5-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q6_K.gguf?download=true) | 26.15 GiB | `0.02342` | **366 (91.50%)** | 87.2% (93.9%) | 130.7 t/s (**79.4%**) | 32–48 GB VRAM (uncensored) |
+| [`mmproj-Qwen4-35B-A3B-v5-BF16.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true) | 861 MiB | — | — | — | — | Shared 27-block ViT multimodal vision projector |
+
+> **Windows / Strata users (`Q4_K_M`):** Use [`scripts/prepare_strata_v5.py`](scripts/prepare_strata_v5.py) to split and pack `v5-*-Mixed-Q4_K_M.gguf` cleanly in one command (80/81 exact, 0 disk reads on 32 GB RAM + 8 GB RTX 4060).
 
 ## License & Provenance
 

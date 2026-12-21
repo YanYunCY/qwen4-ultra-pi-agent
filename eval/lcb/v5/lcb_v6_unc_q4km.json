@@ -1,0 +1,30 @@
+{
+  "model": "Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf",
+  "dataset": "LiveCodeBench v6 (test6.jsonl)",
+  "effort": "high",
+  "n": 175,
+  "passed": 89,
+  "pass_rate": 50.86,
+  "avg_completion_tokens": 6296.5,
+  "by_difficulty": {
+    "easy": "42/43 (97.7%)",
+    "medium": "27/52 (51.9%)",
+    "hard": "20/80 (25.0%)"
+  },
+  "paired_vs_v4_B0_Q6": {
+    "v4_passed": 76,
+    "v4_only": 13,
+    "v5_unc_only": 26,
+    "delta": 13,
+    "delta_pp": 7.43,
+    "exact_mcnemar_p": 0.053252
+  },
+  "paired_vs_v5_Std_E3_Q6": {
+    "v5_std_passed": 93,
+    "v5_std_only": 20,
+    "v5_unc_only": 16,
+    "delta": -4,
+    "delta_pp": -2.29,
+    "exact_mcnemar_p": 0.617719
+  }
+}

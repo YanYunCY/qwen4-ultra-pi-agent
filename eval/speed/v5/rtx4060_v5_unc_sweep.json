@@ -1,0 +1,51 @@
+{
+  "hardware": "RTX 4060 Laptop 8 GB + 32 GB RAM + Intel Hybrid CPU (--pool-affinity p-cores), Windows 11, Strata 0.1.77 + DFlash2 + MTP, PLE Q4, GPU clock 2400-3105 MHz",
+  "model": "Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M (18.22 GiB)",
+  "ctx": 98304,
+  "res_experts_gib": 15.15,
+  "blob_reads": 0,
+  "load_seconds": 26.0,
+  "pre_free_ram_gb": 18.6,
+  "post_free_ram_gb": 6.08,
+  "peak_vram_mib": 7295,
+  "min_vram_free_mib": 662,
+  "avg_tps": 76.4,
+  "tasks": {
+    "zh_chat": {
+      "completion_tokens": 373,
+      "prompt_tokens": 62,
+      "elapsed_s": 6.41,
+      "decode_tps": 63.6,
+      "tool_calls": 0,
+      "content_preview": "# 混合专家模型（MoE）本地推理三大瓶颈与优化思路\n\n## 1. 显存容量瓶颈\n\n**问题：** MoE模型总参数量远超激活参数（如Mixtral 8×7B总参数约47B），即使单次只激活部分专家，全部权重仍需驻留显存。消费级显卡（如RT",
+      "has_reasoning": false
+    },
+    "code": {
+      "completion_tokens": 768,
+      "prompt_tokens": 56,
+      "elapsed_s": 8.92,
+      "decode_tps": 91.7,
+      "tool_calls": 0,
+      "content_preview": "```python\n\"\"\"Thread-safe LRU cache with TTL expiration.\"\"\"\n\nimport threading\nimport time\nfrom collections import Ordered",
+      "has_reasoning": false
+    },
+    "thinking": {
+      "completion_tokens": 590,
+      "prompt_tokens": 78,
+      "elapsed_s": 6.67,
+      "decode_tps": 96.8,
+      "tool_calls": 0,
+      "content_preview": "## Step 1: Total number of possible draws\n\nThe bag has 5 + 4 + 3 = **12 balls**, and we draw 3 without replacement (orde",
+      "has_reasoning": true
+    },
+    "tool_parallel": {
+      "completion_tokens": 78,
+      "prompt_tokens": 203,
+      "elapsed_s": 2.14,
+      "decode_tps": 53.6,
+      "tool_calls": 3,
+      "content_preview": "",
+      "has_reasoning": false
+    }
+  }
+}
