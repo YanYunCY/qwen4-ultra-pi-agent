@@ -103,7 +103,7 @@ Measured with `llama-perplexity --kl-divergence` (ctx 512, 12 chunks/domain, wei
 | Unsloth `UD-IQ3_XXS` *(ref)* | 16.03 | Stock BF16 | 0.0498 | 0.0189 | 0.0439 | 0.1027 |
 | ISTA-DASLab `GSQ-RCO IQ3_S` *(ref)* | 15.47 | Stock BF16 | 0.0624 | 0.0224 | 0.0538 | 0.1321 |
 
-> **KL reference note:** v5 rows are measured against `v5-Standard Q8_0` (not BF16), while third-party stock rows are measured against Stock BF16. Cross-reference KL gives quantization-recipe context and is not a head-to-head model capability ranking. Uncensored KL rows (which include the ~0.0138 intentional U2 weight edit) are in Appendix A.
+> **KL reference note:** v5 rows are measured against `v5-Standard Q8_0` (not BF16), while third-party stock rows are measured against Stock BF16. Cross-reference KL gives quantization-recipe context and is not a head-to-head model capability ranking. Strict BF16-referenced KL re-evaluation is planned for the upcoming `v5.1` update. Uncensored KL rows (which include the ~0.0138 intentional U2 weight edit) are in Appendix A.
 
 ### 2. Core Capability vs Official Stock, Upstream Baselines & v4 / v4.2
 
