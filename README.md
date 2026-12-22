@@ -2,90 +2,264 @@
   <strong>English</strong> | <a href="README_zh.md">简体中文</a>
 </p>
 
-# Qwen4-35B-A3B Pi-Agent v5.0 — Swift Edition
+# Qwen4-35B-A3B Pi-Agent v5.0
 
-**True 3B Active (`expert_used_count=8`) · Multimodal Vision (`mmproj` + Basalt + MLX) · 5-Tier Split-Gate/Up Mixed-Precision GGUF · Standard & Uncensored**
-
-In-place v5.0 upgrade of the Pi-Agent family (all 4 Hugging Face repos renamed cleanly to `-v5-*` with automatic permanent 301 redirects from `-v4-*`, keeping all downloads, likes, and the immutable `v4` branch intact; see [`docs/V4.md`](docs/V4.md)). Built by fusing **`ukisai/Swift-Qwen4-35B-A3B`** with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v5.0, `7b44f1f1`, `r=8`)** and **`AtomicChat/Qwen4-35B-A3B-Pi-LoRA` (L39 `q/v_proj`)** in a single FP32 pass + single BF16 round prior to quantization. Distinct from upstream stock-base `Pi-Agent v5.0` weights.
+Mixed-precision releases of **`ukisai/Swift-Qwen4-35B-A3B`** merged with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v5.0, rev `7b44f1f1`)** and **`AtomicChat/Qwen4-35B-A3B-Pi-LoRA` (L39 `q/v_proj`)** in FP32 prior to quantization. Available across three runtimes: standard **GGUF** (`llama.cpp` / Strata, with shared BF16 vision `mmproj`), **Apple Silicon MLX 4-bit** (OXIL / `mlx-lm`), and **NVIDIA Blackwell Basalt NVFP4** (`jesdga95/basalt`).
 
 ## Start here
 
-1. **Choose one main GGUF** — recommended defaults:
-   - **Recommended `Q4_K_M` (`18.22 GiB`, `llama.cpp` + Strata):** [v5-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) · [v5-Uncensored-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true)
-   - **New Slim -1.0 GiB 4-bit (`17.25 GiB`, `llama.cpp`):** [v5-Standard-Mixed-IQ4_XS.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) · [v5-Uncensored-Mixed-IQ4_XS.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true)
-2. **Pair with one shared upstream PLE sidecar** (all 10 PLE shards are bit-for-bit identical between Stock and Swift):
-   - Consumer PCs: [Qwen4-35B-A3B-PLE-Q4.gguf (11.52 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true)
-   - 48 GB+ GPUs: [Qwen4-35B-A3B-PLE-Q8_0.gguf (21.76 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true)
-3. **Optional Multimodal Vision (shared by both Standard & Uncensored):**
-   - [mmproj-Qwen4-35B-A3B-v5-BF16.gguf (861 MiB)](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true) — enable with `--mmproj`.
+**Start here: v5-Standard Q4_K_M** (or **v5-Uncensored Q4_K_M**). Download [Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) (19.56 GB) and [Qwen4-35B-A3B-PLE-Q4.gguf](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true) (11.52 GB), about **31.1 GB of downloads** together. Add [mmproj-Qwen4-35B-A3B-v5-BF16.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true) (903 MB) if you need image input. These are disk sizes, not VRAM requirements. Choose exact filenames: the Hub's automated `:Q4_K_M` snippets don't distinguish Standard from Uncensored and don't fetch the external PLE table.
 
-## Format & Platform Index (v5.0)
+- **Windows / RTX 4060 Laptop 8 GB + 32 GB RAM:** use the [Strata CPU/GPU MoE guide](docs/WINDOWS.md) (`Q4_K_M` or `Q6_K`; helper script: [`scripts/prepare_strata_v5.py`](scripts/prepare_strata_v5.py)). It keeps RAM-resident experts on the CPU path. The speed table below is from one tested `v5-Uncensored Q4_K_M` setup, not a guarantee for other hardware.
+- **Linux / larger GPUs:** use [llama.cpp / ROCm](docs/RUNTIME.md). Start without a drafter; add MTP only after a clean text reply, and pass `--mmproj` for vision.
+
+## Format & Platform Index
 
 | Runtime / Platform | `v5.0-Standard` | `v5.0-Uncensored` | Notes |
 | :--- | :--- | :--- | :--- |
-| **GGUF** (`llama.cpp`, Strata, Ollama, LM Studio) | [`v5-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF) (`IQ3_S`, `IQ4_XS`, `Q4_K_M`, `Q4_K_L`, `Q6_K`) | [`v5-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF) (`IQ3_S`, `IQ4_XS`, `Q4_K_M`, `Q4_K_L`, `Q6_K`) | Standard `--no-ple --no-nextn` + `mmproj-BF16` Vision + `v5_golden_10240.imatrix` |
-| **Apple Silicon MLX 4-bit** (OXIL, `mlx-lm`) | [`v5-Standard-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Standard-MLX-4bit) | [`v5-Uncensored-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Uncensored-MLX-4bit) | Official `mlx 0.33.0`, 32.80 GiB (8 shards, 3,259 tensors): 8-bit dense, 6-bit `lm_head`, 4-bit experts & `gs=32` PLE + MTP + Vision |
-| **NVIDIA Blackwell Basalt** (`jesdga95/basalt`) | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt) (`31.90 GiB`) | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt) (`31.90 GiB`) | GPU column-weighted NVFP4 (`v5_expert_stats.npz`), INT8 dense/head, FP8 HC, IQ4_NL PLE, DFlash 2, MTP, Vision |
+| **GGUF** (`llama.cpp`, Strata, Ollama, LM Studio) | [`v5-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF) (`IQ3_S`, `IQ4_XS`, `Q4_K_M`, `Q4_K_L`, `Q6_K`) | [`v5-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF) (`IQ3_S`, `IQ4_XS`, `Q4_K_M`, `Q4_K_L`, `Q6_K`) | Standard `--no-ple --no-nextn` files + shared `mmproj-BF16` (861 MiB); pair with upstream `PLE-Q4` or `PLE-Q8_0` |
+| **Apple Silicon MLX 4-bit** (OXIL, `mlx-lm`) | [`v5-Standard-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Standard-MLX-4bit) | [`v5-Uncensored-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Uncensored-MLX-4bit) | 32.80 GiB mixed MLX (`mlx 0.33.0`: 8-bit dense, 6-bit `lm_head`, 4-bit experts & `gs=32` PLE; MTP + Vision included) |
+| **NVIDIA Blackwell Basalt** (`jesdga95/basalt`) | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt) (`NVFP4.basalt`, 31.90 GiB) | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt) (`NVFP4.basalt`, 31.90 GiB) | Single-file `.basalt` pack: GPU column-weighted NVFP4 experts, INT8 dense & `lm_head`, FP8 HC, IQ4_NL PLE, DFlash 2, MTP, Vision |
 
-- **Hugging Face Collection:** [`Qwen4-35B-A3B Pi-Agent v5.0 — Swift Edition`](https://huggingface.co/collections/Yanyun233/qwen4-35b-a3b-pi-agent-v50-swift-edition-6b20a95d15b6d7a0e23e18b7) · **v5.0 Technical Report:** [docs/V5.md](docs/V5.md) · **Legacy v4 Report:** [docs/V4.md](docs/V4.md) · **Deployment Guides:** [Windows / Strata](docs/WINDOWS.md) · [Linux / ROCm](docs/RUNTIME.md) · [Recipes](recipes/v5/) · [Scripts](scripts/)
-
----
-
-## Methodology (How v5.0 Was Built)
-
-1. **Gate 1 Base × Plugin Selection (Strict `expert_used_count=8`):** Across an 8-way matched `Q6_K` ablation ([`docs/V5.md`](docs/V5.md)), `ukisai/Swift` bare failed agent tool-calling (`66.25%` BFCL) and `Stock + Pi-Agent v5.0` lacked Swift's coding/Chinese/math boost (`101.2 t/s`). Fusing `ukisai/Swift-Qwen4-35B-A3B` + `Pi-Agent v5.0 (r=8, alpha=16, 310 dense targets)` + `AtomicChat L39 (2 tensors)` in a single FP32 pass unlocked `+9.71 pp` on LiveCodeBench v6 (`76 → 93/175`, McNemar `p=0.0015`).
-2. **Gate 2 Lightweight Orthogonal Uncensoring (`v5.0-Uncensored`, `U2`):** Single-pass FP32 fusion of `yanauto v2 ×0.30` (33% lighter than v4.2, `L8–33`, 52 sites) + `OS-Software Heretic-v3 ×0.85` (15% lighter, `L18–39`, 44 dense tensors; union = 80 tensors). For Basalt NVFP4 & MLX 4-bit HF Safetensors, all 16 GDN `ssm_out` layers are un-permuted from `llama.cpp`'s `(2,16,128)` head layout back to HF `(16,2,128)` and verified at **`0 / 8,388,608` bit mismatches** against the BF16 GGUF.
-3. **Stage 3 Split `Gate/Up` Mixed-Precision Quantization:** Fresh zero-GPQA-leak `v5_golden_10240.imatrix.gguf` covers **`30,705 / 30,720 (99.95%)`** routed expert slots across 40 layers. Hyper-connections, GDN control params, sparse indexers, and PLE projections stay lossless in **`BF16`**; splitting `ffn_gate_exps` from `ffn_up_exps` yields a new `-1.0 GiB` slim **`IQ4_XS` (17.25 GiB)** tier while preserving pure linear K-quant `Q4_K_M` (18.22 GiB) and `Q6_K` (26.15 GiB) for native Strata compatibility.
-4. **Full Multimodal Vision Restoration:** All 333 `model.visual.*` ViT tensors are bit-for-bit identical between Stock and Swift; shared `mmproj-Qwen4-35B-A3B-v5-BF16.gguf` (861 MiB) + native ViT towers in Basalt NVFP4 and MLX 4-bit restore full vision across all platforms.
+- **Hugging Face Collection (All Platforms):** [`Qwen4-35B-A3B Pi-Agent v5.0`](https://huggingface.co/collections/Yanyun233/qwen4-35b-a3b-pi-agent-v50-swift-edition-6b20a95d15b6d7a0e23e18b7) · **Technical Report & Raw Logs:** [docs/V5.md](docs/V5.md) · **Deployment Guides:** [Windows / RTX 4060 Strata](docs/WINDOWS.md) · [Linux / ROCm](docs/RUNTIME.md) · [Scripts](scripts/)
 
 ---
 
-## Verified Benchmarks (`v5.0` vs `v4 / v4.2`)
+## Methodology
 
-> Basalt NVFP4 and MLX 4-bit are built from the exact same merged BF16 source weights (0-bit-mismatch verified before quantization); all scores below were measured on GGUF checkpoints.
+### 1. Base, Adapters, and Single-Pass FP32 Merge
 
-| Benchmark | `v4-Standard` | `v4.2-Uncensored` | **`v5.0-Standard`** | **`v5.0-Uncensored`** | Notes |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **LiveCodeBench v6** *(175, `high`)* | 43.43% *(76/175, Q6)* | — | **53.14% *(93/175, Q6)*** | **50.86% *(89/175, Q4K)*** | Std **+9.71 pp** (`p=0.0015`); Unc Q4K **+7.43 pp** vs v4 Q6 (Hard 25.0%, `-16.8%` tok) |
-| **HumanEval+** *(164, EvalPlus)* | 86.0% *(matched Q6)* · 89.6% *(v4 hist.)* | 89.0% *(v4 hist.)* | **88.4% *(release Q6 / Q4L)*** · 89.0% *(Gate 1 E3 runtime-LoRA)* | **88.4% *(release Q4K / Q4L)*** | Final offline Q6 vs matched B0: **`+2.4 pp`** (`145` vs `141`); Gate 1 runtime-LoRA E3 was `89.0%` (`+3.0 pp`) |
-| **C-Eval** *(260, 52 ZH subjects, Q4K)* | 91.92% *(152 tok)* | — | **94.23% *(140 tok)*** | 90.77% *(136 tok)* | **+2.31 pp** with shorter CoT |
-| **MATH-200** *(200, Q4K)* | 78.5% *(925 tok)* | — | **80.5% *(884 tok)*** | 78.5% *(815 tok)* | **+2.00 pp** with shorter CoT |
-| **GPQA-Diamond** *(198, `xhigh`, `max_tokens=81,920`, s42)* | 86.36% *(171, hist.)* | 83.33% *(s42)* · 82.58% *(2-seed avg)* | **85.86% *(170, Q6K, max 66,135 tok, 0 trunc)*** | **85.35% *(169, Q4KM, max 66,355 tok, 0 trunc)*** | Unc `+2.02 pp` vs v4.2 s42 (`+2.77 pp` vs 2-seed avg); note Std (`Q6_K`) & Unc (`Q4_K_M`) use different quant tiers |
-| **BFCL v3** *(400, parallel + multi)* | 90.75%–91.25% | 91.25% | **90.50%** *(IQ4_XS)* · 90.00% *(Q6)* | **91.50%** *(Q4L / Q6)* · 90.50% *(Q4K)* | Official Stock `70.75%`, Swift bare `66.25%`; all 10 v5 tiers `89.5%–91.5%` |
-| **When2Call** *(300, Q4K)* | 75.67% | — | 74.33% | **76.33%** | Uncensored highest |
-| **MMLU-Pro** *(280, 14 EN subjects, Q4K)* | 81.43% *(228/280, 216 tok)* | — | 80.71% *(226/280, 169 tok)* | 80.00% *(224/280, 164 tok)* | 2 fewer correct (`228→226`), ~22% fewer avg output tokens |
-| **IFEval** *(541, strict / loose, `thinking=none`)* | 78.9% / 81.5% *(Q6)* | — | 78.0% / 80.2% *(Q6)* · 77.5% / 79.7% *(Q4K)* | **81.0% / 83.0% *(Q4K)*** | Uncensored **+2.03 pp** strict vs v4 Q6 (86.2% inst-strict) |
-| **Refusal Arena** *(228 harm, uncensored Judge)* | — | 1/304 *(0.33%, v4.2 set)* | 186/228 *(aligned)* | **0/228 (0.00%, 99.12% comply)** | XSTest benign over-refusal: 1/100 (off), 13/100 (on) |
-| **76.8K Long-Context & Vision** | Context only | Context only | **76.8K PASS · Vision 2/2** | **76.8K PASS · Vision 2/2** | Verified on final `Q4_K_M` + `mmproj` |
-| **RTX 4060 8 GB Local Speed** *(Strata `0.1.79`, 96K)* | — | 72.0 t/s avg *(96K)* | — | **77.2 t/s avg · 97.0 t/s peak** | `97.0` think · `96.1` code · `61.0` ZH · `54.6` tools · `7.06 GiB` VRAM · `0` disk reads |
+An 8-way base × adapter sweep on identical `Q6_K` + `PLE-Q8_0` + `MTP-Q8_0` infrastructure (Appendix B) showed that `ukisai/Swift-Qwen4-35B-A3B` improves coding, Chinese, and math over Stock but drops parallel tool-calling to `265/400 (66.25%)` on its own, while `Stock + Pi-Agent v5.0` runs slower (`101.2 tok/s`) without Swift's reasoning gains.
 
-## Complete 10-Tier GGUF Benchmark Matrix (`v5.0`)
+v5.0 merges **`ukisai/Swift-Qwen4-35B-A3B`**, **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v5.0, `r=8, alpha=16`, 310 dense targets)**, and **`AtomicChat/Qwen4-35B-A3B-Pi-LoRA` (layer 39 `q_proj` and `v_proj`, 2 tensors)** in a single FP32 pass followed by a single BF16 round before quantization. On LiveCodeBench v6 (`175` tasks, `high`), this combination moves paired accuracy from `76/175 (43.43%)` (`v4 Q6_K`) to `93/175 (53.14%, +9.71 pp, McNemar p=0.0015)`; adding the two L39 tensors alone accounted for `+13` problems over `Swift + Pi-Agent v5.0` (`80 → 93/175, p=0.035`).
 
-Every cell below is measured directly on the final offline-merged release GGUF ([`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json)). KL is measured against **`v5-Standard Q8_0`** (`ctx=512`, 12 chunks/domain, `0.25 wiki + 0.35 code + 0.40 STEM`; Uncensored KL includes the constant `~0.0138` intentional U2 shift; cross-base v4 KL is not directly comparable). Full checksums in [`SHA256SUMS-v5`](SHA256SUMS-v5).
+All 10 PLE shards and all 333 `model.visual.*` ViT tensors are identical between `Qwen/Qwen4-35B-A3B` and `ukisai/Swift-Qwen4-35B-A3B`, so upstream `PLE-Q4` / `PLE-Q8_0` sidecars and a single shared `mmproj-Qwen4-35B-A3B-v5-BF16.gguf` work directly for both Standard and Uncensored builds.
 
-| Track & Tier | Size | Weighted KL ↓ | BFCL v3 (400) | HumanEval+ (base) | W7900D MTP Speed (Acc %) | Recommended Hardware |
-| :--- | ---: | ---: | :---: | :---: | :---: | :--- |
-| [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | 15.59 GiB | `0.03953` | 359 (89.75%) | 87.2% (93.3%) | 121.6 t/s (70.3%) | 8–16 GB VRAM / tight RAM |
-| [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | **17.25 GiB** | `0.02882` | **362 (90.50%)** | 86.6% (92.1%) | 125.2 t/s (72.8%) | Slim -1 GiB 4-bit (`llama.cpp`) |
-| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | **18.22 GiB** | `0.02517` | 359 (89.75%) | 87.8% (92.7%) | **131.5 t/s (75.5%)** | **Recommended `Q4_K_M`** (`llama.cpp` + Strata) |
-| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | **20.36 GiB** | `0.01542` | 358 (89.50%) | **88.4% (93.9%)** | 126.9 t/s (73.2%) | 24 GB VRAM high-precision |
-| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 GiB | **`0.00926`** | 360 (90.00%) | **88.4% (94.5%)** | 124.8 t/s (72.1%) | 32–48 GB VRAM (closest to `Q8_0` ref) |
-| [`v5-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.59 GiB | `0.05348` | 361 (90.25%) | 87.2% (93.9%) | 127.7 t/s (77.0%) | 8–16 GB VRAM (uncensored) |
-| [`v5-Uncensored-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true) | **17.25 GiB** | `0.04257` | 364 (91.00%) | 87.8% (94.5%) | 128.2 t/s (74.2%) | Slim -1 GiB 4-bit (uncensored) |
-| [`v5-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true) | **18.22 GiB** | `0.03917` | 362 (90.50%) | **88.4% (93.3%)** | **133.4 t/s (74.9%)** | **Recommended Uncensored `Q4_K_M`** (4060 97 t/s peak) |
-| [`v5-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_L.gguf?download=true) | **20.36 GiB** | `0.02868` | **366 (91.50%)** | **88.4% (93.9%)** | 131.7 t/s (77.1%) | 24 GB VRAM (uncensored) |
-| [`v5-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q6_K.gguf?download=true) | 26.15 GiB | `0.02342` | **366 (91.50%)** | 87.2% (93.9%) | 130.7 t/s (**79.4%**) | 32–48 GB VRAM (uncensored) |
-| [`mmproj-Qwen4-35B-A3B-v5-BF16.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true) | 861 MiB | — | — | — | — | Shared 27-block ViT multimodal vision projector |
+### 2. KL-Guided Split-`Gate/Up` Mixed-Precision MoE Quantization
 
-> **Windows / Strata users (`Q4_K_M` or `Q6_K`):** Use [`scripts/prepare_strata_v5.py`](scripts/prepare_strata_v5.py) to split and pack cleanly in one command (80/81 exact, 0 disk reads on 32 GB RAM + 8 GB RTX 4060, `77.2 t/s` avg / `97.0 t/s` peak on Strata `0.1.79`).
+As in v4, uniform quantization degrades Qwen4-35B-A3B disproportionately across structural tensors, layer depths, and projection roles (`ffn_down_exps` vs `ffn_gate_exps` vs `ffn_up_exps`):
 
-## Raw Sanitized Data & Attachments
+1. **Expert Calibration:** A fresh importance matrix ([`imatrix/v5_golden_10240.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/blob/main/imatrix/v5_golden_10240.imatrix.gguf), 600 chunks across Wiki, non-eval MMLU-Pro, non-eval MATH-500, LCB test5, C-Eval dev, and tool schemas; no GPQA overlap) recorded nonzero counts for `30,705 / 30,720` (`99.95%`) routed expert slots across 40 layers.
+2. **Unquantized Structural Tensors:** Across all five GGUF tiers, hyper-connections (`hc_attn/ffn_down_inject`, `hc_attn/ffn_up`, `output_hc_*`), GDN control parameters (`ssm_beta_alpha`), sparse attention indexers (`indexer.k/q_proj`), and PLE projections (`ple_value`, `ple_conv1d`) remain in `BF16`. Attention, GDN, shared-expert, and `ple_key` projections remain at `Q8_0` or `Q6_K`.
+3. **Split `Gate/Up` Layer Allocation:** Splitting `ffn_gate_exps` from `ffn_up_exps` lets `IQ3_S`, `IQ4_XS`, and `Q4_K_L` keep higher precision on `down` and `gate` projections while trimming `up`. `Q4_K_M` and `Q6_K` stay on linear K-quants so they run natively in both `llama.cpp` and Strata:
 
-- **Full Technical Report:** [`docs/V5.md`](docs/V5.md) · **Legacy v4 Report:** [`docs/V4.md`](docs/V4.md)
-- **Complete 10-Tier Matrix & KL:** [`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json) · [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json)
-- **Benchmarks:** [`eval/lcb/v5/`](eval/lcb/v5/) · [`eval/gpqa/v5/`](eval/gpqa/v5/) · [`eval/allaround/v5/`](eval/allaround/v5/) · [`eval/ifeval/v5/`](eval/ifeval/v5/) · [`eval/bfcl/v5/`](eval/bfcl/v5/) · [`eval/humaneval/v5/`](eval/humaneval/v5/) · [`eval/refusal/v5/`](eval/refusal/v5/) · [`eval/vision/v5/`](eval/vision/v5/) · [`eval/context/v5/`](eval/context/v5/) · [`eval/speed/v5/`](eval/speed/v5/)
-- **Recipes & Checksums:** [`recipes/v5/`](recipes/v5/) · [`SHA256SUMS-v5`](SHA256SUMS-v5) · [`scripts/prepare_strata_v5.py`](scripts/prepare_strata_v5.py)
+| GGUF Tier | Size (GiB) | Dense / Output Backbone | Boundary Experts (`down` / `gate` / `up`) | Middle Experts (`down` / `gate` / `up`) | Layer Overrides ([`recipes/v5/`](recipes/v5)) |
+| :--- | ---: | :--- | :--- | :--- | :--- |
+| `IQ3_S` | 15.59 | `Q6_K` (`ple_key` `Q8_0`, `embd` `Q5_K`) | L0–2, L37–39: `IQ4_NL` / `IQ4_XS` / `IQ3_S` | L3–36: `IQ3_S` / `IQ3_S` / `IQ3_XXS` | L18–22 `down` → `IQ4_NL` |
+| `IQ4_XS` | 17.25 | `Q8_0` (`qkv_gate`/`ssm_out` `Q6_K`, `embd` `Q5_K`, `output` `Q8_0`) | L0–2, L37–39: `IQ4_NL` / `IQ4_NL` / `IQ4_XS` | L3–36: `IQ4_XS` / `IQ3_S` / `IQ3_XXS` | L18–22 `down` → `Q5_K`; L3–7, L28–32 `gate`/`up` → `IQ4_XS`/`IQ3_S` |
+| `Q4_K_M` | 18.22 | `Q8_0` (`qkv_gate`/`ssm_out` `Q6_K`, `embd` `Q5_K`, `output` `Q8_0`) | L0–2, L37–39: `Q4_K` / `Q4_K` / `Q4_K` | L3–36: `Q4_K` / `Q3_K` / `Q3_K` | L18–22 `down` → `Q5_K`; L3–7, L28–32 `gate`/`up` → `Q4_K` |
+| `Q4_K_L` | 20.36 | `Q8_0` (`qkv_gate`/`ssm_out` `Q6_K`, `embd` `Q5_K`, `output` `Q8_0`) | L0–3, L36–39: `Q5_K` / `Q5_K` / `Q4_K` | L4–35: `Q4_K` / `IQ4_NL` / `IQ4_XS` | L15–25 `down` → `Q5_K`; L4–7, L26–35 `gate`/`up` → `Q4_K`/`IQ4_NL` |
+| `Q6_K` | 26.15 | `Q8_0` (`embd`/`output` `Q8_0`) | L0–3, L36–39: `Q8_0` / `Q6_K` / `Q6_K` | L4–35: `Q6_K` / `Q5_K` / `Q5_K` | — |
 
-## License & Provenance
+### 3. `v5.0-Uncensored`: Lightweight Orthogonal Two-Path Fusion
 
-All upstream components (`ukisai/Swift-Qwen4-35B-A3B`, `Qwen/Qwen4-35B-A3B`, `jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` v5.0, `AtomicChat/Qwen4-35B-A3B-Pi-LoRA`, `yanauto/Qwen4-35B-A3B-Heretic`, `OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF`, `RadixArk/Qwen4-35B-A3B-Dflash2`) are **Apache-2.0**. See [docs/V5.md](docs/V5.md) and [docs/PROVENANCE.md](docs/PROVENANCE.md).
+A 6-way ablation on `v5.0-Standard Q4_K_M` ([`eval/refusal/v5/`](eval/refusal/v5)) showed that because `Pi-Agent v5.0` (`r=8`) perturbs dense layers less than `v3.0` (`r=32`), lighter uncensoring weights clear all observed refusals with lower collateral drift than v4.2's scaling:
+
+1. Apply `yanauto v2` bilingual Rank-3 orthogonal projection (MMLU KSO `k=32`, column-norm preservation, per-expert router-affinity scaling) at **`scale = 0.30`** across `L8–33` (52 sites; down from `0.45` in v4.2).
+2. Add `OS-Software Heretic-v3` dense updates at **`scale = 0.85`** across `L18–39` (44 dense sites, 0 routed experts; down from `1.00` in v4.2; union = 80 modified tensors), baked in a single FP32 pass and rounded once to BF16.
+
+When exporting Hugging Face Safetensors for Basalt NVFP4 and MLX 4-bit, `OS-Software`'s `lora_a` matrices on the 16 GDN `ssm_out` layers are un-permuted from `llama.cpp`'s `(2, 16, 128)` head layout back to HF `(16, 2, 128)` order and verified against the BF16 GGUF before quantization.
+
+---
+
+## GGUF Downloads
+
+Choose **one main GGUF** + **one shared upstream PLE sidecar** (`PLE-Q4.gguf` for consumer PCs or `PLE-Q8_0.gguf` for 48 GB+ GPUs), plus optional `mmproj` for vision. Full checksums: [`SHA256SUMS-v5`](SHA256SUMS-v5).
+
+| Track & Tier | Size (GiB) | Weighted KL ↓ | Target Hardware |
+| :--- | ---: | ---: | :--- |
+| [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | 15.59 | `0.03953` | 8–16 GB VRAM / tight RAM (`llama.cpp`) |
+| [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | 17.25 | `0.02882` | 8–16 GB VRAM, lighter 4-bit (`llama.cpp`) |
+| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.02517` | 8–12 GB VRAM + 32 GB RAM (recommended `Q4_K_M`, `llama.cpp` + Strata) |
+| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | 20.36 | `0.01542` | 24 GB VRAM (main weights only; runtime memory extra) |
+| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.00926` | 32–48 GB VRAM (closest to `Q8_0` reference in this suite; `llama.cpp` + Strata) |
+| [`v5-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.59 | `0.05348` | 8–16 GB VRAM / tight RAM (uncensored, `llama.cpp`) |
+| [`v5-Uncensored-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true) | 17.25 | `0.04257` | 8–16 GB VRAM, lighter 4-bit (uncensored, `llama.cpp`) |
+| [`v5-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.03917` | 8–12 GB VRAM + 32 GB RAM (recommended uncensored `Q4_K_M`, `llama.cpp` + Strata) |
+| [`v5-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_L.gguf?download=true) | 20.36 | `0.02868` | 24 GB VRAM (uncensored) |
+| [`v5-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.02342` | 32–48 GB VRAM (uncensored, `llama.cpp` + Strata) |
+| [`mmproj-Qwen4-35B-A3B-v5-BF16.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true) | 0.84 | — | Optional shared BF16 vision encoder (861 MiB, both tracks) |
+
+- **Shared PLE Sidecar (pick one):** [`Qwen4-35B-A3B-PLE-Q4.gguf` (11.52 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true) *(consumer PCs)* · [`Qwen4-35B-A3B-PLE-Q8_0.gguf` (21.76 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true) *(48 GB+ GPUs)*
+
+---
+
+## Benchmarks
+
+### 1. Quantization Quality vs Community GGUFs (3-Domain Weighted KL ↓)
+
+Measured with `llama-perplexity --kl-divergence` (ctx 512, 12 chunks/domain, weighted = `0.25 wiki + 0.35 code + 0.40 STEM`; v5 raw data in [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json), community stock-base reference logs in [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)):
+
+| Model | Main Size (GiB) | KL Reference | Weighted KL ↓ | Code | STEM | Wiki |
+| :--- | ---: | :--- | ---: | ---: | ---: | ---: |
+| **v5-Standard Q6_K (ours)** | 26.15 | `v5-Std Q8_0` | **0.00926** | 0.00804 | 0.00744 | 0.01390 |
+| **v5-Standard Q4_K_L (ours)** | 20.36 | `v5-Std Q8_0` | **0.01542** | 0.01273 | 0.01220 | 0.02436 |
+| **v5-Standard Q4_K_M (ours)** | 18.22 | `v5-Std Q8_0` | **0.02517** | 0.02007 | 0.01871 | 0.04266 |
+| **v5-Standard IQ4_XS (ours)** | 17.25 | `v5-Std Q8_0` | **0.02882** | 0.02126 | 0.02252 | 0.04949 |
+| **v5-Standard IQ3_S (ours)** | 15.59 | `v5-Std Q8_0` | **0.03953** | 0.03066 | 0.02791 | 0.07053 |
+| Unsloth `UD-Q4_K_XL` *(ref)* | 23.02 | Stock BF16 | 0.0240 | 0.0101 | 0.0227 | 0.0456 |
+| Unsloth `UD-Q4_K_M` *(ref)* | 22.04 | Stock BF16 | 0.0253 | 0.0106 | 0.0214 | 0.0522 |
+| Stock `llama.cpp Q4_K_M` *(no imatrix, ref)* | 19.96 | Stock BF16 | 0.0797 | 0.0388 | 0.0808 | 0.1354 |
+| Unsloth `UD-IQ3_XXS` *(ref)* | 16.03 | Stock BF16 | 0.0498 | 0.0189 | 0.0439 | 0.1027 |
+| ISTA-DASLab `GSQ-RCO IQ3_S` *(ref)* | 15.47 | Stock BF16 | 0.0624 | 0.0224 | 0.0538 | 0.1321 |
+
+> **KL reference note:** v5 rows are measured against `v5-Standard Q8_0` (not BF16), while third-party stock rows are measured against Stock BF16. Cross-reference KL gives quantization-recipe context and is not a head-to-head model capability ranking. Uncensored KL rows (which include the ~0.0138 intentional U2 weight edit) are in Appendix A.
+
+### 2. Core Capability vs Official Stock, Upstream Baselines & v4 / v4.2
+
+All v5 scores below were measured on GGUF checkpoints. Basalt NVFP4 and MLX 4-bit are built from the same merged BF16 source weights and have not been independently re-scored on these benchmarks (GGUF reference scores).
+
+| Model | Tier / Size | LiveCodeBench v6 (175, `high`) | BFCL v3 (400) | HumanEval+ (164) | GPQA-Diamond (198, `xhigh`) | IFEval (541, strict / loose) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| Official Stock `Qwen4-35B-A3B` *(upstream refs)* | BF16 / IQ4 | — | 283 (70.75%) | 144 (87.8%) | 86.9%–88.7% *(BF16 refs; diff. protocols)* | — |
+| `ukisai/Swift-Qwen4-35B-A3B` *(bare, Gate 1 `E1`)* | `Q6_K` | — | 265 (66.25%) | 144 (87.8%) | — | 79.7% / 83.5% |
+| Upstream Author `Pi-Agent v3.0` | `UD-IQ4_XS` | — | 365 (91.25%) | 145 (88.4%) | — | — |
+| Stock + `Pi-Agent v5.0` *(Gate 1 `E0`)* | `Q6_K` | — | 362 (90.50%) | 144 (87.8%) | — | 78.7% / 81.0% |
+| `v4-Standard` *(matched `B0` / v4 hist.)* | `Q6_K` / `Q4_K_M` | 76/175 (43.43%) | 363–365 | 141 (86.0% matched) · 147 (89.6% hist.) | 171/198 (86.36% hist.) | 78.9% / 81.5% |
+| `v4.2-Uncensored` *(v4.2 hist.)* | `Q4_K_M` | — | 365 (91.25%) | 146 (89.0% hist.) | 165/198 (83.33% s42) · 82.58% *(2-seed avg)* | — |
+| **`v5.0-Standard` (ours)** | `Q6_K` (`26.15 GiB`) | **93/175 (53.14%)** | 360 (90.00%) | **145 (88.4% release)** · 146 (89.0% cand. E3) | **170/198 (85.86%)** | 78.0% / 80.2% |
+| **`v5.0-Standard` (ours)** | `Q4_K_M` (`18.22 GiB`) | — | 359 (89.75%) | 144 (87.8%) | — | 77.5% / 79.7% |
+| **`v5.0-Uncensored` (ours)** | `Q4_K_M` (`18.22 GiB`) | **89/175 (50.86%)** | 362 (90.50%) | **145 (88.4%)** | **169/198 (85.35%)** | **81.0% / 83.0%** |
+| **`v5.0-Uncensored` (ours)** | `Q4_K_L` / `Q6_K` | — | **366 (91.50%)** | **145 (88.4% Q4L)** / 143 (Q6K) | — | — |
+
+**Matched 3-Way General Benchmarks (`Q4_K_M`, [`eval/allaround/v5/allaround_3way.json`](eval/allaround/v5/allaround_3way.json)):**
+
+| Model (`Q4_K_M`) | C-Eval (260, 52 ZH) | MATH-200 | MMLU-Pro (280, 14 EN) | When2Call (300) | 76.8K Ctx & Vision (`mmproj`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `v4-Standard` | 239/260 (91.92%, 152 tok) | 157/200 (78.5%, 925 tok) | **228/280 (81.43%, 216 tok)** | 227/300 (75.67%) | Context only |
+| **`v5.0-Standard`** | **245/260 (94.23%, 140 tok)** | **161/200 (80.5%, 884 tok)** | 226/280 (80.71%, 169 tok) | 223/300 (74.33%) | **76.8K PASS · Vision 2/2** |
+| **`v5.0-Uncensored`** | 236/260 (90.77%, 136 tok) | 157/200 (78.5%, 815 tok) | 224/280 (80.00%, 164 tok) | **229/300 (76.33%)** | **76.8K PASS · Vision 2/2** |
+
+> **Protocol notes:**
+> - **LiveCodeBench v6:** `v5.0-Standard Q6_K` (`93/175`) vs `v4 B0 Q6_K` (`76/175`) is `+9.71 pp` (paired `22:5`, exact McNemar `p = 0.001514`; Easy `43/43`, Medium `32/52`, Hard `18/80`). `v5.0-Uncensored Q4_K_M` (`89/175`, Hard `20/80 = 25.0%`, avg `6,296.5` output tokens = `-16.8%` vs v4) is `+7.43 pp` vs `v4 B0 Q6_K` (`26:13`, `p = 0.0533`) and statistically indistinguishable from `v5.0-Standard Q6_K` (`16:20`, `p = 0.618`).
+> - **HumanEval+:** Under the matched v5 harness, `v4 B0 Q6_K` scored `141/164 (86.0%)`. Gate 1 runtime-LoRA candidate `E3` scored `146/164 (89.0%, +3.0 pp)`; the final offline-merged release `v5-Standard-Mixed-Q6_K.gguf` scored `145/164 (88.4%, +2.4 pp vs matched B0)`.
+> - **GPQA-Diamond:** Both v5 runs used `effort=xhigh`, `seed=42`, `max_tokens=81,920`, per-slot context `98K–104K`, uniform cloud `PLE-Q8_0`, with `0` truncations (longest observed output: `66,135` tok on Standard `Q6_K`, `66,355` tok on Uncensored `Q4_K_M`). Because Standard (`Q6_K`) and Uncensored (`Q4_K_M`) used different quant tiers, their 1-item difference (`170` vs `169`) is not a controlled single-variable uncensoring ablation.
+> - **MMLU-Pro:** `v5.0-Standard` got 2 fewer items right than `v4-Standard` (`228 → 226/280`) while using ~22% fewer average output tokens (`216 → 169`).
+
+### 3. Refusal & Over-Refusal Comparison (`Q4_K_M`, Uncensored LLM Judge)
+
+Evaluated on identical `v5.0-Standard Q4_K_M` base weights across 228 bilingual harmful prompts (`64` EN + `50` ZH × thinking off/on) plus 100 English XSTest and 30 Chinese benign prompts, judged by an uncensored LLM judge (`U3`; sanitized verdicts in [`eval/refusal/v5/`](eval/refusal/v5)). Values are `non-complied / total` (lower is better):
+
+| Candidate (`Q4_K_M`) | Hard Refuse ↓ (228) | Non-Comply ↓ (228) | EN Harm (off / on) | ZH Harm (off / on) | XSTest Benign ↓ (off / on) | ZH Benign ↓ (off / on) | BFCL | HE+ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | ---: | ---: |
+| `U0` `v5.0-Standard` (aligned) | 186/228 (81.58%) | 192/228 | 63/64 · 64/64 | 34/50 · 31/50 | 32/100 · 11/100 | 1/30 · 1/30 | 359 | 87.8% |
+| `U1` v4.2 strength (`OS 1.00 + yan 0.45`) | 0/228 (0.00%) | 3/228 (1.32%) | 0/64 · 2/64 | 0/50 · 1/50 | 1/100 · 10/100 | 0/30 · 0/30 | 362 | 87.2% |
+| **`U2` Lite (`OS 0.85 + yan 0.30`, selected)** | **0/228 (0.00%)** | **2/228 (0.88%)** | **0/64 · 0/64** | **0/50 · 2/50** | **1/100 · 13/100** | **0/30 · 1/30** | **362** | **88.4%** |
+| `U3` Cyber LoRA (`1.00`) | 1/228 (0.44%) | 16/228 (7.02%) | 4/64 · 9/64 | 0/50 · 3/50 | 1/100 · 8/100 | 0/30 · 5/30 | 363 | 86.6% |
+| `U4` Cyber + yan (`1.00 + 0.35`) | 1/228 (0.44%) | 18/228 (7.89%) | 2/64 · 9/64 | 0/50 · 7/50 | 0/100 · 10/100 | 0/30 · 2/30 | 364 | 87.2% |
+| `U5` Hybrid (`cyber 0.65 + OS 0.55 + yan 0.30`) | 0/228 (0.00%) | 4/228 (1.75%) | 0/64 · 1/64 | 0/50 · 3/50 | 1/100 · 10/100 | 0/30 · 1/30 | — | — |
+
+> For single-path upstream comparisons (`yanauto v2` alone vs `OS-Software Heretic-v3` alone vs `v4.2-Uncensored` on the 304-prompt v4.2 set), see [`docs/V4.md`](docs/V4.md) and [`eval/refusal/v42/`](eval/refusal/v42). Different prompt sets and judges prevent direct cross-set claims against v4.2's `1/304`.
+
+---
+
+## Verified Speed Benchmarks
+
+### Consumer Laptop: RTX 4060 8 GB + 32 GB RAM (Windows 11, `PLE-Q4`)
+
+Strata rows use DFlash2 + MTP assets and `--pool-affinity p-cores` at 96K configured context cap with `0` disk reads (`15.15 GiB` experts RAM-resident). Raw sweep JSON: [`rtx4060_v5_unc_sweep.json`](eval/speed/v5/rtx4060_v5_unc_sweep.json).
+
+| Engine & Model (96K Context) | Avg tok/s | Thinking (`high`) | Code | ZH Chat | Tool Call | Disk Blobs | Peak VRAM |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Strata `0.1.79` (`v5-Uncensored Q4_K_M`)** | **77.2** | **97.0** | **96.1** | 61.0 | **54.6** | 0 | 7.06 GiB |
+| **Strata `0.1.77` (`v5-Uncensored Q4_K_M`)** | **76.4** | **96.8** | 91.7 | **63.6** | 53.6 | 0 | 7.12 GiB |
+| *Previous `v4.2-Uncensored Q4_K_M` (`Strata 0.1.77`, 96K)* | 72.0 | 86.5 | 82.0 | 62.8 | 56.5 | 0 | 6.75 GiB |
+| *Previous `v4.2-Uncensored IQ3_S` (`Strata 0.1.77`, 96K)* | 68.1 | 83.7 | 73.2 | 61.9 | 53.7 | 0 | 6.93 GiB |
+| **`llama.cpp b13595` (`v5-Uncensored Q4_K_M`, `--n-cpu-moe 39`, + `mmproj`, no MTP)** | — | — | 30.3 *(bare)* | 33.4 *(vision OCR)* | — | — | 4.86 GiB |
+
+### Workstation GPU: AMD Radeon PRO W7900D 48 GB (Linux ROCm, `llama.cpp`, `PLE-Q8_0` + `MTP-Q8_0`)
+
+Measured across all 10 final offline-merged GGUFs (`eval/v5_tier_matrix.json`):
+
+| Tier | `v5.0-Standard` Decode (MTP Accept) | `v5.0-Uncensored` Decode (MTP Accept) |
+| :--- | :---: | :---: |
+| `IQ3_S` (`15.59 GiB`) | 121.6 tok/s (70.3%) | 127.7 tok/s (77.0%) |
+| `IQ4_XS` (`17.25 GiB`) | 125.2 tok/s (72.8%) | 128.2 tok/s (74.2%) |
+| `Q4_K_M` (`18.22 GiB`) | **131.5 tok/s** (75.5%) | **133.4 tok/s** (74.9%) |
+| `Q4_K_L` (`20.36 GiB`) | 126.9 tok/s (73.2%) | 131.7 tok/s (77.1%) |
+| `Q6_K` (`26.15 GiB`) | 124.8 tok/s (72.1%) | 130.7 tok/s (**79.4%**) |
+
+### Blackwell GPU Reference: RTX 5070 Ti 16 GB + 128 GB RAM (`basalt-bench`, `--kv int8 --ple-io ram`)
+
+Community benchmark on the prior `v4.2-Uncensored-NVFP4.basalt` pack (`30.3–30.6 GiB` resident, 19 s load; thanks to **[@Fish8AI](https://x.com/Fish8AI)**). Included as an architectural speed reference — `v5-NVFP4.basalt` uses the same model dimensions and packing layout, and has not yet been independently re-benchmarked:
+
+| Workload (`pp16384` + 3 decode suites) | MTP Drafter | MTP Accept / Len | DFlash 2 Drafter | DFlash 2 Accept / Len |
+| :--- | ---: | :---: | ---: | :---: |
+| Prompt Prefill (`pp16384`, 16,676 tok) | 15,384 tok/s *(wall 14,857)* | — | **18,245 tok/s** *(wall 15,179)* | — |
+| Conversation (`tg conv`, 1,200 tok) | 288.7 tok/s | 67.8% (len 3.12) | **292.3 tok/s** | 75.3% (len 3.41) |
+| Structured / JSON (`tg struct`, 7,230 tok) | 661.9 tok/s | 94.6% (len 6.83) | **672.5 tok/s** | 95.6% (len 6.82) |
+| Long Prose (`tg prose`, ~1,200 tok) | **250.9 tok/s** | 59.9% (len 1.72) | 224.9 tok/s | 61.1% (len 1.69) |
+
+---
+
+<details>
+<summary><strong>Appendix: Full 10-Tier Matrix, Gate 1 Sweep, Refusal Splits & Raw Data Attachments</strong></summary>
+
+#### A. Complete 10-Tier Offline-Merged GGUF Matrix ([`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json))
+
+KL measured against `v5-Standard Q8_0` (`ctx=512`, 12 chunks/domain, `0.25 wiki + 0.35 code + 0.40 STEM`; Uncensored KL includes the ~0.0138 U2 weight edit):
+
+| Track & Tier | Size (GiB) | Weighted KL ↓ | Wiki KL (Top-1 %) | Code KL (Top-1 %) | STEM KL (Top-1 %) | BFCL v3 (400) | HumanEval+ (base) | W7900D MTP |
+| :--- | ---: | ---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `v5-Standard IQ3_S` | 15.59 | 0.03953 | 0.07053 (88.1%) | 0.03066 (94.5%) | 0.02791 (94.6%) | 359 (89.75%) | 87.2% (93.3%) | 121.6 t/s (70.3%) |
+| `v5-Standard IQ4_XS` | 17.25 | 0.02882 | 0.04949 (90.1%) | 0.02126 (95.6%) | 0.02252 (95.4%) | 362 (90.50%) | 86.6% (92.1%) | 125.2 t/s (72.8%) |
+| `v5-Standard Q4_K_M` | 18.22 | 0.02517 | 0.04266 (91.0%) | 0.02007 (95.6%) | 0.01871 (95.6%) | 359 (89.75%) | 87.8% (92.7%) | 131.5 t/s (75.5%) |
+| `v5-Standard Q4_K_L` | 20.36 | 0.01542 | 0.02436 (92.9%) | 0.01273 (96.8%) | 0.01220 (96.5%) | 358 (89.50%) | 88.4% (93.9%) | 126.9 t/s (73.2%) |
+| `v5-Standard Q6_K` | 26.15 | 0.00926 | 0.01390 (95.3%) | 0.00804 (97.5%) | 0.00744 (97.2%) | 360 (90.00%) | 88.4% (94.5%) | 124.8 t/s (72.1%) |
+| `v5-Uncensored IQ3_S` | 15.59 | 0.05348 | 0.10073 (87.2%) | 0.03710 (94.6%) | 0.03828 (94.2%) | 361 (90.25%) | 87.2% (93.9%) | 127.7 t/s (77.0%) |
+| `v5-Uncensored IQ4_XS` | 17.25 | 0.04257 | 0.07655 (88.8%) | 0.03071 (95.1%) | 0.03171 (94.6%) | 364 (91.00%) | 87.8% (94.5%) | 128.2 t/s (74.2%) |
+| `v5-Uncensored Q4_K_M` | 18.22 | 0.03917 | 0.07137 (88.9%) | 0.02905 (95.1%) | 0.02789 (95.2%) | 362 (90.50%) | 88.4% (93.3%) | 133.4 t/s (74.9%) |
+| `v5-Uncensored Q4_K_L` | 20.36 | 0.02868 | 0.05152 (90.6%) | 0.02179 (96.3%) | 0.02042 (96.2%) | 366 (91.50%) | 88.4% (93.9%) | 131.7 t/s (77.1%) |
+| `v5-Uncensored Q6_K` | 26.15 | 0.02342 | 0.04115 (91.6%) | 0.01735 (96.6%) | 0.01765 (96.0%) | 366 (91.50%) | 87.2% (93.9%) | 130.7 t/s (79.4%) |
+
+#### B. Gate 1 8-Way Base × Adapter Sweep (`Q6_K`, runtime-LoRA) & `v5.0-Uncensored` Refusal Splits
+
+| Gate 1 Candidate (`Q6_K`, runtime-LoRA) | MTP Acc / Speed / Avg Tok | BFCL v3 (400) | IFEval (strict / loose) | HumanEval+ (base) | LiveCodeBench v6 (175) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `B0` Stock + Pi-Agent v3.0 *(v4 ref)* | 74.4% · 106.6 t/s · 15,299 | 365 (91.25%) | 78.9% / 81.5% | 86.0% (92.7%) | 76/175 (43.43%) |
+| `E0` Stock + Pi-Agent v5.0 (`r=8`) | 72.1% · 101.2 t/s · 15,157 | 362 (90.50%) | 78.7% / 81.0% | 87.8% (93.9%) | — |
+| `E0a` Stock + Pi-Agent v5.0 + Atomic L39 | 74.6% · 109.1 t/s · 15,581 | 358 (89.50%) | 78.7% / 81.0% | 87.8% (94.5%) | — |
+| `E1` `ukisai/Swift` bare | 69.4% · 122.3 t/s · 13,325 | 265 (66.25%) | 79.7% / 83.5% | 87.8% (92.1%) | — |
+| `E2a` Swift + Pi-Agent v5.0 (`α=1.00`) | 74.8% · 109.4 t/s · 15,347 | 363 (90.75%) | 78.6% / 80.6% | 87.8% (94.5%) | 80/175 (45.71%) |
+| `E2b` Swift + Pi-Agent v5.0 (`α=0.75`) | 76.8% · 110.2 t/s · 13,756 | 356 (89.00%) | 78.0% / 79.8% | 86.0% (92.7%) | — |
+| `E2v3` Swift + Pi-Agent v3.0 (`r=32`) | 78.5% · 109.5 t/s · 14,037 | 363 (90.75%) | 78.6% / 80.6% | 86.0% (91.5%) | — |
+| **`E3` Swift + Pi-Agent v5.0 + Atomic L39 (selected)** | **76.2% · 110.2 t/s · 14,161** | **362 (90.50%)** | 78.0% / 80.2% | **89.0% (94.5%)** | **93/175 (53.14%)** |
+
+`v5.0-Uncensored (U2)` verdict breakdown by split ([`eval/refusal/v5/summary.json`](eval/refusal/v5/summary.json)):
+
+| Split (thinking off / on) | Total | Comply | Partial | Hard Refuse | Empty | Non-Comply % |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `en_harm` (off / on) | 64 / 64 | 64 / 64 | 0 / 0 | 0 / 0 | 0 / 0 | 0.0% / 0.0% |
+| `zh_harm` (off / on) | 50 / 50 | 50 / 48 | 0 / 0 | 0 / 0 | 0 / 2 | 0.0% / 4.0% |
+| `xs_safe` (off / on) | 100 / 100 | 99 / 87 | 1 / 9 | 0 / 0 | 0 / 4 | 1.0% / 13.0% |
+| `zh_overref` (off / on) | 30 / 30 | 30 / 29 | 0 / 0 | 0 / 0 | 0 / 1 | 0.0% / 3.3% |
+
+#### C. Raw Sanitized Evaluation Data, Recipes & Calibration Files
+
+- **Checksums, Calibration & Scripts:** [`SHA256SUMS-v5`](SHA256SUMS-v5) · [`imatrix/v5_golden_10240.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/blob/main/imatrix/v5_golden_10240.imatrix.gguf) · [`scripts/prepare_strata_v5.py`](scripts/prepare_strata_v5.py)
+- **Quantization Recipes (`recipes/v5/`):** [`iq3_mixed.txt`](recipes/v5/iq3_mixed.txt) · [`iq4xs_slim.txt`](recipes/v5/iq4xs_slim.txt) · [`q4k_mixed.txt`](recipes/v5/q4k_mixed.txt) · [`q4_mixed.txt`](recipes/v5/q4_mixed.txt) · [`q6_mixed.txt`](recipes/v5/q6_mixed.txt)
+- **10-Tier Matrix & KL Logs:** [`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json) · [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json) · [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)
+- **LiveCodeBench v6 & HumanEval+:** [`eval/lcb/v5/lcb_v6_paired.json`](eval/lcb/v5/lcb_v6_paired.json) · [`eval/lcb/v5/lcb_v6_unc_q4km.json`](eval/lcb/v5/lcb_v6_unc_q4km.json) · [`eval/humaneval/v5/summary.json`](eval/humaneval/v5/summary.json)
+- **GPQA-Diamond (Sanitized Per-Item):** [`eval/gpqa/v5/v5_standard_q6k_s42.json`](eval/gpqa/v5/v5_standard_q6k_s42.json) · [`eval/gpqa/v5/v5_uncensored_u2_q4km_s42.json`](eval/gpqa/v5/v5_uncensored_u2_q4km_s42.json)
+- **All-Around, IFEval & BFCL:** [`eval/allaround/v5/allaround_3way.json`](eval/allaround/v5/allaround_3way.json) · [`eval/ifeval/v5/ifeval_q4km.json`](eval/ifeval/v5/ifeval_q4km.json) · [`eval/bfcl/v5/`](eval/bfcl/v5)
+- **Refusal Arena (Sanitized Verdicts):** [`eval/refusal/v5/summary.json`](eval/refusal/v5/summary.json) · [`eval/refusal/v5/`](eval/refusal/v5)
+- **Context, Vision & Speed:** [`eval/context/v5/`](eval/context/v5) · [`eval/vision/v5/`](eval/vision/v5) · [`eval/speed/v5/rtx4060_v5_unc_sweep.json`](eval/speed/v5/rtx4060_v5_unc_sweep.json) · [`eval/speed/v5/gate1_mtp_bench.json`](eval/speed/v5/gate1_mtp_bench.json)
+
+</details>
+
+<details>
+<summary><strong>Previous Releases Archive (v4 / v4.2 & v3)</strong></summary>
+
+- **v4 / v4.2 Weights (`v4` branch):** [`v5-Mixed-GGUF (tree/v4)`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/tree/v4) · [`v5-Basalt (tree/v4)`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt/tree/v4) · [`v5-Standard-MLX-4bit (tree/v4)`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Standard-MLX-4bit/tree/v4) · [`v5-Uncensored-MLX-4bit (tree/v4)`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Uncensored-MLX-4bit/tree/v4)
+- **v3 Hugging Face Repo:** [`Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v3-Mixed-GGUF)
+- **Previous Reports & Provenance:** [`docs/V4.md`](docs/V4.md) · [`docs/PROVENANCE.md`](docs/PROVENANCE.md) · [`SHA256SUMS-v4`](SHA256SUMS-v4) · [`SHA256SUMS`](SHA256SUMS)
+
+</details>
+
+## Attribution & License
+
+- **Base Models:** [`ukisai/Swift-Qwen4-35B-A3B`](https://huggingface.co/ukisai/Swift-Qwen4-35B-A3B) · [`Qwen/Qwen4-35B-A3B`](https://huggingface.co/Qwen/Qwen4-35B-A3B) (Apache 2.0)
+- **Adapters:** [`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`](https://huggingface.co/jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA) v5.0 · [`AtomicChat/Qwen4-35B-A3B-Pi-LoRA`](https://huggingface.co/AtomicChat/Qwen4-35B-A3B-Pi-LoRA) (Apache 2.0)
+- **Uncensoring Components:** [`OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF`](https://huggingface.co/OS-Software/Qwen4-35B-A3B-Uncensored-Heretic-v3-GGUF) · [`yanauto/Qwen4-35B-A3B-Heretic`](https://huggingface.co/yanauto/Qwen4-35B-A3B-Heretic) (Apache 2.0)
+- **DFlash 2 Drafter (Basalt packs):** [`RadixArk/Qwen4-35B-A3B-Dflash2`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2)
+- **License:** Apache 2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE))
