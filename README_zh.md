@@ -6,7 +6,7 @@
 
 **严守真 3B 激活（`expert_used_count=8`）· 全系多模态视觉（GGUF `mmproj` + Basalt + MLX）· 5 档拆解 Gate/Up 混合精度 GGUF · Standard 与 Uncensored 双轨**
 
-本项目现已原地升级并将全部 4 个 Hugging Face 仓库统一更名为 **`-v5-*`**（旧 `-v4-*` 链接自动永久 301 重定向，完整保留原下载量、点赞与不可变 `v4` 分支 + `legacy/v4/` 归档；旧版报告见 [`docs/V4.md`](docs/V4.md)）。本版将全量 33 分片新底座 **`ukisai/Swift-Qwen4-35B-A3B`** 与 **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`（v5.0，`7b44f1f1`，`r=8` 谱去噪）** 及 **`AtomicChat/Qwen4-35B-A3B-Pi-LoRA`（仅修改 L39 `q/v_proj` 2 个张量）** 在单次 FP32 内精准融合并单次舍入回 BF16（与上游基于官方原版底座的 Pi-Agent v5.0 权重不同）。
+本项目现已原地升级并将全部 4 个 Hugging Face 仓库统一更名为 **`-v5-*`**（旧 `-v4-*` 链接自动永久 301 重定向，完整保留原下载量、点赞与不可变 `v4` 分支；旧版报告见 [`docs/V4.md`](docs/V4.md)）。本版将全量 33 分片新底座 **`ukisai/Swift-Qwen4-35B-A3B`** 与 **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`（v5.0，`7b44f1f1`，`r=8` 谱去噪）** 及 **`AtomicChat/Qwen4-35B-A3B-Pi-LoRA`（仅修改 L39 `q/v_proj` 2 个张量）** 在单次 FP32 内精准融合并单次舍入回 BF16（与上游基于官方原版底座的 Pi-Agent v5.0 权重不同）。
 
 ## 快速上手（下载清单）
 

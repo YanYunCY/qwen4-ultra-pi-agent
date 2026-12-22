@@ -6,7 +6,7 @@
 
 **True 3B Active (`expert_used_count=8`) · Multimodal Vision (`mmproj` + Basalt + MLX) · 5-Tier Split-Gate/Up Mixed-Precision GGUF · Standard & Uncensored**
 
-In-place v5.0 upgrade of the Pi-Agent family (all 4 Hugging Face repos renamed cleanly to `-v5-*` with automatic permanent 301 redirects from `-v4-*`, keeping all downloads, likes, and the immutable `v4` branch + `legacy/v4/` archive intact; see [`docs/V4.md`](docs/V4.md)). Built by fusing **`ukisai/Swift-Qwen4-35B-A3B`** with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v5.0, `7b44f1f1`, `r=8`)** and **`AtomicChat/Qwen4-35B-A3B-Pi-LoRA` (L39 `q/v_proj`)** in a single FP32 pass + single BF16 round prior to quantization. Distinct from upstream stock-base `Pi-Agent v5.0` weights.
+In-place v5.0 upgrade of the Pi-Agent family (all 4 Hugging Face repos renamed cleanly to `-v5-*` with automatic permanent 301 redirects from `-v4-*`, keeping all downloads, likes, and the immutable `v4` branch intact; see [`docs/V4.md`](docs/V4.md)). Built by fusing **`ukisai/Swift-Qwen4-35B-A3B`** with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v5.0, `7b44f1f1`, `r=8`)** and **`AtomicChat/Qwen4-35B-A3B-Pi-LoRA` (L39 `q/v_proj`)** in a single FP32 pass + single BF16 round prior to quantization. Distinct from upstream stock-base `Pi-Agent v5.0` weights.
 
 ## Start here
 
