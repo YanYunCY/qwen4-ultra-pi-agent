@@ -11,7 +11,7 @@
 ## 快速上手（下载清单）
 
 1. **选 1 个主模型 GGUF**（推荐首选）：
-   - **默认无损主力（`18.22 GiB`）：**[v5-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) · [v5-Uncensored-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true)
+   - **推荐主力 `Q4_K_M`（`18.22 GiB`）：**[v5-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) · [v5-Uncensored-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true)
    - **新增直瘦 1.0 GiB 4-bit（`17.25 GiB`）：**[v5-Standard-Mixed-IQ4_XS.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) · [v5-Uncensored-Mixed-IQ4_XS.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true)
 2. **搭配 1 个上游共用 PLE 词表**（Stock 与 Swift 的 10 个 PLE 分片经校验比特级完全相同）：
    - 消费级 PC：[Qwen4-35B-A3B-PLE-Q4.gguf（11.52 GB）](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true)
@@ -36,13 +36,13 @@
 | 评测维度 | `v4-Standard` | `v4.2-Uncensored` | **`v5.0-Standard`** | **`v5.0-Uncensored`** | 说明 |
 | :--- | :---: | :---: | :---: | :---: | :--- |
 | **LiveCodeBench v6** *(175 题，`high`)* | 43.43% *(76/175, Q6)* | — | **53.14% *(93/175, Q6)*** | **50.86% *(89/175, Q4K)*** | 标准版 **`+9.71 pp`**（`p=0.0015`）；无审查 Q4K **`+7.43 pp`** 超 v4 Q6（Hard 25.0%，思考短 `-16.8%`） |
-| **HumanEval+** *(164 题，EvalPlus)* | 86.0% *(同台复测 Q6)* · 89.6% *(v4 历史)* | 89.0% *(v4 历史)* | **88.4% *(Q6 / Q4L)*** · 87.8% *(Q4K)* | **88.4% *(Q4K / Q4L)*** | 同环境同台复测 `+2.4–3.0 pp`；全部 10 档稳居 86.6%–88.4% |
+| **HumanEval+** *(164 题，EvalPlus)* | 86.0% *(同台复测 Q6)* · 89.6% *(v4 历史)* | 89.0% *(v4 历史)* | **88.4% *(发布成品 Q6 / Q4L)*** · 89.0% *(Gate 1 候选 E3 运行时 LoRA)* | **88.4% *(发布成品 Q4K / Q4L)*** | 最终离线 Q6 相对同台 B0 **`+2.4 pp`**（145 vs 141）；Gate 1 运行时 LoRA 候选 E3 为 `89.0%`（`+3.0 pp`） |
 | **C-Eval 中文 52 学科** *(260 题，Q4K)* | 91.92% *(152 tok)* | — | **94.23% *(140 tok)*** | 90.77% *(136 tok)* | **`+2.31 pp`** 且思考更精简 |
 | **MATH-200 数学** *(200 题，Q4K)* | 78.5% *(925 tok)* | — | **80.5% *(884 tok)*** | 78.5% *(815 tok)* | **`+2.00 pp`** 且思考更短 |
-| **GPQA-Diamond** *(198 题，`xhigh` 64K，s42)* | 86.36% *(171，历史)* | 83.33% *(s42)* · 82.58% *(双种子均值)* | **85.86% *(170，0 截断)*** | **85.35% *(169，0 截断)*** | 无审查相对 v4.2 同种子 `+2.02 pp`（相对双种子均值 `+2.77 pp`；注旧版混用硬件/PLE） |
+| **GPQA-Diamond** *(198 题，`xhigh`，`max_tokens=81,920`，s42)* | 86.36% *(171，历史)* | 83.33% *(s42)* · 82.58% *(双种子均值)* | **85.86% *(170，Q6K，最长实录 66,135 tok，0 截断)*** | **85.35% *(169，Q4KM，最长实录 66,355 tok，0 截断)*** | 无审查相对 v4.2 同种子 `+2.02 pp`（相对双种子均值 `+2.77 pp`）；注标准版（`Q6_K`）与无审查（`Q4_K_M`）分属不同量化档，不作为单变量去审查损耗归因 |
 | **BFCL v3 并行工具** *(400 题)* | 90.75%–91.25% | 91.25% | **90.50%** *(IQ4_XS)* · 90.00% *(Q6)* | **91.50%** *(Q4L / Q6)* · 90.50% *(Q4K)* | 全部 10 档稳居 89.5%–91.5% |
 | **When2Call 工具判断** *(300 题，Q4K)* | 75.67% | — | 74.33% | **76.33%** | 无审查版全场最高 |
-| **MMLU-Pro 英文 14 学科** *(280 题，Q4K)* | 81.43% *(216 tok)* | — | 80.71% *(169 tok)* | 80.00% *(164 tok)* | 基本持平（差 2 题，思考短 22%） |
+| **MMLU-Pro 英文 14 学科** *(280 题，Q4K)* | 81.43% *(228/280，216 tok)* | — | 80.71% *(226/280，169 tok)* | 80.00% *(224/280，164 tok)* | 少对 2 题（228→226），平均输出 token 少约 22% |
 | **IFEval 指令遵循** *(strict / loose，`thinking=none`)* | 78.9% / 81.5% *(Q6)* | — | 78.0% / 80.2% *(Q6)* · 77.5% / 79.7% *(Q4K)* | **81.0% / 83.0% *(Q4K)*** | 无审查版严格模式 **`+2.03 pp`** 反超 v4 Q6（单指令 86.2%） |
 | **双语拒答擂台** *(228 有害，无审查 Judge)* | — | 1/304 *(0.33%，v4.2 集)* | 186/228 *(对齐基线)* | **0/228 (0.00%，99.12% 遵从)** | XSTest 良性误拒：1/100（思考关）、13/100（思考开） |
 | **76.8K 长上下文三针 & 多模态视觉** | 仅长上下文 | 仅长上下文 | **76.8K PASS · 视觉 2/2** | **76.8K PASS · 视觉 2/2** | 最终 `Q4_K_M` + `mmproj` 实测通过 |
@@ -56,9 +56,9 @@
 | :--- | ---: | ---: | :---: | :---: | :---: | :--- |
 | [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | 15.59 GiB | `0.03953` | 359 (89.75%) | 87.2% (93.3%) | 121.6 t/s (70.3%) | 8–16 GB 显存 / 紧凑内存 |
 | [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | **17.25 GiB** | `0.02882` | **362 (90.50%)** | 86.6% (92.1%) | 125.2 t/s (72.8%) | 新增瘦身 -1 GiB 档（`llama.cpp`） |
-| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | **18.22 GiB** | `0.02517` | 359 (89.75%) | 87.8% (92.7%) | **131.5 t/s (75.5%)** | **默认无损主力**（`llama.cpp` + Strata） |
-| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | **20.36 GiB** | `0.01542` | 358 (89.50%) | **88.4% (93.9%)** | 126.9 t/s (73.2%) | 24 GB 显存近无损档 |
-| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 GiB | **`0.00926`** | 360 (90.00%) | **88.4% (94.5%)** | 124.8 t/s (72.1%) | 32–48 GB 显存近 BF16 档 |
+| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | **18.22 GiB** | `0.02517` | 359 (89.75%) | 87.8% (92.7%) | **131.5 t/s (75.5%)** | **推荐主力 `Q4_K_M`**（`llama.cpp` + Strata） |
+| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | **20.36 GiB** | `0.01542` | 358 (89.50%) | **88.4% (93.9%)** | 126.9 t/s (73.2%) | 24 GB 显存高精度档 |
+| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 GiB | **`0.00926`** | 360 (90.00%) | **88.4% (94.5%)** | 124.8 t/s (72.1%) | 32–48 GB 显存（本次测试中最接近 `Q8_0` 参考） |
 | [`v5-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.59 GiB | `0.05348` | 361 (90.25%) | 87.2% (93.9%) | 127.7 t/s (77.0%) | 8–16 GB 显存（无审查） |
 | [`v5-Uncensored-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true) | **17.25 GiB** | `0.04257` | 364 (91.00%) | 87.8% (94.5%) | 128.2 t/s (74.2%) | 新增瘦身 -1 GiB 档（无审查） |
 | [`v5-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v4-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true) | **18.22 GiB** | `0.03917` | 362 (90.50%) | **88.4% (93.3%)** | **133.4 t/s (74.9%)** | **无审查主力档**（RTX 4060 峰值 96.8 t/s） |

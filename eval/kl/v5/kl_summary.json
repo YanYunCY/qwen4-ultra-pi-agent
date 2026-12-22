@@ -41,10 +41,10 @@
       "size_gib": 18.22
     },
     "v5-Standard-Q4_K_L": {
-      "wiki_kl": 0.02436,
-      "code_kl": 0.01273,
-      "stem_kl": 0.0122,
-      "weighted_kl": 0.01543,
+      "wiki_kl": 0.024356,
+      "code_kl": 0.012732,
+      "stem_kl": 0.012196,
+      "weighted_kl": 0.01542,
       "top1_pct": {
         "wiki": 92.908,
         "code": 96.797,
@@ -106,10 +106,10 @@
       "size_gib": 18.22
     },
     "v5-Uncensored-Q4_K_L": {
-      "wiki_kl": 0.05152,
-      "code_kl": 0.02179,
-      "stem_kl": 0.02042,
-      "weighted_kl": 0.02867,
+      "wiki_kl": 0.051519,
+      "code_kl": 0.021792,
+      "stem_kl": 0.020422,
+      "weighted_kl": 0.02868,
       "top1_pct": {
         "wiki": 90.621,
         "code": 96.275,
