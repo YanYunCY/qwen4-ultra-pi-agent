@@ -1,0 +1,254 @@
+{
+  "release": "v5.1-Standard",
+  "recipe": "C7 (84 F16 shared-expert tensors blk.0..27.ffn_{gate,up,down}_shexp.weight merged onto v5.0-Standard; remaining 797 tensors bit-identical to v5.0-Standard)",
+  "artifacts": {
+    "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf": {
+      "bytes": 19644595936,
+      "size_gib": 18.3,
+      "sha256": "b8a4936e17137f256f342eb96d120c3721b6e69a5225fe2aa010ddde2e574107",
+      "delta_bytes_vs_v5": 82575360,
+      "tensors_modified": 84,
+      "tensors_bit_identical_to_v5": 797
+    },
+    "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q6_K.gguf": {
+      "bytes": 28165732896,
+      "size_gib": 26.23,
+      "sha256": "e24e16e7c725f666dfbab318d3dba7115418cedf00522e4ef223daca068ce4ee",
+      "delta_bytes_vs_v5": 82575360,
+      "tensors_modified": 84,
+      "tensors_bit_identical_to_v5": 797
+    }
+  },
+  "amd_rocm_matched_q6k_vs_v5": {
+    "note": "Identical AMD ROCm non-speculative harness, PLE-Q8_0, static merged GGUF",
+    "livecodebench_v6_175": {
+      "v5_0_q6k": 81,
+      "v5_1_q6k": 89,
+      "delta": 8
+    },
+    "humaneval_plus_164": {
+      "v5_0_q6k": 143,
+      "v5_1_q6k": 148,
+      "delta": 5
+    },
+    "bfcl_v3_400": {
+      "v5_0_q6k": 358,
+      "v5_1_q6k": 363,
+      "delta": 5
+    },
+    "when2call_300": {
+      "v5_0_q6k": 268,
+      "v5_1_q6k": 271,
+      "delta": 3
+    },
+    "decision_128": {
+      "v5_0_q6k": 127,
+      "v5_1_q6k": 128,
+      "delta": 1
+    },
+    "mmlu_pro_280": {
+      "v5_0_q6k": 224,
+      "v5_1_q6k": 228,
+      "delta": 4
+    },
+    "ceval_260_ctx4096": {
+      "v5_0_q6k": 243,
+      "v5_1_q6k": 242,
+      "delta": -1
+    },
+    "ceval_260_ctx1536": {
+      "v5_0_q6k": 241,
+      "v5_1_q6k": 240,
+      "delta": -1
+    },
+    "math_200_equiv": {
+      "v5_0_q6k": 191,
+      "v5_1_q6k": 190,
+      "delta": -1
+    },
+    "ifeval_541_strict_prompt": {
+      "v5_0_q6k": 436,
+      "v5_1_q6k": 422,
+      "delta": -14
+    },
+    "ifeval_834_strict_inst": {
+      "v5_0_q6k": 722,
+      "v5_1_q6k": 706,
+      "delta": -16
+    },
+    "ifeval_541_loose_prompt": {
+      "v5_0_q6k": 449,
+      "v5_1_q6k": 436,
+      "delta": -13
+    },
+    "multilingual_loop_count_3rounds": {
+      "v5_0_q6k": 4,
+      "v5_1_q6k": 0
+    },
+    "speculative_and_vision": {
+      "bare_tok_s": {
+        "v5_0_q6k": 66.93,
+        "v5_1_q6k": 67.19
+      },
+      "mtp_tok_s": {
+        "v5_0_q6k": 111.91,
+        "v5_1_q6k": 114.84
+      },
+      "dflash2_tok_s": {
+        "v5_0_q6k": 99.08,
+        "v5_1_q6k": 99.54
+      },
+      "vision_color_order": {
+        "v5_0_q6k": "4/4",
+        "v5_1_q6k": "4/4"
+      }
+    }
+  },
+  "q4km_closing_and_agent_evals": {
+    "v5_1_q4km_ple_q4": {
+      "humaneval_plus_164": {
+        "plus": 147,
+        "base": 155,
+        "v5_0_q4km_ref_plus": 144,
+        "v5_0_q4km_ref_base": 152
+      },
+      "bfcl_v3_400": {
+        "total": 361,
+        "parallel": 184,
+        "parallel_multiple": 177,
+        "parse_errors": 0,
+        "v5_0_q4km_ref": 359
+      },
+      "when2call_300": 269,
+      "decision_128": 127,
+      "pi_real_coding_4repos": {
+        "passed": 4,
+        "total": 4,
+        "tool_calls": 27,
+        "tool_errors": 0
+      },
+      "agents_md_ab": {
+        "zhrag_8x3": {
+          "bare_clean": "22/24",
+          "bare_all3": "6/8",
+          "agents_md_clean": "24/24",
+          "agents_md_all3": "8/8",
+          "agents_md_leaks": 0,
+          "loops": 0,
+          "empty": 0
+        },
+        "pirag_4x3": {
+          "bare_leaks": 144,
+          "agents_md_leaks": 43,
+          "reduction_pct": 70.1,
+          "loops": 0,
+          "empty": 0
+        }
+      }
+    },
+    "v5_0_q4km_matched_control": {
+      "decision_128": 127,
+      "pi_real_coding_4repos": {
+        "passed": 3,
+        "total": 4,
+        "failed_task": "rate_limiter_bugs (hidden test)",
+        "tool_calls": 26,
+        "tool_errors": 0
+      },
+      "agents_md_ab": {
+        "zhrag_8x3": {
+          "bare_clean": "22/24",
+          "bare_all3": "6/8",
+          "agents_md_clean": "23/24",
+          "agents_md_all3": "7/8",
+          "agents_md_leaks": 1,
+          "loops": 0,
+          "empty": 0
+        },
+        "pirag_4x3": {
+          "bare_leaks": 170,
+          "bare_empty": 1,
+          "agents_md_leaks": 32,
+          "reduction_pct": 81.2,
+          "loops": 0,
+          "empty": 0
+        }
+      }
+    },
+    "v5_1_q6k_ple_q8": {
+      "pi_real_coding_4repos": {
+        "passed": 4,
+        "total": 4,
+        "turns": 20,
+        "tool_calls": 23,
+        "tool_errors": 0
+      },
+      "agents_md_ab": {
+        "zhrag_8x3": {
+          "bare_clean": "24/24",
+          "bare_all3": "8/8",
+          "agents_md_clean": "23/24",
+          "agents_md_all3": "7/8",
+          "agents_md_leaks": 1,
+          "loops": 0,
+          "empty": 0
+        },
+        "pirag_4x3": {
+          "bare_leaks": 155,
+          "agents_md_leaks": 42,
+          "reduction_pct": 72.9,
+          "loops": 0,
+          "empty": 0
+        }
+      }
+    }
+  },
+  "gpqa_diamond_198_aggregate_only": {
+    "release": "v5.1-Standard",
+    "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q6_K.gguf",
+    "model_sha256": "e24e16e7c725f666dfbab318d3dba7115418cedf00522e4ef223daca068ce4ee",
+    "ple": "Qwen4-35B-A3B-engram-Q8_0.gguf_file",
+    "effort": "xhigh",
+    "seed": 42,
+    "max_tokens": 81920,
+    "done": 198,
+    "total": 198,
+    "correct": 170,
+    "accuracy_pct": 85.86,
+    "truncated": 4,
+    "unparsed": 3,
+    "avg_tokens": 6034.7,
+    "max_tokens_seen": 81920,
+    "domains": {
+      "Biology": {
+        "correct": 13,
+        "total": 19,
+        "pct": 68.42
+      },
+      "Chemistry": {
+        "correct": 74,
+        "total": 93,
+        "pct": 79.57
+      },
+      "Physics": {
+        "correct": 83,
+        "total": 86,
+        "pct": 96.51
+      }
+    },
+    "cross_isa_overlap_check": {
+      "n_overlap": 6,
+      "exact_pred_agreement": 6
+    },
+    "paired_aggregate_vs_v5_0_standard_q6k": {
+      "v5_0_correct": 170,
+      "v5_1_correct": 170,
+      "delta": 0,
+      "both_correct": 159,
+      "v5_1_only_correct": 11,
+      "v5_0_only_correct": 11,
+      "both_wrong": 17
+    },
+    "privacy_note": "Aggregate summary only. Private question bank and per-question records are strictly excluded from public repositories."
+  }
+}

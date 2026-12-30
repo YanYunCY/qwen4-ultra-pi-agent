@@ -2,13 +2,17 @@
   <a href="README.md">English</a> | <strong>简体中文</strong>
 </p>
 
-# Qwen4-35B-A3B Pi-Agent v5.0
+# Qwen4-35B-A3B Pi-Agent v5.1 / v5.0
+
+> **新增 — `v5.1-Standard`（代码与 Agent 增强版，GGUF `Q4_K_M` & `Q6_K`）**：在 `v5.0-Standard` 上仅以 `F16` 精度更新 84 张共享专家矩阵（主文件仅增 `+82.58 MiB`，其余 797 张张量与 `v5.0` 逐字节一致，100% 原样复用外置 `PLE-Q4` / `PLE-Q8_0`、`MTP`、`DFlash2` 与 `mmproj-Qwen4-35B-A3B-v5-BF16.gguf`）。AMD 同机同口径 `Q6_K` 对照 `v5.0-Standard`：**LiveCodeBench v6 `81 → 89 (+8)`**、**HumanEval+ `143 → 148 (+5)`**、**BFCL v3 `358 → 363 (+5)`**、**When2Call `268 → 271 (+3)`**、**Decision128 `127 → 128` 满分**、**MMLU-Pro `224 → 228 (+4)`**、**三轮多语循环 `4 → 0`**、**MTP `114.84 tok/s`**；主力 **`v5.1-Standard Q4_K_M`**（`PLE-Q4`）实测 **HumanEval+ `147/164`（base `155`）**、**BFCL `361/400`**、**When2Call `269/300`**、**Pi 真实多轮仓库编程 `4/4`**（对照 `v5.0 Q4_K_M` `3/4`）、**`AGENTS.md` `zhrag 24/24 (8/8 满分, 0 漏词)`**（`pirag` 英文残留降 `70.1%`）。
+> - **明确取舍说明**：严格版 `IFEval (541)` 为 `422/541 (78.00%)`，相对 `v5.0-Standard` `436/541 (80.59%)` 下降 `-14` 题（主要集中在最低字数/句数下限与关键词计数约束）。**原有 `v5.0` 全版本（Standard / Uncensored / MLX 4-bit / Basalt NVFP4）均完整保留**，偏重严格长度与格式约束的场景建议继续选用 `v5.0-Standard`。
+> - **私有 `GPQA-Diamond 198`（`Q6_K`，`xhigh`，`seed=42`）**：**`170 / 198（85.86%）`**（对照 `v5.0-Standard Q6_K` `170 / 198 = 85.86%`，`+0`，配对 `11` 胜 `11` 负；Biology `13/19`、Chemistry `74/93`、Physics `83/86`；`81,920` tok 上限截断 `4` 题，均值 `6035` tok；仅公开聚合汇总分，私有题库与逐题记录严格不公开）。完整技术报告：**[`docs/V51.md`](docs/V51.md)** · 校验清单：**[`SHA256SUMS-v5.1`](SHA256SUMS-v5.1)**。
 
 基于 **`ukisai/Swift-Qwen4-35B-A3B`** 与 **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`（v5.0，rev `7b44f1f1`）**、**`AtomicChat/Qwen4-35B-A3B-Pi-LoRA`（L39 `q/v_proj`）** 在 FP32 精度下融合后导出的多平台混合精度模型。覆盖三类运行环境：标准 **GGUF**（`llama.cpp` / Strata，配套共用 BF16 视觉 `mmproj`）、**Apple Silicon MLX 4-bit**（OXIL / `mlx-lm`）以及 **NVIDIA Blackwell Basalt NVFP4**（`jesdga95/basalt`）。
 
 ## 先下载这两个文件
 
-**第一次用：选 v5-Standard Q4_K_M**（或 **v5-Uncensored Q4_K_M**）。下载 [Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true)（19.56 GB）和 [Qwen4-35B-A3B-PLE-Q4.gguf](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true)（11.52 GB），合计约 **31.1 GB 下载量**；如需看图再补下 [mmproj-Qwen4-35B-A3B-v5-BF16.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true)（903 MB）。这些是磁盘体积，并不是显存门槛。HF 自动生成的 `:Q4_K_M` 命令不区分 Standard 和 Uncensored，也不会拉取仓库外的 PLE，请按完整文件名选择。
+**代码与 Agent 首选：`v5.1-Standard Q4_K_M`** —— 下载 [Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf?download=true)（19.64 GB）和 [Qwen4-35B-A3B-PLE-Q4.gguf](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true)（11.52 GB）；若偏重严格 `IFEval` 字数/格式约束请选 **`v5.0-Standard Q4_K_M`**（[Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true)，19.56 GB），需要无审查请选 **`v5.0-Uncensored Q4_K_M`**；如需看图再补下 [mmproj-Qwen4-35B-A3B-v5-BF16.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true)（903 MB）。这些是磁盘体积，并不是显存门槛。HF 自动生成的 `:Q4_K_M` 命令不区分 v5.1/v5.0 或 Standard/Uncensored，也不会拉取仓库外的 PLE，请按完整文件名选择。
 
 - **Windows / RTX 4060 笔记本 8 GB + 32 GB 内存：** 用 [Strata CPU/GPU 混合部署](docs/WINDOWS.md)（选 `Q4_K_M` 或 `Q6_K`，打包脚本见 [`scripts/prepare_strata_v5.py`](scripts/prepare_strata_v5.py)），内存里的专家由 CPU 计算。下方速度来自单台机器的 `v5-Uncensored Q4_K_M` 实测，不能直接套到其他硬件。
 - **Linux / 大显存：** 看 [llama.cpp / ROCm 指南](docs/RUNTIME.md)。先不加草稿模型，确认纯文本能正常生成后再启用 MTP；需要多模态时追加 `--mmproj`。
@@ -64,10 +68,12 @@ v5.0 在**单次 FP32 精度内**融合 **`ukisai/Swift-Qwen4-35B-A3B`**、**`ja
 
 ## GGUF 模型下载
 
-任选下方 **1 份主体 GGUF** 并搭配 **1 份上游共用 PLE 文件**（消费级显卡选 `PLE-Q4.gguf`，48 GB 及以上显存选 `PLE-Q8_0.gguf`），需要视觉能力时再搭配 `mmproj`。完整校验码见 [`SHA256SUMS-v5`](SHA256SUMS-v5)。
+任选下方 **1 份主体 GGUF** 并搭配 **1 份上游共用 PLE 文件**（消费级显卡选 `PLE-Q4.gguf`，48 GB 及以上显存选 `PLE-Q8_0.gguf`），需要视觉能力时再搭配 `mmproj`。完整校验码见 [`SHA256SUMS-v5.1`](SHA256SUMS-v5.1) · [`SHA256SUMS-v5`](SHA256SUMS-v5)。
 
 | 版本与档位 | 体积 (GiB) | 加权 KL ↓ | 适用硬件 |
 | :--- | ---: | ---: | :--- |
+| **[`v5.1-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf?download=true)**（新增代码/Agent） | **18.30** | *（C7 +84 张 F16 共享专家）* | 8–12 GB 显存 + 32 GB 内存（代码/Agent 推荐 `Q4_K_M`，`llama.cpp` + Strata） |
+| **[`v5.1-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Standard-Mixed-Q6_K.gguf?download=true)**（新增代码/Agent） | **26.23** | *（C7 +84 张 F16 共享专家）* | 32–48 GB 显存（代码/Agent 推荐 `Q6_K`，`llama.cpp` + Strata） |
 | [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | 15.59 | `0.03953` | 8–16 GB 显存 / 内存余量紧张（`llama.cpp`） |
 | [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | 17.25 | `0.02882` | 8–16 GB 显存，轻量 4-bit（`llama.cpp`） |
 | [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.02517` | 8–12 GB 显存 + 32 GB 内存（标准版推荐 `Q4_K_M`，`llama.cpp` + Strata） |
