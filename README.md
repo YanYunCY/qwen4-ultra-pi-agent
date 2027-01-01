@@ -5,6 +5,8 @@
 # Qwen4-35B-A3B Pi-Agent v5.1 / v5.0
 
 > **v5.1 GGUF on Windows CUDA** — Use llama.cpp with the external PLE, or see our [optional Strata v0.2.48 source patch](docs/STRATA-V51.md). Stock Strata engines 0.1.79 and 0.1.100 failed DFlash2 warm-up on Uncensored Q4_K_M. The patch reads all 84 FP16 shared-expert matrices directly. Requantizing them to Q8_0 changes the target weights. Earlier v5 speeds apply only to those older tests.
+>
+> [v5.1 deployment guide](docs/DEPLOY-V51.md) · [Windows toolkit](scripts/v51/) for F16 shared experts, vision, idle unload and per-request measurements.
 
 > **NEW — `v5.1` Code & Agent Edition (`Standard` + `Uncensored`, 14 variants: 10 GGUFs, 2 MLX 4-bit, 2 Basalt NVFP4)**
 > - **What's new in `v5.1`:** Built directly on `v5.0` by merging the **84 shared-expert matrices** (`blk.12..39.ffn_{gate,up,down}_shexp.weight`) from [`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA) (`global_rl`, `r=8` on L12–23 / `r=16` on L24–39, `alpha=16`, `scale=0.85`, stored in `F16` on GGUF: `+99.09 MiB` on `IQ3_S`, `+78.75 MiB` on other tiers). Attention, GDN, and routed experts stay bit-identical to `v5.0`, so `PLE-Q4`/`PLE-Q8_0`, `MTP`, `DFlash2`, and `mmproj-v5-BF16` work unchanged.
@@ -255,7 +257,7 @@ KL measured against `v5-Standard Q8_0` (`ctx=512`, 12 chunks/domain, `0.25 wiki 
 
 #### C. Raw Sanitized Evaluation Data, Recipes & Calibration Files
 
-- **Checksums, Calibration & Scripts:** [`SHA256SUMS-v5`](SHA256SUMS-v5) · [`imatrix/v5_golden_10240.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/blob/main/imatrix/v5_golden_10240.imatrix.gguf) · [`scripts/prepare_strata_v5.py`](scripts/prepare_strata_v5.py)
+- **Checksums, Calibration & Scripts:** [`SHA256SUMS-v5`](SHA256SUMS-v5) · [`imatrix/v5_golden_10240.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/blob/main/imatrix/v5_golden_10240.imatrix.gguf) · [v5.1 toolkit](scripts/v51/) · [v5.0 `prepare_strata_v5.py`](scripts/prepare_strata_v5.py)
 - **Quantization Recipes (`recipes/v5/`):** [`iq3_mixed.txt`](recipes/v5/iq3_mixed.txt) · [`iq4xs_slim.txt`](recipes/v5/iq4xs_slim.txt) · [`q4k_mixed.txt`](recipes/v5/q4k_mixed.txt) · [`q4_mixed.txt`](recipes/v5/q4_mixed.txt) · [`q6_mixed.txt`](recipes/v5/q6_mixed.txt)
 - **10-Tier Matrix & KL Logs:** [`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json) · [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json) · [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)
 - **LiveCodeBench v6 & HumanEval+:** [`eval/lcb/v5/lcb_v6_paired.json`](eval/lcb/v5/lcb_v6_paired.json) · [`eval/lcb/v5/lcb_v6_unc_q4km.json`](eval/lcb/v5/lcb_v6_unc_q4km.json) · [`eval/humaneval/v5/summary.json`](eval/humaneval/v5/summary.json)

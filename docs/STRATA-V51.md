@@ -4,6 +4,8 @@
 
 **For an unmodified runtime, use a Qwen4-capable llama.cpp build with the released main GGUF and an external PLE GGUF.** The optional patch below belongs to Pi-Agent. It applies to Strata v0.2.48, engine 0.1.100, Windows CUDA, Qwen4 `q4_lite`, one GPU. The model files are unchanged.
 
+[Windows v5.1 toolkit](DEPLOY-V51.md) · [中文快速开始](DEPLOY-V51.md#中文快速开始) · [Scripts](../scripts/v51/)
+
 ## What failed
 
 On an RTX 4060 Laptop 8 GB, stock Strata engines 0.1.79 and 0.1.100 failed DFlash2 warm-up on v5.1 Uncensored Q4_K_M. The log reported `blk.12.ffn_gate_shexp.weight is not served natively` even with `--native`. A successful health check alone can miss this error. Check the window log and generate a real reply.

@@ -1,5 +1,7 @@
 # Windows / NVIDIA Consumer GPU Guide (RTX 4060 8GB & 12–24GB Cards)
 
+> [Windows v5.1 launcher and inference checks](DEPLOY-V51.md)
+
 > **v5.1 GGUF** — Use llama.cpp with external PLE. Stock Strata failed DFlash2 warm-up on the tested Windows CUDA configuration. See the [v5.1 compatibility note and optional patch](STRATA-V51.md). The historical examples and throughput numbers below refer to earlier releases.
 
 For the earlier files tested here, both **`llama.cpp` (`llama-server.exe`)** and **native Windows Strata (`strata.exe` 0.2.29 / engine 0.1.77)** run the exact same released GGUF files on Windows without requantizing experts.

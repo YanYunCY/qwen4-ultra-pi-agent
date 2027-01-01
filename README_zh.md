@@ -5,6 +5,8 @@
 # Qwen4-35B-A3B Pi-Agent v5.1 / v5.0
 
 > **v5.1 GGUF 在 Windows CUDA 上的兼容性**　可用 llama.cpp 加载主文件和外置 PLE。Strata 引擎 0.1.79 和 0.1.100 在无审查 Q4_K_M 上未能完成 DFlash2 预热。[本项目的 Strata v0.2.48 可选源码补丁](docs/STRATA-V51.md) 支持直接读取 84 张 F16 共享专家矩阵。重压为 Q8_0 会改变目标权重。旧版速度仅供参考。
+>
+> [v5.1 部署与实测指南](docs/DEPLOY-V51.md#中文快速开始) · [Windows 工具包](scripts/v51/)　支持原始 F16 共享专家、图像输入、空闲卸载和逐请求测速。
 
 > **新增 — `v5.1` 代码与 Agent 增强版（`Standard` + `Uncensored`，全线 14 档：10 档 GGUF、2 套 MLX 4-bit、2 包 Basalt NVFP4）**
 > - **`v5.1` 加入了什么：** 在 `v5.0` 基础上定向合入了 [`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA)（`global_rl`）第 12–39 层的 **84 张共享专家矩阵**（`blk.12..39.ffn_{gate,up,down}_shexp.weight`，L12–23 `r=8` / L24–39 `r=16`，`alpha=16`，`scale=0.85`，GGUF 以 `F16` 精度存储，IQ3_S 增 `99.09 MiB`、其余档位增 `78.75 MiB`）。注意力、GDN 与路由专家共 797 张张量与 `v5.0` 逐字节一致，外置 `PLE-Q4`/`PLE-Q8_0`、`MTP`、`DFlash2` 与 `mmproj-v5-BF16` 100% 通用复用。
@@ -255,7 +257,7 @@ KL 相对 `v5-Standard Q8_0` 实测（`ctx=512`，每域 12 chunks，加权 `0.2
 
 #### 附表 C：全部脱敏原始评测数据、配方与校准附件
 
-- **校验、校准与脚本：** [`SHA256SUMS-v5`](SHA256SUMS-v5) · [`imatrix/v5_golden_10240.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/blob/main/imatrix/v5_golden_10240.imatrix.gguf) · [`scripts/prepare_strata_v5.py`](scripts/prepare_strata_v5.py)
+- **校验、校准与脚本：** [`SHA256SUMS-v5`](SHA256SUMS-v5) · [`imatrix/v5_golden_10240.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/blob/main/imatrix/v5_golden_10240.imatrix.gguf) · [v5.1 工具包](scripts/v51/) · [v5.0 `prepare_strata_v5.py`](scripts/prepare_strata_v5.py)
 - **量化配方（`recipes/v5/`）：** [`iq3_mixed.txt`](recipes/v5/iq3_mixed.txt) · [`iq4xs_slim.txt`](recipes/v5/iq4xs_slim.txt) · [`q4k_mixed.txt`](recipes/v5/q4k_mixed.txt) · [`q4_mixed.txt`](recipes/v5/q4_mixed.txt) · [`q6_mixed.txt`](recipes/v5/q6_mixed.txt)
 - **10 档总表与 KL 日志：** [`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json) · [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json) · [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)
 - **LiveCodeBench v6 与 HumanEval+：** [`eval/lcb/v5/lcb_v6_paired.json`](eval/lcb/v5/lcb_v6_paired.json) · [`eval/lcb/v5/lcb_v6_unc_q4km.json`](eval/lcb/v5/lcb_v6_unc_q4km.json) · [`eval/humaneval/v5/summary.json`](eval/humaneval/v5/summary.json)
