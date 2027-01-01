@@ -1,0 +1,213 @@
+diff --git a/engine/include/strata/core/pi_shared_f16.hpp b/engine/include/strata/core/pi_shared_f16.hpp
+new file mode 100644
+index 0000000..c51610c
+--- /dev/null
++++ b/engine/include/strata/core/pi_shared_f16.hpp
+@@ -0,0 +1,25 @@
++#pragma once
++#include "strata/core/weights.hpp"
++#include <cstdlib>
++#include <string_view>
++
++namespace strata::core {
++// iq_pack kind 5 becomes F16InF32 after loading. Only accept complete, resident
++// FP16 planes in the Qwen4 shared MLP. Leave the usual native block paths alone.
++inline bool pi_shared_f16(const WeightRef* w, std::string_view name) {
++#if defined(STRATA_Q4_LITE) && !defined(STRATA_USE_HIP) && !defined(STRATA_GPU_METAL) && !defined(STRATA_USE_SYCL)
++    if (!w || w->native_data || !w->data || w->kind != WeightKind::F16InF32 ||
++        w->quantized() || w->bytes != 2 * 2048 * 512 || w->ne2 > 1 ||
++        (reinterpret_cast<uintptr_t>(w->data) & 7u)) return false;
++    static const bool enabled = [] {
++        const char* s = std::getenv("STRATA_PI_F16_SHARED");
++        return s && s[0] == '1' && !s[1];
++    }();
++    return enabled && ((w->ne0 == 2048 && w->ne1 == 512 &&
++            (name.ends_with("ffn_gate_shexp.weight") || name.ends_with("ffn_up_shexp.weight"))) ||
++           (w->ne0 == 512 && w->ne1 == 2048 && name.ends_with("ffn_down_shexp.weight")));
++#else
++    return false;
++#endif
++}
++}
+diff --git a/engine/src/core/verify.cpp b/engine/src/core/verify.cpp
+index 1dbc62e..5bed3bf 100644
+--- a/engine/src/core/verify.cpp
++++ b/engine/src/core/verify.cpp
+@@ -17,6 +17,7 @@
+ #include "strata/kernels/gfx_arch.hpp"
+ #include "strata/kernels/mmvq_wide_exact.hpp"
+ #include "strata/core/verify.hpp"
++#include "strata/core/pi_shared_f16.hpp"
+ #if defined(STRATA_Q4_LITE) && !defined(STRATA_USE_HIP) && !defined(STRATA_HIP_GFX906) && !defined(STRATA_GPU_METAL)
+ #include "strata/core/tp2_comm.hpp"
+ #endif
+@@ -2519,7 +2520,7 @@ bool Verifier::prepare_window(int T, bool indexed, bool tree, cuda_provider::Win
+         const LayerView v(*wt_, l);
+         const auto type = [&](const char* field) {
+             const auto* w = v.get(field);
+-            return w ? (int) w->native_type : -1;
++            return pi_shared_f16(w, field) ? 1 : (w ? (int) w->native_type : -1);
+         };
+         const auto* fmt = layout.native && (size_t) l < layout.fmt.size() ? &layout.fmt[(size_t) l] : nullptr;
+         for (int group = 0; group < plan.groups; ++group) {
+@@ -5457,13 +5458,15 @@ bool Verifier::record_window(int T, cudaStream_t cs, std::string& err) {
+             const WeightRef *wgi = need(v, "ffn_gate_inp_shexp.weight", err), *wsg = need(v, "ffn_gate_shexp.weight", err),
+                             *wsu = need(v, "ffn_up_shexp.weight", err), *wsd = need(v, "ffn_down_shexp.weight", err);
+             if (!wgi || !wsg || !wsu || !wsd) return false;
+-            if (!native_of(wsg, v.name("ffn_gate_shexp.weight"), err) || !native_of(wsu, v.name("ffn_up_shexp.weight"), err) ||
+-                !native_of(wsd, v.name("ffn_down_shexp.weight"), err))
++            const bool pi_f16 = pi_shared_f16(wsg, "ffn_gate_shexp.weight") &&
++                pi_shared_f16(wsu, "ffn_up_shexp.weight") && pi_shared_f16(wsd, "ffn_down_shexp.weight");
++            if (!pi_f16 && (!native_of(wsg, v.name("ffn_gate_shexp.weight"), err) || !native_of(wsu, v.name("ffn_up_shexp.weight"), err) ||
++                !native_of(wsd, v.name("ffn_down_shexp.weight"), err)))
+                 return false;
+             NativeSharedWeights nsw;
+-            nsw.gate_type = wsg->native_type; nsw.gate_data = wsg->native_data;
+-            nsw.up_type = wsu->native_type; nsw.up_data = wsu->native_data;
+-            nsw.down_type = wsd->native_type; nsw.down_data = wsd->native_data;
++            nsw.gate_type = pi_f16 ? 1 : wsg->native_type; nsw.gate_data = pi_f16 ? wsg->data : wsg->native_data;
++            nsw.up_type = pi_f16 ? 1 : wsu->native_type; nsw.up_data = pi_f16 ? wsu->data : wsu->native_data;
++            nsw.down_type = pi_f16 ? 1 : wsd->native_type; nsw.down_data = pi_f16 ? wsd->data : wsd->native_data;
+             nsw.q8_1 = sh_fork ? sh_xq_ : xq_;
+             nsw.q8_1_il = (sh_fork || !g_mmvq_il()) ? nullptr : xil_;
+             // STRATA_VERIFY_QDEDUP=1 (not with the forked shared-expert stream, which quantizes into its own buffer): the
+diff --git a/engine/src/kernels/cuda/pi_shared_f16.cuh b/engine/src/kernels/cuda/pi_shared_f16.cuh
+new file mode 100644
+index 0000000..5deb073
+--- /dev/null
++++ b/engine/src/kernels/cuda/pi_shared_f16.cuh
+@@ -0,0 +1,57 @@
++#pragma once
++#include <cuda_fp16.h>
++#include <cuda_runtime.h>
++#include <type_traits>
++
++namespace strata::kernels::pi_f16 {
++// A warp owns one output row. Reuse each vector of four half weights
++// across the verify window. Each token has the same FP32 reduction order.
++template<int T, int K, int O, bool Pair>
++__global__ void project(const float* __restrict__ x, const __half* a, const __half* b,
++                        float* y, float* z, int tokens) {
++    const int row = (blockIdx.x * blockDim.x + threadIdx.x) / 32;
++    const int first = blockIdx.y * T;
++    const int lane = threadIdx.x & 31;
++    const bool second = Pair && blockIdx.z;
++    const auto* w = (second ? b : a) + row * K;
++    float sum[T] = {};
++    #pragma unroll 2
++    for (int i = 4 * lane; i < K; i += 128) {
++        const auto v = *reinterpret_cast<const uint2*>(w + i);
++        const float w0 = __half2float(__ushort_as_half((unsigned short)v.x));
++        const float w1 = __half2float(__ushort_as_half((unsigned short)(v.x >> 16)));
++        const float w2 = __half2float(__ushort_as_half((unsigned short)v.y));
++        const float w3 = __half2float(__ushort_as_half((unsigned short)(v.y >> 16)));
++        #pragma unroll
++        for (int t = 0; t < T; ++t) {
++            if (first + t < tokens) {
++                const float4 f = *reinterpret_cast<const float4*>(x + (first+t)*K + i);
++                sum[t] = fmaf(w0, f.x, sum[t]);
++                sum[t] = fmaf(w1, f.y, sum[t]);
++                sum[t] = fmaf(w2, f.z, sum[t]);
++                sum[t] = fmaf(w3, f.w, sum[t]);
++            }
++        }
++    }
++    #pragma unroll
++    for (int t = 0; t < T; ++t) {
++        #pragma unroll
++        for (int d = 16; d; d /= 2) sum[t] += __shfl_down_sync(0xffffffffu, sum[t], d);
++        if (!lane && first + t < tokens) (second ? z : y)[(first+t)*O + row] = sum[t];
++    }
++}
++
++template<int K, int O, bool Pair>
++inline void run(const float* x, const void* a, const void* b, float* y, float* z, int n, cudaStream_t s) {
++    static_assert(O % 4 == 0 && K % 128 == 0);
++    const auto launch = [&](auto tile) {
++        constexpr int T = decltype(tile)::value;
++        project<T,K,O,Pair><<<dim3(O/4, (n+T-1)/T, Pair ? 2 : 1), 128, 0, s>>>(
++            x, static_cast<const __half*>(a), static_cast<const __half*>(b), y, z, n);
++    };
++    if (n == 1) launch(std::integral_constant<int,1>{});
++    else if (n == 2) launch(std::integral_constant<int,2>{});
++    else if (n <= 4) launch(std::integral_constant<int,4>{});
++    else launch(std::integral_constant<int,8>{});
++}
++}
+diff --git a/engine/src/kernels/cuda/shared_expert.cu b/engine/src/kernels/cuda/shared_expert.cu
+index b10099e..5e31a97 100644
+--- a/engine/src/kernels/cuda/shared_expert.cu
++++ b/engine/src/kernels/cuda/shared_expert.cu
+@@ -44,6 +44,9 @@
+
+ #include <cuda_fp16.h>
+ #include <cuda_runtime.h>
++#if defined(STRATA_Q4_LITE) && !defined(__HIPCC__) && !defined(STRATA_USE_HIP) && !defined(STRATA_GPU_METAL) && !defined(STRATA_USE_SYCL)
++#include "pi_shared_f16.cuh"
++#endif
+
+ #include <cmath>
+ #include <climits>
+@@ -1869,13 +1872,26 @@ void shared_expert_multi(int n_tok, const float* x, const uint16_t* x_bf16, cons
+     if (n_tok < 1 || n_tok > kVerifyMaxT || !nw.q8_1 || !nw.gate_data || !nw.up_data || !nw.down_data || !stream)
+         throw std::invalid_argument("shared_expert_multi: needs 1..8 tokens (16 in a wide build), native weights, scratch and a stream");
+     cudaStream_t cs = (cudaStream_t) stream;
++    static const bool batch = [] { const char* v = std::getenv("STRATA_DEC_BATCH"); return v == nullptr || std::atoi(v) != 0; }();
++#if defined(STRATA_Q4_LITE) && !defined(__HIPCC__) && !defined(STRATA_USE_HIP) && !defined(STRATA_GPU_METAL) && !defined(STRATA_USE_SYCL)
++    if (nw.gate_type == 1 && nw.up_type == 1 && nw.down_type == 1) {
++        if (n_embd != 2048 || n_ff != 512 || !x || ((uintptr_t(x) | uintptr_t(gate)) & 15u))
++            throw std::invalid_argument("unsupported F16 shared expert shape or alignment");
++#ifdef STRATA_WITH_LOOP
++        if (has_sh_lora) throw std::invalid_argument("F16 shared expert does not take a loop adapter");
++#endif
++        pi_f16::run<2048,512,true>(x, nw.gate_data, nw.up_data, gate, up, n_tok, cs);
++        native_swiglu_kernel<<<(unsigned)(512 * n_tok / THREADS), THREADS, 0, cs>>>(gate, up, gate, n_tok * 512);
++        pi_f16::run<512,2048,false>(gate, nw.down_data, nullptr, out, nullptr, n_tok, cs);
++    } else
++#endif
++    {
+     // the activation's q8_1: the caller's (STRATA_VERIFY_QDEDUP, x_q8_1_ready) or the descriptor's, else quantized here
+     const void* x_q8_1 = x_q8_1_ready ? x_q8_1_ready : nw.x_q8_1;
+     if (!x_q8_1) {
+         native_quantize_q8_1(x, nw.q8_1, (int) n_embd, n_tok, stream);
+         x_q8_1 = nw.q8_1;
+     }
+-    static const bool batch = [] { const char* v = std::getenv("STRATA_DEC_BATCH"); return v == nullptr || std::atoi(v) != 0; }();
+ #if !defined(__HIPCC__) && (STRATA_VERIFY_MAX_T > 8)
+     bool w64_tc_gate_done = false;
+     const bool want_w64_gate = !gate_deferred && native_bf16 && batch && n_tok > 1;
+@@ -2007,6 +2023,7 @@ void shared_expert_multi(int n_tok, const float* x, const uint16_t* x_bf16, cons
+ #if defined(__HIPCC__) && !defined(STRATA_HIP_GFX906)
+     }
+ #endif
++    }
+     if (gate_deferred) {   // the caller computed g (raw) with the router and scales `out` in the combine
+         const cudaError_t e = cudaGetLastError();
+         if (e != cudaSuccess) throw std::runtime_error(std::string("shared_expert_multi: ") + cudaGetErrorString(e));
+diff --git a/engine/src/prefill/prefill.cpp b/engine/src/prefill/prefill.cpp
+index e3380ee..66522cb 100644
+--- a/engine/src/prefill/prefill.cpp
++++ b/engine/src/prefill/prefill.cpp
+@@ -4,6 +4,7 @@
+ #include "strata/core/start_fast.hpp"
+ #endif
+ #include "strata/core/dispatch_stats.hpp"
++#include "strata/core/pi_shared_f16.hpp"
+ #include <fstream>
+ // src/prefill/prefill.cpp - see include/strata/prefill/prefill.hpp.
+ #include "strata/kernels/fused_gr.hpp"
+@@ -5207,6 +5208,14 @@ struct ColdTrace {
+ ColdTrace g_cold;
+ bool native_proj(Gemm& gm, const core::WeightRef* w, const uint16_t* X, float* Y, int64_t T, const std::string& name,
+                  std::string& err, int64_t ldy = 0, int64_t ldx = 0, const uint16_t* X_bf16 = nullptr) {
++    if (core::pi_shared_f16(w, name)) {
++        if (!X || (ldx && ldx != w->ne0) || X == X_bf16) {
++            err = "prefill: expected contiguous F16 input for " + name;
++            return false;
++        }
++        gm.f16(X, static_cast<const uint16_t*>(w->data), Y, T, w->ne1, w->ne0, ldy);
++        return true;
++    }
+     if (!w->native_data) { err = "prefill: " + name + " has no native GGUF blocks (run with --native)"; return false; }
+     const bool ct = g_cold.begin();
+     gm.native(X, w->native_type, w->native_data, Y, T, w->ne1, w->ne0, ldy, 0.0f, ldx, X_bf16);

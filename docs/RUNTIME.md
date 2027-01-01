@@ -1,6 +1,8 @@
 # Linux / ROCm & High-VRAM Workstation Setup
 
-Each released GGUF is a standalone `--no-ple --no-nextn` file compatible with both **`llama.cpp`** and **Strata Linux** on high-VRAM GPUs (24–48 GB+, tested on AMD Radeon PRO W7900D 48 GiB, ROCm 7.2.4).
+> **v5.1 GGUF** — Use llama.cpp with external PLE. Stock Strata failed DFlash2 warm-up on the tested Windows CUDA configuration. See the [v5.1 compatibility note and optional patch](STRATA-V51.md). The historical examples and throughput numbers below refer to earlier releases.
+
+Each earlier GGUF in this guide is a standalone `--no-ple --no-nextn` file compatible with both **`llama.cpp`** and **Strata Linux** on high-VRAM GPUs (24–48 GB+, tested on AMD Radeon PRO W7900D 48 GiB, ROCm 7.2.4).
 
 ## Option 1: `llama.cpp` (`llama-server`)
 
