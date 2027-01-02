@@ -1,6 +1,6 @@
 {
   "release": "v5.1-Standard",
-  "recipe": "C7 (84 F16 shared-expert tensors blk.0..27.ffn_{gate,up,down}_shexp.weight merged onto v5.0-Standard; remaining 797 tensors bit-identical to v5.0-Standard)",
+  "recipe": "C7 (84 F16 shared-expert tensors blk.12..39.ffn_{gate,up,down}_shexp.weight merged onto v5.0-Standard; remaining 797 tensors bit-identical to v5.0-Standard)",
   "artifacts": {
     "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf": {
       "bytes": 19644595936,
@@ -204,31 +204,32 @@
     }
   },
   "gpqa_diamond_198_aggregate_only": {
+    "dataset": "Idavidrein/gpqa (gpqa_diamond, 198 items)",
     "release": "v5.1-Standard",
     "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q6_K.gguf",
     "model_sha256": "e24e16e7c725f666dfbab318d3dba7115418cedf00522e4ef223daca068ce4ee",
-    "ple": "Qwen4-35B-A3B-engram-Q8_0.gguf_file",
+    "ple": "Qwen4-35B-A3B-PLE-Q8_0.gguf",
     "effort": "xhigh",
     "seed": 42,
+    "thinking_budget": 65536,
     "max_tokens": 81920,
     "done": 198,
     "total": 198,
-    "correct": 170,
-    "accuracy_pct": 85.86,
-    "truncated": 4,
-    "unparsed": 3,
-    "avg_tokens": 6034.7,
-    "max_tokens_seen": 81920,
+    "correct": 172,
+    "accuracy_pct": 86.87,
+    "truncated": 0,
+    "unparsed": 0,
+    "avg_tokens": 5368.6,
     "domains": {
       "Biology": {
-        "correct": 13,
+        "correct": 14,
         "total": 19,
-        "pct": 68.42
+        "pct": 73.68
       },
       "Chemistry": {
-        "correct": 74,
+        "correct": 75,
         "total": 93,
-        "pct": 79.57
+        "pct": 80.65
       },
       "Physics": {
         "correct": 83,
@@ -236,19 +237,15 @@
         "pct": 96.51
       }
     },
-    "cross_isa_overlap_check": {
-      "n_overlap": 6,
-      "exact_pred_agreement": 6
+    "methodology_note": "Merges the 193 clean (<65,536 tok, finish=stop) items from the initial 170/198 pass with the 5 affected items re-evaluated on AMD W7900D under the 65,536 thinking budget.",
+    "initial_pass_ref": {
+      "correct": 170,
+      "accuracy_pct": 85.86,
+      "truncated": 4,
+      "unparsed": 3,
+      "avg_tokens": 6034.7
     },
-    "paired_aggregate_vs_v5_0_standard_q6k": {
-      "v5_0_correct": 170,
-      "v5_1_correct": 170,
-      "delta": 0,
-      "both_correct": 159,
-      "v5_1_only_correct": 11,
-      "v5_0_only_correct": 11,
-      "both_wrong": 17
-    },
-    "privacy_note": "Aggregate summary only. Private question bank and per-question records are strictly excluded from public repositories."
+    "all_tiers_summary_file": "eval/v51/gpqa_diamond_198_summary.json",
+    "privacy_note": "Aggregate summary only per Idavidrein/gpqa guidelines (per-question prompts and responses are excluded from public repositories)."
   }
 }

@@ -1,48 +1,110 @@
 {
-  "release": "v5.1-Standard",
-  "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q6_K.gguf",
-  "model_sha256": "e24e16e7c725f666dfbab318d3dba7115418cedf00522e4ef223daca068ce4ee",
-  "ple": "Qwen4-35B-A3B-engram-Q8_0.gguf_file",
-  "effort": "xhigh",
-  "seed": 42,
-  "max_tokens": 81920,
-  "done": 198,
-  "total": 198,
-  "correct": 170,
-  "accuracy_pct": 85.86,
-  "truncated": 4,
-  "unparsed": 3,
-  "avg_tokens": 6034.7,
-  "max_tokens_seen": 81920,
-  "domains": {
-    "Biology": {
-      "correct": 13,
-      "total": 19,
-      "pct": 68.42
+  "dataset": "Idavidrein/gpqa (gpqa_diamond, 198 items)",
+  "protocol": {
+    "ple": "Qwen4-35B-A3B-PLE-Q8_0.gguf",
+    "effort": "xhigh",
+    "seed": 42,
+    "thinking_budget": 65536,
+    "max_tokens": 81920
+  },
+  "privacy_note": "Aggregate summary only per Idavidrein/gpqa guidelines (per-question prompts and responses are excluded from public repositories).",
+  "results": {
+    "v5.1-Standard-Q6_K": {
+      "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q6_K.gguf",
+      "model_sha256": "e24e16e7c725f666dfbab318d3dba7115418cedf00522e4ef223daca068ce4ee",
+      "done": 198,
+      "total": 198,
+      "correct": 172,
+      "accuracy_pct": 86.87,
+      "truncated": 0,
+      "unparsed": 0,
+      "avg_tokens": 5368.6,
+      "domains": {
+        "Physics": { "correct": 83, "total": 86, "pct": 96.51 },
+        "Chemistry": { "correct": 75, "total": 93, "pct": 80.65 },
+        "Biology": { "correct": 14, "total": 19, "pct": 73.68 }
+      },
+      "note": "Merges the 193 clean (<65,536 tok, finish=stop) items from the initial 170/198 pass with the 5 affected items rerun on AMD W7900D under the 65,536 thinking budget.",
+      "initial_pass_ref": {
+        "correct": 170,
+        "accuracy_pct": 85.86,
+        "truncated": 4,
+        "unparsed": 3,
+        "avg_tokens": 6034.7
+      }
     },
-    "Chemistry": {
-      "correct": 74,
-      "total": 93,
-      "pct": 79.57
+    "v5.1-Standard-Q4_K_M": {
+      "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf",
+      "model_sha256": "b8a4936e17137f256f342eb96d120c3721b6e69a5225fe2aa010ddde2e574107",
+      "done": 198,
+      "total": 198,
+      "correct": 167,
+      "accuracy_pct": 84.34,
+      "truncated": 0,
+      "unparsed": 0,
+      "avg_tokens": 7434.2,
+      "domains": {
+        "Physics": { "correct": 81, "total": 86, "pct": 94.19 },
+        "Chemistry": { "correct": 76, "total": 93, "pct": 81.72 },
+        "Biology": { "correct": 10, "total": 19, "pct": 52.63 }
+      },
+      "note": "Full AMD W7900D run (65,536 thinking budget, seed=42)."
     },
-    "Physics": {
-      "correct": 83,
-      "total": 86,
-      "pct": 96.51
+    "v5.1-Uncensored-Q4_K_M": {
+      "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M.gguf",
+      "model_sha256": "c6ff804f0d666e9b827568ad86e8c3141856f6b1ed0c436a2d3455ba3a7b5d04",
+      "done": 198,
+      "total": 198,
+      "correct": 167,
+      "accuracy_pct": 84.34,
+      "truncated": 0,
+      "unparsed": 0,
+      "avg_tokens": 7631.7,
+      "domains": {
+        "Physics": { "correct": 80, "total": 86, "pct": 93.02 },
+        "Chemistry": { "correct": 75, "total": 93, "pct": 80.65 },
+        "Biology": { "correct": 12, "total": 19, "pct": 63.16 }
+      },
+      "paired_vs_v5_0_uncensored_q4_k_m": {
+        "delta": 0,
+        "both_correct": 157,
+        "v5_1_only": 10,
+        "v5_0_only": 10
+      },
+      "note": "Full AMD W7900D paired run vs v5.0-Uncensored Q4_K_M (65,536 thinking budget, seed=42)."
+    },
+    "v5.0-Uncensored-Q4_K_M": {
+      "model": "Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf",
+      "done": 198,
+      "total": 198,
+      "correct": 167,
+      "accuracy_pct": 84.34,
+      "truncated": 0,
+      "unparsed": 0,
+      "avg_tokens": 6957.4,
+      "domains": {
+        "Physics": { "correct": 78, "total": 86, "pct": 90.70 },
+        "Chemistry": { "correct": 77, "total": 93, "pct": 82.80 },
+        "Biology": { "correct": 12, "total": 19, "pct": 63.16 }
+      },
+      "note": "Full AMD W7900D paired baseline (65,536 thinking budget, seed=42)."
+    },
+    "v5.1-Uncensored-Q6_K": {
+      "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q6_K.gguf",
+      "model_sha256": "98e42a7266d725eaf927917e4950c5e1151cf9408f8e59acd54363e69eecc8b4",
+      "done": 198,
+      "total": 198,
+      "correct": 165,
+      "accuracy_pct": 83.33,
+      "truncated": 0,
+      "unparsed": 0,
+      "avg_tokens": 6003.3,
+      "domains": {
+        "Physics": { "correct": 79, "total": 86, "pct": 91.86 },
+        "Chemistry": { "correct": 74, "total": 93, "pct": 79.57 },
+        "Biology": { "correct": 12, "total": 19, "pct": 63.16 }
+      },
+      "note": "Full AMD W7900D run (65,536 thinking budget, seed=42)."
     }
-  },
-  "cross_isa_overlap_check": {
-    "n_overlap": 6,
-    "exact_pred_agreement": 6
-  },
-  "paired_aggregate_vs_v5_0_standard_q6k": {
-    "v5_0_correct": 170,
-    "v5_1_correct": 170,
-    "delta": 0,
-    "both_correct": 159,
-    "v5_1_only_correct": 11,
-    "v5_0_only_correct": 11,
-    "both_wrong": 17
-  },
-  "privacy_note": "Aggregate summary only. Private question bank and per-question records are strictly excluded from public repositories."
+  }
 }
