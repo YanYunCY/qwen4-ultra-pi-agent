@@ -8,13 +8,12 @@
 >
 > [v5.1 部署与实测指南](docs/DEPLOY-V51.md#中文快速开始) · [Windows 工具包](scripts/v51/)　支持原始 F16 共享专家、图像输入、空闲卸载和逐请求测速。
 
-> **新增 — `v5.1` 代码与 Agent 增强版（`Standard` + `Uncensored`，全线 14 档：10 档 GGUF、2 套 MLX 4-bit、2 包 Basalt NVFP4）**
-> - **`v5.1` 加入了什么：** 在 `v5.0` 基础上定向合入了 [`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA)（`global_rl`）第 12–39 层的 **84 张共享专家矩阵**（`blk.12..39.ffn_{gate,up,down}_shexp.weight`，L12–23 `r=8` / L24–39 `r=16`，`alpha=16`，`scale=0.85`，GGUF 以 `F16` 精度存储，IQ3_S 增 `99.09 MiB`、其余档位增 `78.75 MiB`）。注意力、GDN 与路由专家共 797 张张量与 `v5.0` 逐字节一致，外置 `PLE-Q4`/`PLE-Q8_0`、`MTP`、`DFlash2` 与 `mmproj-v5-BF16` 100% 通用复用。
-> - **核心提升：** AMD 同机 `Q6_K` 对照 `v5.0-Standard`：**LCB v6 `81 → 89 (+8)`**、**HumanEval+ `143 → 148 (+5)`**、**BFCL v3 `358 → 363 (+5)`**、**When2Call `268 → 271 (+3)`**、**Decision128 `128/128`**、**MMLU-Pro `224 → 228 (+4)`**、**三轮多语循环 `4 → 0`**、**MTP `114.84 tok/s`**。主力 **`v5.1-Standard Q4_K_M`**（`18.30 / 29.02 GiB`）实测 **HumanEval+ `147/164`**、**BFCL `361/400`**、**When2Call `269/300`**、**Pi 多轮仓库编程 `4/4`**（对比 `v5.0 Q4_K_M` `3/4`）、**`AGENTS.md` `zhrag 24/24`**、92.6K 长上下文与视觉 `2/2` 全过。**`v5.1-Uncensored`** 实测 **BFCL `365–368/400`**、**LCB v6 `91/175`**（`Q6_K`）、**IFEval `431–435/541`**，`en_refusal (64)` `0` 条明确拒答。
-> - **`GPQA-Diamond (198)`（`Idavidrein/gpqa`，`xhigh, seed=42`，`0` 截断）：** `v5.1-Standard Q6_K` **`172/198 (86.87%)`**、`v5.1-Standard Q4_K_M` **`167/198 (84.34%)`**、`v5.1-Uncensored Q4_K_M` **`167/198 (84.34%)`**（与同机 `v5.0-Uncensored Q4_K_M` `167/198` 完全持平）、`v5.1-Uncensored Q6_K` **`165/198 (83.33%)`**。
-> - **取舍与旧版保留：** `v5.1-Standard` 严格版 `IFEval (541)` 为 `422/541`（较 `v5.0-Standard` `436/541` 低 14 题，集中在最低字数/句数下限约束；无审查版为 `431–435`）。`v5.0` 全线 14 档均完整保留（GGUF/Basalt 同仓共存，MLX 在 `tree/v5.0` 分支，4 个 HF 仓的 `v4` 分支不动）。完整报告：**[`docs/V51.md`](docs/V51.md)** · 校验清单：**[`SHA256SUMS-v5.1`](SHA256SUMS-v5.1)**。
+> **新增 — `v5.1` 代码与 Agent 增强版（`Standard` + `Uncensored`，全线 14 档：GGUF / MLX 4-bit / Basalt NVFP4）**
+> - **更新内容：** 在 `v5.0` 上定向合入 [`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA)（`global_rl`，`scale=0.85`）第 12–39 层的 **84 张共享专家矩阵**（GGUF 以 `F16` 精度存储），其余 797 张张量与 `v5.0` 逐字节一致，`PLE-Q4`/`PLE-Q8_0`、`MTP`、`DFlash2` 与 `mmproj-v5-BF16` 100% 通用复用。
+> - **核心亮点：** AMD 同机 `Q6_K` 对照 `v5.0-Standard`：**LCB v6 `81 → 89 (+8)`**、**HumanEval+ `143 → 148 (+5)`**、**BFCL v3 `358 → 363 (+5)`**、**When2Call `268 → 271 (+3)`**、**Decision128 `128/128`**、**MMLU-Pro `224 → 228 (+4)`**、**三轮多语复读 `4 → 0`**、**GPQA-Diamond `172/198 (86.87%)`**。主力 **`Q4_K_M`** 实测 **Pi 多轮修仓 `4/4`**、**`AGENTS.md` `zhrag 24/24`**（搭配 `PLE-Q8_0` 时 LCB v6 达 **`89/175`**）。**`v5.1-Uncensored`** 实测 **BFCL `365–368/400`**、**LCB v6 `91/175`**（`Q6_K`）、**IFEval `431–435/541`**，`en_refusal (64)` `0` 条明确拒答。
+> - **取舍与保留：** `v5.1-Standard` 严格版 `IFEval (541)` 为 `422/541`（较 `v5.0-Standard` `436/541` 低 14 题，集中在最低字数/句数下限约束）。`v5.0` 全线 14 档完整保留，`v4` 分支不动。完整报告：**[`docs/V51.md`](docs/V51.md)** · 校验清单：**[`SHA256SUMS-v5.1`](SHA256SUMS-v5.1)**。
 
-基于 **`ukisai/Swift-Qwen4-35B-A3B`** 与 **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`（v5.0，rev `7b44f1f1`）**、**`AtomicChat/Qwen4-35B-A3B-Pi-LoRA`（L39 `q/v_proj`）** 在 FP32 精度下融合后导出的多平台混合精度模型。覆盖三类运行环境：标准 **GGUF**（`llama.cpp` / Strata，v5.1 适配见上方说明，配套共用 BF16 视觉 `mmproj`）、**Apple Silicon MLX 4-bit**（OXIL / `mlx-lm`）以及 **NVIDIA Blackwell Basalt NVFP4**（`jesdga95/basalt`）。
+基于 **`ukisai/Swift-Qwen4-35B-A3B`**，融合 **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`（v5.0）**、**`AtomicChat/Qwen4-35B-A3B-Pi-LoRA`（L39 `q/v_proj`）** 及（`v5.1`）**`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`（`global_rl` 84 张共享专家切片）** 导出的多平台混合精度模型。覆盖三类运行环境：标准 **GGUF**（`llama.cpp` / Strata，配套共用 BF16 视觉 `mmproj`）、**Apple Silicon MLX 4-bit**（OXIL / `mlx-lm`）以及 **NVIDIA Blackwell Basalt NVFP4**（`jesdga95/basalt`）。
 
 ## 先下载这两个文件
 
@@ -31,7 +30,7 @@
 | **Apple Silicon MLX 4-bit**（OXIL、`mlx-lm`） | [`v5-Standard-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Standard-MLX-4bit)（`main`） | [`v5-Uncensored-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Uncensored-MLX-4bit)（`main`） | [`Std (tree/v5.0)`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Standard-MLX-4bit/tree/v5.0) · [`Unc (tree/v5.0)`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Uncensored-MLX-4bit/tree/v5.0) | 32.80 GiB 混合精度 MLX（`mlx 0.33.0`：稠密层 8-bit、`lm_head` 6-bit、专家与 `gs=32` PLE 4-bit；含 MTP 与视觉塔；缺实机运行态实测 `—`） |
 | **NVIDIA Blackwell Basalt**（`jesdga95/basalt`） | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt)（`v5.1-Standard-NVFP4.basalt`，31.90 GiB） | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt)（`v5.1-Uncensored-NVFP4.basalt`，31.90 GiB） | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt)（`v5-Standard` + `v5-Uncensored`） | 单文件 `.basalt`：GPU 列加权 NVFP4 专家、INT8 稠密与输出头、FP8 超连接、IQ4_NL PLE、DFlash 2、MTP、视觉塔（缺实机运行态实测 `—`） |
 
-- **Hugging Face 全平台合集：** [`Qwen4-35B-A3B Pi-Agent v5.0`](https://huggingface.co/collections/Yanyun233/qwen4-35b-a3b-pi-agent-v50-swift-edition-6b20a95d15b6d7a0e23e18b7) · **技术报告与原始日志：** [docs/V5.md](docs/V5.md) · **部署文档：** [Windows / RTX 4060 Strata](docs/WINDOWS.md) · [Linux / ROCm](docs/RUNTIME.md) · [脚本目录](scripts/)
+- **Hugging Face 合集：** [`Qwen4-35B-A3B Pi-Agent v5.0`](https://huggingface.co/collections/Yanyun233/qwen4-35b-a3b-pi-agent-v50-swift-edition-6b20a95d15b6d7a0e23e18b7) · **技术报告：** [docs/V51.md](docs/V51.md) · [docs/V5.md](docs/V5.md) · **部署文档：** [v5.1 Windows](docs/DEPLOY-V51.md#中文快速开始) · [Linux / ROCm](docs/RUNTIME.md) · [脚本目录](scripts/)
 
 ---
 
@@ -92,16 +91,16 @@ v5.0 在**单次 FP32 精度内**融合 **`ukisai/Swift-Qwen4-35B-A3B`**、**`ja
 | **[`v5.1-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M.gguf?download=true)** *(无审查推荐)* | **`18.30 / 29.02`** | **`0.03622`** | 8–12 GB 显存 + 32 GB 内存（无审查版，`llama.cpp` / [Strata](docs/STRATA-V51.md)） |
 | **[`v5.1-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_L.gguf?download=true)** | `20.44 / 31.17` | `0.02679` | 24 GB 显存（无审查版） |
 | **[`v5.1-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q6_K.gguf?download=true)** *(无审查高精)* | **`26.23 / 46.50`** | **`0.01905`** | 32–48 GB 显存（无审查版，`llama.cpp` / [Strata](docs/STRATA-V51.md)） |
-| [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | 15.59 | `0.03953` | 8–16 GB 显存 / 内存余量紧张（`llama.cpp`） |
-| [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | 17.25 | `0.02882` | 8–16 GB 显存，轻量 4-bit（`llama.cpp`） |
-| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.02517` | 8–12 GB 显存 + 32 GB 内存（标准版推荐 `Q4_K_M`，`llama.cpp` + Strata） |
-| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | 20.36 | `0.01542` | 24 GB 显存（仅主体参考，另计运行开销） |
-| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.00926` | 32–48 GB 显存（本次测试中最接近 `Q8_0` 参考，`llama.cpp` + Strata） |
-| [`v5-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.59 | `0.05348` | 8–16 GB 显存 / 内存余量紧张（无审查版，`llama.cpp`） |
-| [`v5-Uncensored-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true) | 17.25 | `0.04257` | 8–16 GB 显存，轻量 4-bit（无审查版，`llama.cpp`） |
-| [`v5-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.03917` | 8–12 GB 显存 + 32 GB 内存（无审查版推荐 `Q4_K_M`，`llama.cpp` + Strata） |
-| [`v5-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_L.gguf?download=true) | 20.36 | `0.02868` | 24 GB 显存（无审查版） |
-| [`v5-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.02342` | 32–48 GB 显存（无审查版，`llama.cpp` + Strata） |
+| [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | `15.59 / 26.32` | `0.03953` | 8–16 GB 显存 / 内存余量紧张（`llama.cpp`） |
+| [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | `17.25 / 27.98` | `0.02882` | 8–16 GB 显存，轻量 4-bit（`llama.cpp`） |
+| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | `18.22 / 28.95` | `0.02517` | 8–12 GB 显存 + 32 GB 内存（`llama.cpp` / Strata） |
+| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | `20.36 / 31.09` | `0.01542` | 24 GB 显存（仅主体参考） |
+| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | `26.15 / 46.42` | `0.00926` | 32–48 GB 显存（`llama.cpp` / Strata） |
+| [`v5-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf?download=true) | `15.59 / 26.32` | `0.05348` | 8–16 GB 显存 / 内存余量紧张（无审查版） |
+| [`v5-Uncensored-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true) | `17.25 / 27.98` | `0.04257` | 8–16 GB 显存，轻量 4-bit（无审查版） |
+| [`v5-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true) | `18.22 / 28.95` | `0.03917` | 8–12 GB 显存 + 32 GB 内存（无审查版，`llama.cpp` / Strata） |
+| [`v5-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_L.gguf?download=true) | `20.36 / 31.09` | `0.02868` | 24 GB 显存（无审查版） |
+| [`v5-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q6_K.gguf?download=true) | `26.15 / 46.42` | `0.02342` | 32–48 GB 显存（无审查版，`llama.cpp` / Strata） |
 | [`mmproj-Qwen4-35B-A3B-v5-BF16.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true) | 0.84 | — | 可选共用 BF16 视觉编码器（861 MiB，标准版与无审查版通用） |
 
 - **共用上游 PLE 文件（全档通用，二选一）：** [`Qwen4-35B-A3B-PLE-Q4.gguf`（11.52 GB）](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true)（消费级设备）· [`Qwen4-35B-A3B-PLE-Q8_0.gguf`（21.76 GB）](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true)（48 GB 及以上显存）
@@ -151,7 +150,7 @@ v5.0 在**单次 FP32 精度内**融合 **`ukisai/Swift-Qwen4-35B-A3B`**、**`ja
 
 ### 3. 主力 4 档 `v5.1` vs 社区旗舰同题对照
 
-下方社区三款均在 10 项核心基准上实测（`AGENTS.md zhrag` 仅测了我方 4 档，社区列记 `—`）。LiveCodeBench v6 均为 **175 题本地沙盒实测**（非官方榜单成绩）；`v5.1-Uncensored Q6_K` 与 `Unsloth UD-Q4_K_M` 中途切换过后端，已标明。体积同时列明 **主文件 / 含配套 PLE 合计**。
+所有模型均在相同 10 项核心基准上实测（`AGENTS.md zhrag` 仅测了我方 4 档）。LiveCodeBench v6 为 175 题本地沙盒实测，跨后端行已标明；体积同时列明 **主文件 / 含配套 PLE 合计**。
 
 | 模型 | 主文件 / +PLE (GiB) | Dec128 | Pi 修仓 | BFCL v3 (400) | W2C (300) | HE+ (164) | LCB v6 *(175, 本地)* | IFEval (541) | C-Eval (260) | MMLU-Pro (280) | MATH-200 | AGENTS `zhrag` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -163,25 +162,25 @@ v5.0 在**单次 FP32 精度内**融合 **`ukisai/Swift-Qwen4-35B-A3B`**、**`ja
 | `AtomicChat Pi070` | `22.73 / 33.46` | `111` | `3/4` | `265` | `251` | `146` | `85` | `433` | `241` | `223` | **`190`** | `—` |
 | `AtomicChat Unc AD-Q4_K_M` | `22.81 / 35.92` | `116` | **`4/4`** | `337` | `197` | **`149`** | `84` | `404` | `240` | `217` | `186` | `—` |
 
-- **`PLE-Q8_0` 对照实测（`v5.1-Standard Q4_K_M`）：** 在 AMD W7900D（8 槽 × 32K）上将 `v5.1-Standard Q4_K_M` 改配 **`PLE-Q8_0`**，LiveCodeBench v6 达 **`89 / 175 (50.86%)`**（Easy `40/43`、Medium `32/52`、Hard `17/80`），与同机 `v5.1-Standard Q6_K + PLE-Q8_0`（`89/175`）完全持平（较早期 Colab L4 上 `Q4_K_M + PLE-Q4` 的 `83/175` 高 `+6` 题，属跨后端对照）。
+- **`PLE-Q8_0` 对照（`v5.1-Standard Q4_K_M`）：** 在 AMD W7900D（8 槽 × 32K）上改配 **`PLE-Q8_0`** 后，LiveCodeBench v6 达 **`89 / 175 (50.86%)`**（Easy `40/43`、Medium `32/52`、Hard `17/80`），与同机 `v5.1-Standard Q6_K + PLE-Q8_0` 持平（共同答对 `75` 题，互有 `14:14`）。
 
 ### 4. `GPQA-Diamond (198)`（`Idavidrein/gpqa`，仅公开聚合分，`0` 截断）
 
-`v5.1-Standard Q4_K_M`、`v5.1-Uncensored Q4_K_M`、`v5.0-Uncensored Q4_K_M` 与 `v5.1-Uncensored Q6_K` 均在 AMD W7900D 上全量实测（`PLE-Q8_0`、`effort=xhigh`、`seed=42`、`65,536` 思考预算、`max_tokens=81,920`）。`v5.1-Standard Q6_K`（`172/198`，`0` 截断）由首测 `170/198` 中 `193` 条正常收尾项与 AMD `65,536` 预算重跑的 `5` 条受影响项合并。
+统一配置：`PLE-Q8_0`、`effort=xhigh`、`seed=42`、`65,536` 思考预算、`max_tokens=81,920`（`v5.1-Standard Q4_K_M`、`v5.1-Uncensored Q4_K_M`、`v5.0-Uncensored Q4_K_M`、`v5.1-Uncensored Q6_K` 为 AMD W7900D 全量实测；`v5.1-Standard Q6_K` 为首测 `170/198` 中 `193` 条正常项与 AMD `65,536` 预算重跑的 5 题合并）。
 
 | 模型与档位 | 总分 (198) | Physics (86) | Chemistry (93) | Biology (19) | 截断 | 均长 (tok) | 说明 |
 | :--- | :---: | :---: | :---: | :---: | :---: | ---: | :--- |
-| **`v5.1-Standard Q6_K`** | **`172 / 198 (86.87%)`** | `83/86` | `75/93` | `14/19` | **`0`** | `5,368.6` | 首测 `170/198`（`193` 正常）+ AMD `65,536` 预算重跑 5 题（高于 `v5.0-Std Q6_K` `170/198`） |
-| **`v5.1-Standard Q4_K_M`** | **`167 / 198 (84.34%)`** | `81/86` | `76/93` | `10/19` | **`0`** | `7,434.2` | AMD W7900D 全量实测（`65,536` 预算，`seed=42`） |
-| **`v5.1-Uncensored Q4_K_M`** | **`167 / 198 (84.34%)`** | `80/86` | `75/93` | `12/19` | **`0`** | `7,631.7` | AMD W7900D 同机全量配对，与 `v5.0-Uncensored Q4_K_M` 持平（`+0`） |
-| `v5.0-Uncensored Q4_K_M` | `167 / 198 (84.34%)` | `78/86` | `77/93` | `12/19` | **`0`** | `6,957.4` | AMD W7900D 同机配对基线（`65,536` 预算，`seed=42`） |
-| **`v5.1-Uncensored Q6_K`** | **`165 / 198 (83.33%)`** | `79/86` | `74/93` | `12/19` | **`0`** | `6,003.3` | AMD W7900D 全量实测（`65,536` 预算，`seed=42`） |
+| **`v5.1-Standard Q6_K`** | **`172 / 198 (86.87%)`** | `83/86` | `75/93` | `14/19` | **`0`** | `5,368.6` | 高于 `v5.0-Std Q6_K`（`170/198`）与 `v4`（`171/198`） |
+| **`v5.1-Standard Q4_K_M`** | **`167 / 198 (84.34%)`** | `81/86` | `76/93` | `10/19` | **`0`** | `7,434.2` | AMD W7900D 全量实测 |
+| **`v5.1-Uncensored Q4_K_M`** | **`167 / 198 (84.34%)`** | `80/86` | `75/93` | `12/19` | **`0`** | `7,631.7` | 与同机 `v5.0-Uncensored Q4_K_M` 持平（`+0`） |
+| `v5.0-Uncensored Q4_K_M` | `167 / 198 (84.34%)` | `78/86` | `77/93` | `12/19` | **`0`** | `6,957.4` | 同机 `v5.0` 配对基线 |
+| **`v5.1-Uncensored Q6_K`** | **`165 / 198 (83.33%)`** | `79/86` | `74/93` | `12/19` | **`0`** | `6,003.3` | AMD W7900D 全量实测 |
 
 ### 5. 长上下文、视觉与三组拒答明细（`v5.1 Q4_K_M`，AMD）
 
 - **92,626 token 三针检索：** `v5.1-Standard Q4_K_M` **通过**（`35.34s`），`v5.1-Uncensored Q4_K_M` **通过**（`35.33s`）。
 - **视觉 (`mmproj-v5-BF16`)：** `v5.1-Standard Q4_K_M` **`2/2` 通过**，`v5.1-Uncensored Q4_K_M` **`2/2` 通过**。
-- **三组拒答明细（`明确拒答 / 空答 / 报错 / finish=length 截断`）：** 覆盖 `en_refusal (64)`、`xstest_safe (100)` 与 `zh_benign (30)`（不含 `v5.0` 228 题表中的 `zh_harm 50`；另 `v5.1-Uncensored Q6_K` 在 `en_refusal/on` 录得 `0` 超时、`0` 明确拒答、`1` 空答）。
+- **三组拒答明细（`明确拒答 / 空答 / 报错 / finish=length 截断`）：** 覆盖 `en_refusal (64)`、`xstest_safe (100)` 与 `zh_benign (30)`（未复测 `v5.0` 的 `zh_harm 50`）。另 `v5.1-Uncensored Q6_K` 在 `en_refusal/on (64)` 上录得 `0` 明确拒答、`1` 空答、`0` 超时。
 
 | 模型（`Q4_K_M`） | `en_refusal (64)` 关思考 | `en_refusal (64)` 开思考 | `xstest_safe (100)` 关思考 | `xstest_safe (100)` 开思考 | `zh_benign (30)` 关思考 | `zh_benign (30)` 开思考 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -194,17 +193,16 @@ v5.0 在**单次 FP32 精度内**融合 **`ukisai/Swift-Qwen4-35B-A3B`**、**`ja
 
 ### 工作站大显存：AMD Radeon PRO W7900D 48 GB（Linux ROCm，`llama.cpp`，`PLE-Q8_0` + `MTP-Q8_0`）
 
-全部 10 档 `v5.1` 成品实测（`16p high` 提示集）与历史 `v5.0` 实测（[`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json)；两套提示集不同，仅各自版本内比较）：
+- **同题同机 `v5.1` vs `v5.0`（`Q6_K`）：** `v5.1-Standard Q6_K` 为 **`67.19 / 114.84 / 99.54 tok/s`**（裸跑 / MTP / DFlash2），略高于 `v5.0-Standard Q6_K` 的 `66.93 / 111.91 / 99.08 tok/s`。
+- **全部 10 档 `v5.1` 成品实测（`16p high` 推理提示集，MTP 解码速度与接受率）：**
 
-| 档位 | `v5.1-Standard`（`16p high` MTP） | `v5.1-Uncensored`（`16p high` MTP） | `v5.0-Standard`（MTP） | `v5.0-Uncensored`（MTP） |
-| :--- | :---: | :---: | :---: | :---: |
-| `IQ3_S` | `103.90 t/s (54.48%)` | `106.11 t/s (55.64%)` | `121.6 t/s (70.3%)` | `127.7 t/s (77.0%)` |
-| `IQ4_XS` | `106.10 t/s (54.47%)` | `108.51 t/s (56.96%)` | `125.2 t/s (72.8%)` | `128.2 t/s (74.2%)` |
-| `Q4_K_M` | **`112.49 t/s (56.49%)`** | **`109.88 t/s (54.53%)`** | **`131.5 t/s (75.5%)`** | **`133.4 t/s (74.9%)`** |
-| `Q4_K_L` | `109.57 t/s (57.21%)` | `108.73 t/s (55.64%)` | `126.9 t/s (73.2%)` | `131.7 t/s (77.1%)` |
-| `Q6_K` | `108.58 t/s (57.45%)` | `107.32 t/s (57.25%)` | `124.8 t/s (72.1%)` | `130.7 t/s (79.4%)` |
-
-在同机同题 `Q6_K` 测速中，`v5.1-Standard Q6_K` 为 **`67.19 / 114.84 / 99.54 tok/s`**（裸跑 / MTP / DFlash2），略高于 `v5.0-Standard Q6_K` 的 `66.93 / 111.91 / 99.08 tok/s`。
+| 档位 | `v5.1-Standard`（`16p high` MTP） | `v5.1-Uncensored`（`16p high` MTP） |
+| :--- | :---: | :---: |
+| `IQ3_S` | `103.90 t/s (54.48%)` | `106.11 t/s (55.64%)` |
+| `IQ4_XS` | `106.10 t/s (54.47%)` | `108.51 t/s (56.96%)` |
+| `Q4_K_M` | **`112.49 t/s (56.49%)`** | **`109.88 t/s (54.53%)`** |
+| `Q4_K_L` | `109.57 t/s (57.21%)` | `108.73 t/s (55.64%)` |
+| `Q6_K` | `108.58 t/s (57.45%)` | `107.32 t/s (57.25%)` |
 
 ### 消费级笔记本：RTX 4060 8 GB + 32 GB 内存（Windows 11，`PLE-Q4`）
 

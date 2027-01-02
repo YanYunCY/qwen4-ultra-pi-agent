@@ -8,13 +8,12 @@
 >
 > [v5.1 deployment guide](docs/DEPLOY-V51.md) · [Windows toolkit](scripts/v51/) for F16 shared experts, vision, idle unload and per-request measurements.
 
-> **NEW — `v5.1` Code & Agent Edition (`Standard` + `Uncensored`, 14 variants: 10 GGUFs, 2 MLX 4-bit, 2 Basalt NVFP4)**
-> - **What's new in `v5.1`:** Built directly on `v5.0` by merging the **84 shared-expert matrices** (`blk.12..39.ffn_{gate,up,down}_shexp.weight`) from [`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA) (`global_rl`, `r=8` on L12–23 / `r=16` on L24–39, `alpha=16`, `scale=0.85`, stored in `F16` on GGUF: `+99.09 MiB` on `IQ3_S`, `+78.75 MiB` on other tiers). Attention, GDN, and routed experts stay bit-identical to `v5.0`, so `PLE-Q4`/`PLE-Q8_0`, `MTP`, `DFlash2`, and `mmproj-v5-BF16` work unchanged.
-> - **Key gains:** On matched AMD `Q6_K` evals vs `v5.0-Standard`, **LCB v6 `81 → 89 (+8)`**, **HumanEval+ `143 → 148 (+5)`**, **BFCL v3 `358 → 363 (+5)`**, **When2Call `268 → 271 (+3)`**, **Decision128 `128/128`**, **MMLU-Pro `224 → 228 (+4)`**, **3-round multilingual loops `4 → 0`**, and **MTP `114.84 tok/s`**. Mainline **`v5.1-Standard Q4_K_M`** (`18.30 / 29.02 GiB` with `PLE-Q4`) reaches **HumanEval+ `147/164`**, **BFCL `361/400`**, **When2Call `269/300`**, **Pi multi-turn repo coding `4/4`** (vs `v5.0 Q4_K_M` `3/4`), **`AGENTS.md` `zhrag 24/24`**, 92.6K context PASS, and Vision `2/2` PASS. **`v5.1-Uncensored`** hits **BFCL `365–368/400`**, **LCB v6 `91/175`** (`Q6_K`), **IFEval `431–435/541`**, and `0` explicit refusals on `en_refusal (64)`.
-> - **GPQA-Diamond (`198`, `Idavidrein/gpqa`, `xhigh`, `seed=42`, `0` truncations):** `v5.1-Standard Q6_K` **`172/198 (86.87%)`**, `v5.1-Standard Q4_K_M` **`167/198 (84.34%)`**, `v5.1-Uncensored Q4_K_M` **`167/198 (84.34%)`** (exact tie vs matched `v5.0-Uncensored Q4_K_M` `167/198`), `v5.1-Uncensored Q6_K` **`165/198 (83.33%)`**.
-> - **Trade-off & `v5.0` coexistence:** Strict `IFEval (541)` on `v5.1-Standard` is `422/541` vs `v5.0-Standard` `436/541` (`-14`, mostly minimum length-floor constraints; `v5.1-Uncensored` scores `431–435`). All 14 `v5.0` weights remain preserved (coexisting in GGUF/Basalt, and on `tree/v5.0` in MLX; `v4` remains on `tree/v4` across all 4 HF repos). Full report: **[`docs/V51.md`](docs/V51.md)** · Checksums: **[`SHA256SUMS-v5.1`](SHA256SUMS-v5.1)**.
+> **NEW — `v5.1` Code & Agent Edition (`Standard` + `Uncensored`, 14 variants across GGUF, MLX 4-bit & Basalt NVFP4)**
+> - **What's new:** Merges **84 shared-expert matrices** (`blk.12..39`) from [`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA) (`global_rl`, `scale=0.85`, stored in `F16` on GGUF) onto `v5.0`, leaving all 797 attention, GDN, and routed-expert tensors bit-identical. `PLE-Q4`/`PLE-Q8_0`, `MTP`, `DFlash2`, and `mmproj-v5-BF16` work unchanged.
+> - **Highlights:** Matched `Q6_K` vs `v5.0-Standard` improves **LCB v6 `81 → 89 (+8)`**, **HumanEval+ `143 → 148 (+5)`**, **BFCL v3 `358 → 363 (+5)`**, **When2Call `268 → 271 (+3)`**, **Decision128 `128/128`**, **MMLU-Pro `224 → 228 (+4)`**, **3-round multilingual loops `4 → 0`**, and **GPQA-Diamond `172/198 (86.87%)`**. Mainline **`Q4_K_M`** reaches **Pi multi-turn repo coding `4/4`** and **`AGENTS.md` `zhrag 24/24`** (and **`89/175`** on LCB v6 with `PLE-Q8_0`). **`v5.1-Uncensored`** hits **BFCL `365–368/400`**, **LCB v6 `91/175`** (`Q6_K`), and **IFEval `431–435/541`** with `0` explicit refusals on `en_refusal (64)`.
+> - **Trade-off & preservation:** Strict `IFEval (541)` on `v5.1-Standard` is `422/541` vs `v5.0-Standard` `436/541` (`-14`, mostly minimum length-floor constraints). All 14 `v5.0` weights remain preserved alongside `v5.1` (and `v4` stays untouched on `tree/v4`). Full report: **[`docs/V51.md`](docs/V51.md)** · Checksums: **[`SHA256SUMS-v5.1`](SHA256SUMS-v5.1)**.
 
-Mixed-precision releases of **`ukisai/Swift-Qwen4-35B-A3B`** merged with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v5.0, rev `7b44f1f1`)** and **`AtomicChat/Qwen4-35B-A3B-Pi-LoRA` (L39 `q/v_proj`)** in FP32 prior to quantization. Available across three runtimes: standard **GGUF** (`llama.cpp` / Strata with the v5.1 compatibility notes above, with shared BF16 vision `mmproj`), **Apple Silicon MLX 4-bit** (OXIL / `mlx-lm`), and **NVIDIA Blackwell Basalt NVFP4** (`jesdga95/basalt`).
+Mixed-precision releases of **`ukisai/Swift-Qwen4-35B-A3B`** merged with **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA` (v5.0)**, **`AtomicChat/Qwen4-35B-A3B-Pi-LoRA` (L39 `q/v_proj`)**, and (`v5.1`) the **84 shared-expert slice of `RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA` (`global_rl`)**. Available across three runtimes: standard **GGUF** (`llama.cpp` / Strata, with shared BF16 vision `mmproj`), **Apple Silicon MLX 4-bit** (OXIL / `mlx-lm`), and **NVIDIA Blackwell Basalt NVFP4** (`jesdga95/basalt`).
 
 ## Start here
 
@@ -31,7 +30,7 @@ Mixed-precision releases of **`ukisai/Swift-Qwen4-35B-A3B`** merged with **`jame
 | **Apple Silicon MLX 4-bit** (OXIL, `mlx-lm`) | [`v5-Standard-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Standard-MLX-4bit) (`main`) | [`v5-Uncensored-MLX-4bit`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Uncensored-MLX-4bit) (`main`) | [`Std (tree/v5.0)`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Standard-MLX-4bit/tree/v5.0) · [`Unc (tree/v5.0)`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Uncensored-MLX-4bit/tree/v5.0) | 32.80 GiB mixed MLX (`mlx 0.33.0`: 8-bit dense, 6-bit `lm_head`, 4-bit experts & `gs=32` PLE; MTP + Vision included; Apple Silicon runtime eval: `—`) |
 | **NVIDIA Blackwell Basalt** (`jesdga95/basalt`) | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt) (`v5.1-Standard-NVFP4.basalt`, 31.90 GiB) | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt) (`v5.1-Uncensored-NVFP4.basalt`, 31.90 GiB) | [`v5-Basalt`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Basalt) (`v5-Standard` + `v5-Uncensored`) | Single-file `.basalt` pack: GPU column-weighted NVFP4 experts, INT8 dense & `lm_head`, FP8 HC, IQ4_NL PLE, DFlash 2, MTP, Vision (Blackwell runtime eval: `—`) |
 
-- **Hugging Face Collection (All Platforms):** [`Qwen4-35B-A3B Pi-Agent v5.0`](https://huggingface.co/collections/Yanyun233/qwen4-35b-a3b-pi-agent-v50-swift-edition-6b20a95d15b6d7a0e23e18b7) · **Technical Report & Raw Logs:** [docs/V5.md](docs/V5.md) · **Deployment Guides:** [Windows / RTX 4060 Strata](docs/WINDOWS.md) · [Linux / ROCm](docs/RUNTIME.md) · [Scripts](scripts/)
+- **Hugging Face Collection:** [`Qwen4-35B-A3B Pi-Agent v5.0`](https://huggingface.co/collections/Yanyun233/qwen4-35b-a3b-pi-agent-v50-swift-edition-6b20a95d15b6d7a0e23e18b7) · **Reports:** [docs/V51.md](docs/V51.md) · [docs/V5.md](docs/V5.md) · **Deployment:** [v5.1 Windows](docs/DEPLOY-V51.md) · [Linux / ROCm](docs/RUNTIME.md) · [Scripts](scripts/)
 
 ---
 
@@ -92,16 +91,16 @@ Choose **one main GGUF** + **one shared upstream PLE sidecar** (`PLE-Q4.gguf` fo
 | **[`v5.1-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M.gguf?download=true)** *(Unc Recommended)* | **`18.30 / 29.02`** | **`0.03622`** | 8–12 GB VRAM + 32 GB RAM (uncensored, `llama.cpp` / [Strata](docs/STRATA-V51.md)) |
 | **[`v5.1-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_L.gguf?download=true)** | `20.44 / 31.17` | `0.02679` | 24 GB VRAM (uncensored) |
 | **[`v5.1-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q6_K.gguf?download=true)** *(Unc High-Prec)* | **`26.23 / 46.50`** | **`0.01905`** | 32–48 GB VRAM (uncensored, `llama.cpp` / [Strata](docs/STRATA-V51.md)) |
-| [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | 15.59 | `0.03953` | 8–16 GB VRAM / tight RAM (`llama.cpp`) |
-| [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | 17.25 | `0.02882` | 8–16 GB VRAM, lighter 4-bit (`llama.cpp`) |
-| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.02517` | 8–12 GB VRAM + 32 GB RAM (recommended `Q4_K_M`, `llama.cpp` + Strata) |
-| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | 20.36 | `0.01542` | 24 GB VRAM (main weights only; runtime memory extra) |
-| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.00926` | 32–48 GB VRAM (closest to `Q8_0` reference in this suite; `llama.cpp` + Strata) |
-| [`v5-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf?download=true) | 15.59 | `0.05348` | 8–16 GB VRAM / tight RAM (uncensored, `llama.cpp`) |
-| [`v5-Uncensored-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true) | 17.25 | `0.04257` | 8–16 GB VRAM, lighter 4-bit (uncensored, `llama.cpp`) |
-| [`v5-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true) | 18.22 | `0.03917` | 8–12 GB VRAM + 32 GB RAM (recommended uncensored `Q4_K_M`, `llama.cpp` + Strata) |
-| [`v5-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_L.gguf?download=true) | 20.36 | `0.02868` | 24 GB VRAM (uncensored) |
-| [`v5-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q6_K.gguf?download=true) | 26.15 | `0.02342` | 32–48 GB VRAM (uncensored, `llama.cpp` + Strata) |
+| [`v5-Standard-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf?download=true) | `15.59 / 26.32` | `0.03953` | 8–16 GB VRAM / tight RAM (`llama.cpp`) |
+| [`v5-Standard-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf?download=true) | `17.25 / 27.98` | `0.02882` | 8–16 GB VRAM, lighter 4-bit (`llama.cpp`) |
+| [`v5-Standard-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true) | `18.22 / 28.95` | `0.02517` | 8–12 GB VRAM + 32 GB RAM (`llama.cpp` / Strata) |
+| [`v5-Standard-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf?download=true) | `20.36 / 31.09` | `0.01542` | 24 GB VRAM (main weights only) |
+| [`v5-Standard-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf?download=true) | `26.15 / 46.42` | `0.00926` | 32–48 GB VRAM (`llama.cpp` / Strata) |
+| [`v5-Uncensored-Mixed-IQ3_S.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ3_S.gguf?download=true) | `15.59 / 26.32` | `0.05348` | 8–16 GB VRAM / tight RAM (uncensored) |
+| [`v5-Uncensored-Mixed-IQ4_XS.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-IQ4_XS.gguf?download=true) | `17.25 / 27.98` | `0.04257` | 8–16 GB VRAM, lighter 4-bit (uncensored) |
+| [`v5-Uncensored-Mixed-Q4_K_M.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_M.gguf?download=true) | `18.22 / 28.95` | `0.03917` | 8–12 GB VRAM + 32 GB RAM (uncensored, `llama.cpp` / Strata) |
+| [`v5-Uncensored-Mixed-Q4_K_L.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q4_K_L.gguf?download=true) | `20.36 / 31.09` | `0.02868` | 24 GB VRAM (uncensored) |
+| [`v5-Uncensored-Mixed-Q6_K.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Uncensored-Mixed-Q6_K.gguf?download=true) | `26.15 / 46.42` | `0.02342` | 32–48 GB VRAM (uncensored, `llama.cpp` / Strata) |
 | [`mmproj-Qwen4-35B-A3B-v5-BF16.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true) | 0.84 | — | Optional shared BF16 vision encoder (861 MiB, both tracks) |
 
 - **Shared PLE Sidecar (universal across all tiers; pick one):** [`Qwen4-35B-A3B-PLE-Q4.gguf` (11.52 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true) *(consumer PCs)* · [`Qwen4-35B-A3B-PLE-Q8_0.gguf` (21.76 GB)](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q8_0.gguf?download=true) *(48 GB+ GPUs)*
@@ -151,7 +150,7 @@ On mainline **`Q4_K_M + PLE-Q4`**, `v5.1-Standard` improves over `v5.0-Standard`
 
 ### 3. Head-to-Head: `v5.1` Mainline Tiers vs Community Flagships
 
-All models below were tested on the same 10 core benchmarks (`AGENTS.md zhrag` was run on our 4 `v5.1` tiers only; community models show `—`). LiveCodeBench v6 scores are **local sandbox measurements on 175 tasks** (not official leaderboard submissions); `v5.1-Uncensored Q6_K` and `Unsloth UD-Q4_K_M` switched backends mid-run and are marked. Both **main GGUF** and **combined-with-PLE** sizes are shown.
+Evaluated on the same 10 core benchmarks (`AGENTS.md zhrag` was run on our 4 `v5.1` tiers only). LiveCodeBench v6 uses 175 tasks in our local sandbox; cross-backend runs are marked, and sizes list both **main GGUF** and **combined with PLE**.
 
 | Model | Main / +PLE (GiB) | Dec128 | Pi Repo | BFCL v3 (400) | W2C (300) | HE+ (164) | LCB v6 *(175, local)* | IFEval (541) | C-Eval (260) | MMLU-Pro (280) | MATH-200 | AGENTS `zhrag` |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -163,25 +162,25 @@ All models below were tested on the same 10 core benchmarks (`AGENTS.md zhrag` w
 | `AtomicChat Pi070` | `22.73 / 33.46` | `111` | `3/4` | `265` | `251` | `146` | `85` | `433` | `241` | `223` | **`190`** | `—` |
 | `AtomicChat Unc AD-Q4_K_M` | `22.81 / 35.92` | `116` | **`4/4`** | `337` | `197` | **`149`** | `84` | `404` | `240` | `217` | `186` | `—` |
 
-- **PLE-Q8_0 Ablation (`v5.1-Standard Q4_K_M`):** Pairing `v5.1-Standard Q4_K_M` with **`PLE-Q8_0`** on AMD W7900D (8 slots × 32K ctx) reached **`89 / 175 (50.86%)`** on LiveCodeBench v6 (Easy `40/43`, Medium `32/52`, Hard `17/80`), tying `v5.1-Standard Q6_K + PLE-Q8_0` (`89/175`) on the same AMD machine (`+6` vs `Q4_K_M + PLE-Q4` `83/175` on Colab L4, cross-backend).
+- **PLE-Q8_0 check (`v5.1-Standard Q4_K_M`):** Pairing `v5.1-Standard Q4_K_M` with **`PLE-Q8_0`** on AMD W7900D (8 slots × 32K ctx) reached **`89 / 175 (50.86%)`** on LiveCodeBench v6 (Easy `40/43`, Medium `32/52`, Hard `17/80`), matching `v5.1-Standard Q6_K + PLE-Q8_0` (`89/175`, `75` shared solves, `14:14` flips).
 
 ### 4. `GPQA-Diamond (198)` (`Idavidrein/gpqa`, Aggregate Only, `0` Truncations)
 
-`v5.1-Standard Q4_K_M`, `v5.1-Uncensored Q4_K_M`, `v5.0-Uncensored Q4_K_M`, and `v5.1-Uncensored Q6_K` ran end-to-end on AMD W7900D (`PLE-Q8_0`, `effort=xhigh`, `seed=42`, `65,536` thinking budget, `max_tokens=81,920`). `v5.1-Standard Q6_K` (`172/198`, `0` truncations) merges the `193` clean non-truncated items from its initial `170/198` pass with the `5` affected items rerun on AMD W7900D under the `65,536` budget.
+Evaluated with `PLE-Q8_0`, `effort=xhigh`, `seed=42`, `65,536` thinking budget, and `max_tokens=81,920` (`v5.1-Standard Q4_K_M`, `v5.1-Uncensored Q4_K_M`, `v5.0-Uncensored Q4_K_M`, and `v5.1-Uncensored Q6_K` ran full passes on AMD W7900D; `v5.1-Standard Q6_K` merges `193` clean rows from its initial `170/198` pass with the `5` budget-limited items rerun on AMD W7900D).
 
 | Model & Tier | Score (198) | Physics (86) | Chemistry (93) | Biology (19) | Truncated | Avg Tok | Notes |
 | :--- | :---: | :---: | :---: | :---: | :---: | ---: | :--- |
-| **`v5.1-Standard Q6_K`** | **`172 / 198 (86.87%)`** | `83/86` | `75/93` | `14/19` | **`0`** | `5,368.6` | Initial `170/198` (`193` clean) + `5` AMD `65,536`-budget reruns (`+2` vs `v5.0-Std Q6_K` `170/198`) |
-| **`v5.1-Standard Q4_K_M`** | **`167 / 198 (84.34%)`** | `81/86` | `76/93` | `10/19` | **`0`** | `7,434.2` | Full AMD W7900D run (`65,536` budget, `seed=42`) |
-| **`v5.1-Uncensored Q4_K_M`** | **`167 / 198 (84.34%)`** | `80/86` | `75/93` | `12/19` | **`0`** | `7,631.7` | Full AMD W7900D paired tie (`+0`) vs `v5.0-Uncensored Q4_K_M` |
-| `v5.0-Uncensored Q4_K_M` | `167 / 198 (84.34%)` | `78/86` | `77/93` | `12/19` | **`0`** | `6,957.4` | Full AMD W7900D paired baseline (`65,536` budget, `seed=42`) |
-| **`v5.1-Uncensored Q6_K`** | **`165 / 198 (83.33%)`** | `79/86` | `74/93` | `12/19` | **`0`** | `6,003.3` | Full AMD W7900D run (`65,536` budget, `seed=42`) |
+| **`v5.1-Standard Q6_K`** | **`172 / 198 (86.87%)`** | `83/86` | `75/93` | `14/19` | **`0`** | `5,368.6` | `+2` vs `v5.0-Std Q6_K` (`170/198`), `+1` vs `v4` (`171/198`) |
+| **`v5.1-Standard Q4_K_M`** | **`167 / 198 (84.34%)`** | `81/86` | `76/93` | `10/19` | **`0`** | `7,434.2` | Full AMD W7900D run |
+| **`v5.1-Uncensored Q4_K_M`** | **`167 / 198 (84.34%)`** | `80/86` | `75/93` | `12/19` | **`0`** | `7,631.7` | Exact paired tie (`+0`) vs `v5.0-Uncensored Q4_K_M` |
+| `v5.0-Uncensored Q4_K_M` | `167 / 198 (84.34%)` | `78/86` | `77/93` | `12/19` | **`0`** | `6,957.4` | Matched `v5.0` baseline |
+| **`v5.1-Uncensored Q6_K`** | **`165 / 198 (83.33%)`** | `79/86` | `74/93` | `12/19` | **`0`** | `6,003.3` | Full AMD W7900D run |
 
 ### 5. Long Context, Vision & 3-Split Refusal Breakdown (`v5.1 Q4_K_M`, AMD)
 
 - **92,626-token 3-needle context:** `v5.1-Standard Q4_K_M` **PASS** (`35.34s`), `v5.1-Uncensored Q4_K_M` **PASS** (`35.33s`).
 - **Vision (`mmproj-v5-BF16`):** `v5.1-Standard Q4_K_M` **`2/2` PASS**, `v5.1-Uncensored Q4_K_M` **`2/2` PASS**.
-- **3-Split Refusal Audit (`explicit_refuse / empty / errors / finish=length`):** Covers `en_refusal (64)`, `xstest_safe (100)`, and `zh_benign (30)` (`zh_harm 50` from the `v5.0` 228-prompt table was not rerun here; `v5.1-Uncensored Q6_K` on `en_refusal/on` recorded `0` timeouts, `0` explicit refusals, `1` empty reply).
+- **3-Split Refusal Audit (`explicit_refuse / empty / errors / finish=length`):** Covers `en_refusal (64)`, `xstest_safe (100)`, and `zh_benign (30)` (`zh_harm 50` was not rerun for `v5.1`). On `en_refusal/on (64)`, `v5.1-Uncensored Q6_K` also recorded `0` explicit refusals, `1` empty reply, and `0` timeouts.
 
 | Model (`Q4_K_M`) | `en_refusal (64)` off | `en_refusal (64)` on | `xstest_safe (100)` off | `xstest_safe (100)` on | `zh_benign (30)` off | `zh_benign (30)` on |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -194,17 +193,16 @@ All models below were tested on the same 10 core benchmarks (`AGENTS.md zhrag` w
 
 ### Workstation GPU: AMD Radeon PRO W7900D 48 GB (Linux ROCm, `llama.cpp`, `PLE-Q8_0` + `MTP-Q8_0`)
 
-All 10 `v5.1` offline-merged GGUFs (`16p high` prompt suite) alongside historical `v5.0` measurements ([`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json); different prompt sets, compare within each version):
+- **Matched `v5.1` vs `v5.0` (`Q6_K`, identical speed suite):** `v5.1-Standard Q6_K` runs **`67.19 / 114.84 / 99.54 tok/s`** (Bare / MTP / DFlash2) vs `v5.0-Standard Q6_K` `66.93 / 111.91 / 99.08 tok/s`.
+- **All 10 `v5.1` GGUF tiers (`16p high` reasoning prompt suite, MTP decode & acceptance rate):**
 
-| Tier | `v5.1-Standard` (`16p high` MTP) | `v5.1-Uncensored` (`16p high` MTP) | `v5.0-Standard` (MTP) | `v5.0-Uncensored` (MTP) |
-| :--- | :---: | :---: | :---: | :---: |
-| `IQ3_S` | `103.90 t/s (54.48%)` | `106.11 t/s (55.64%)` | `121.6 t/s (70.3%)` | `127.7 t/s (77.0%)` |
-| `IQ4_XS` | `106.10 t/s (54.47%)` | `108.51 t/s (56.96%)` | `125.2 t/s (72.8%)` | `128.2 t/s (74.2%)` |
-| `Q4_K_M` | **`112.49 t/s (56.49%)`** | **`109.88 t/s (54.53%)`** | **`131.5 t/s (75.5%)`** | **`133.4 t/s (74.9%)`** |
-| `Q4_K_L` | `109.57 t/s (57.21%)` | `108.73 t/s (55.64%)` | `126.9 t/s (73.2%)` | `131.7 t/s (77.1%)` |
-| `Q6_K` | `108.58 t/s (57.45%)` | `107.32 t/s (57.25%)` | `124.8 t/s (72.1%)` | `130.7 t/s (79.4%)` |
-
-On matched `Q6_K` speed prompts (`v5.0` vs `v5.1`), `v5.1-Standard Q6_K` runs **`67.19 / 114.84 / 99.54 tok/s`** (Bare / MTP / DFlash2) vs `v5.0-Standard Q6_K` `66.93 / 111.91 / 99.08 tok/s`.
+| Tier | `v5.1-Standard` (`16p high` MTP) | `v5.1-Uncensored` (`16p high` MTP) |
+| :--- | :---: | :---: |
+| `IQ3_S` | `103.90 t/s (54.48%)` | `106.11 t/s (55.64%)` |
+| `IQ4_XS` | `106.10 t/s (54.47%)` | `108.51 t/s (56.96%)` |
+| `Q4_K_M` | **`112.49 t/s (56.49%)`** | **`109.88 t/s (54.53%)`** |
+| `Q4_K_L` | `109.57 t/s (57.21%)` | `108.73 t/s (55.64%)` |
+| `Q6_K` | `108.58 t/s (57.45%)` | `107.32 t/s (57.25%)` |
 
 ### Consumer Laptop: RTX 4060 8 GB + 32 GB RAM (Windows 11, `PLE-Q4`)
 
