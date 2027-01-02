@@ -1,79 +1,56 @@
 {
-  "hardware": "RTX 4060 Laptop 8 GB + 32 GB RAM + Intel Hybrid CPU (--pool-affinity p-cores), Windows 11, Patched Strata v0.2.49 (0.1.101, STRATA_PI_F16_SHARED=1) + DFlash2 + PLE-Q4 + Vision elastic, --kv-resident 24576",
+  "hardware": "RTX 4060 Laptop 8 GB + 32 GB RAM + Intel Core i9-13980HX (8P+16E, --pool-affinity p-cores --host-core sibling --aux-cpus auto), Windows 11, Patched Strata v0.2.49 (0.1.101, STRATA_PI_F16_SHARED=1) + DFlash2 + PLE-Q4 + Vision elastic, --kv-resident 24576",
   "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M (18.30 GiB, 84 F16 shexp native)",
   "ctx": 98304,
   "kv_resident": 24576,
-  "windows_captured": [
-    1,
-    2,
-    3,
-    4,
-    5,
-    6,
-    7,
-    8
-  ],
-  "engine_error": null,
-  "slots": "slots=1240/1475/10240",
-  "experts_ram_gib": 14.99,
+  "slots": "slots=1200/1475/10240",
+  "experts_ram_gib": 14.98,
   "experts_ssd_gib": 0.0,
   "blob_reads": 0,
-  "load_seconds": 23.49,
-  "pre_free_ram_gb": 17.27,
-  "post_free_ram_gb": 3.41,
-  "min_free_ram_gb": 3.24,
-  "peak_vram_mib": 7327,
-  "min_vram_free_mib": 630,
-  "avg_tps": 78.8,
+  "load_seconds": 14.87,
+  "avg_tps": 87.0,
+  "avg_prompt_tps": 191.3,
   "tasks": {
     "zh_chat": {
-      "completion_tokens": 443,
-      "prompt_tokens": 62,
-      "elapsed_s": 7.74,
-      "decode_tps": 61.0,
-      "gpu_hit_pct": 66.5,
-      "cum_blob_reads": 0,
-      "tool_calls": 0,
-      "has_reasoning": false,
-      "content_preview": "# 混合专家模型（MoE）本地推理三大核心瓶颈与优化思路\n\n## 一、显存容量瓶颈\n\n**瓶颈：** MoE模型虽然每次前向传播仅激活部分专家，但总参数量巨大（如Mixtral 8x7B约46.7B参数），全部专家权重需常驻显存。消费级显卡"
+      "elapsed_s": 8.52,
+      "decode_tps": 63.6,
+      "prompt_tps": 137.2,
+      "gpu_hit_pct": 64.7,
+      "cum_blob_reads": 0
     },
     "code": {
-      "completion_tokens": 768,
-      "prompt_tokens": 51,
-      "elapsed_s": 8.64,
-      "decode_tps": 93.0,
-      "gpu_hit_pct": 61.5,
-      "cum_blob_reads": 0,
-      "tool_calls": 0,
-      "has_reasoning": false,
-      "content_preview": "```python\n\"\"\"Thread-safe LRU cache with per-key TTL expiration.\n\nUses only the Python standard library (threading, colle"
+      "elapsed_s": 7.44,
+      "decode_tps": 108.9,
+      "prompt_tps": 131.7,
+      "gpu_hit_pct": 61.4,
+      "cum_blob_reads": 0
     },
     "thinking": {
-      "completion_tokens": 948,
-      "prompt_tokens": 69,
-      "elapsed_s": 10.16,
-      "decode_tps": 98.5,
-      "gpu_hit_pct": 58.2,
-      "cum_blob_reads": 0,
-      "tool_calls": 0,
-      "has_reasoning": true,
-      "content_preview": "## Setting Up\n\n**Contents of the bag:** 5 red + 4 blue + 3 green = **12 balls**\n\n**Draw:** 3 balls, without replacement "
+      "elapsed_s": 10.13,
+      "decode_tps": 106.1,
+      "prompt_tps": 154.9,
+      "gpu_hit_pct": 58.7,
+      "cum_blob_reads": 0
     },
     "tool_parallel": {
-      "completion_tokens": 78,
-      "prompt_tokens": 182,
-      "elapsed_s": 1.8,
-      "decode_tps": 62.6,
-      "gpu_hit_pct": 43.5,
+      "elapsed_s": 1.69,
+      "decode_tps": 69.3,
+      "prompt_tps": 341.3,
+      "gpu_hit_pct": 39.8,
       "cum_blob_reads": 0,
-      "tool_calls": 3,
-      "has_reasoning": false,
-      "content_preview": ""
+      "tool_calls": 3
     }
   },
-  "vision": {
+  "cpu_threading_ab_i9_13980hx": {
+    "pcores_8t_sibling_aux": { "threads": "7 workers + host (8 P-cores)", "avg_decode_tps": 87.0, "zh": 63.6, "code": 108.9, "thinking": 106.1, "tool": 69.3, "blobs": 0 },
+    "pcores_8t_default": { "threads": "7 workers + host (8 P-cores)", "avg_decode_tps": 86.0, "zh": 56.4, "code": 91.0, "thinking": 110.9, "tool": 85.5, "blobs": 0 },
+    "measure_auto_sibling_aux": { "threads": "auto -> p-cores (3.37 ms vs all 3.40 ms)", "avg_decode_tps": 85.9, "zh": 62.7, "code": 97.1, "thinking": 108.8, "tool": 74.9, "blobs": 0 },
+    "all_cores_8p16e": { "threads": "16 workers + host", "avg_decode_tps": 73.9, "zh": 49.3, "code": 80.1, "thinking": 100.6, "tool": 65.6, "blobs": 0 },
+    "pcores_16t_smt": { "threads": "15 workers + host (8P x 2 HT)", "avg_decode_tps": 62.4, "zh": 32.3, "code": 73.3, "thinking": 73.6, "tool": 70.3, "blobs": 0 }
+  },
+  "vision_ref": {
     "elapsed_s": 4.76,
     "ok": true,
-    "reply": "A blue square is on the left and a red circle is on the right."
+    "note": "Verified on the same v0.2.49 (0.1.101) elastic CPU vision helper"
   }
 }

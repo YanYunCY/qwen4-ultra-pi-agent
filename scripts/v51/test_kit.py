@@ -34,6 +34,8 @@ class KitTests(unittest.TestCase):
             self.assertEqual("--draft-model" in args, mode == "dflash2")
             self.assertEqual("--mtp" in args, mode != "none")
             self.assertEqual(cfg["user_args"][:2], ["--kv-resident", "24576"])
+            self.assertEqual(args[args.index("--host-core") + 1], "sibling")
+            self.assertEqual(args[args.index("--aux-cpus") + 1], "auto")
             self.assertNotIn("STRATA_KV_AUTO_RESIDENT", cfg["env"])
             self.assertEqual(cfg["env"]["STRATA_PI_F16_SHARED"], "1")
             self.assertEqual(cfg["vision"]["model"], "gguf")

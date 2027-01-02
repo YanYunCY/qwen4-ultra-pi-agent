@@ -30,6 +30,10 @@ def arguments():
     p.add_argument("--context", type=int, default=98304)
     p.add_argument("--kv-resident", type=int, help="On-GPU KV window in tokens (0=all on GPU; default 24576 on <=12 GiB GPUs, else 0)")
     p.add_argument("--affinity", choices=("p-cores", "all", "measure"), default="p-cores")
+    p.add_argument("--host-core", choices=("sibling", "first", "last"), default="sibling",
+                   help="Pin host thread (default: sibling to avoid GPU interrupts on CPU 0)")
+    p.add_argument("--aux-cpus", default="auto",
+                   help="Pin background/CUDA helper threads (default: auto; 'off' disables)")
     p.add_argument("--ram-target", type=float, help="Override automatic 4-7 GiB available RAM goal")
     p.add_argument("--vram-reserve", type=int, help="Override automatic VRAM reserve in MiB")
     p.add_argument("--idle", type=int, default=300, help="Idle unload in seconds, 0 disables it")
@@ -115,6 +119,7 @@ def engine_check(exe, env):
             (build.get("geometry"), build.get("backend")) == ("q4_lite", "cuda") and
             build.get("verify_max_t") == 128,
             "Expected the patched 0.1.101 or 0.1.100 q4_lite CUDA build, verify_max_t=128")
+    return build.get("version")
 
 
 def drafting(a):
@@ -152,6 +157,13 @@ def profile(a, mode, plan, log, label):
             "--pool-affinity", a.affinity, "--kv", "int8", "--kv-resident", kv_res, "--max-context", a.context,
             "--prompt-cache", 1, "--prompt-cache-every", 0, "--conversation-cache-mib", 0,
             "--prefill", "auto", "--vram-reserve-mib", plan["reserve_mib"]]
+    if getattr(a, "engine_version", "0.1.101") != "0.1.100":
+        host_core = getattr(a, "host_core", "sibling")
+        aux_cpus = getattr(a, "aux_cpus", "auto")
+        if host_core:
+            args.extend(["--host-core", host_core])
+        if aux_cpus and aux_cpus != "off":
+            args.extend(["--aux-cpus", aux_cpus])
     if mode != "none":
         args.extend(["--mtp", a.mtp, "--spec", 6 if mode == "dflash2" else 4, "--spec-min-p", .5])
     else:
@@ -280,7 +292,7 @@ def main():
     if a.action == "prepare":
         print("Prepared", weights.prepare(a), "in", a.runtime)
         return
-    engine_check(a.engine, a.env)
+    a.engine_version = engine_check(a.engine, a.env)
     stamp(a.vision)
     mode = drafting(a)
     if a.action == "doctor":

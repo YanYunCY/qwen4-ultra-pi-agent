@@ -212,12 +212,12 @@ v5.0 在**单次 FP32 精度内**融合 **`ukisai/Swift-Qwen4-35B-A3B`**、**`ja
 
 ### 消费级笔记本：RTX 4060 8 GB + 32 GB 内存（Windows 11，`PLE-Q4`）
 
-- **`v5.1` Windows CUDA 实测（可选 Strata `v0.2.49 / 0.1.101` 补丁，原件 `F16` 共享专家）：** 见 [`docs/DEPLOY-V51.md`](docs/DEPLOY-V51.md#中文快速开始) 与 [`docs/STRATA-V51.md`](docs/STRATA-V51.md#中文说明)。启用 `--kv-resident 24576` 后 24K 以内 KV 驻留显存、超长弹性外溢，GPU 专家槽位从 `520` 提升至 `1,240`（`14.99 GiB` 专家全常驻内存、`0` 次读盘、命中率 58–66.5%；原始记录：[`rtx4060_v51_unc_sweep.json`](eval/speed/v51/rtx4060_v51_unc_sweep.json)）。
+- **`v5.1` Windows CUDA 实测（可选 Strata `v0.2.49 / 0.1.101` 补丁，原件 `F16` 共享专家）：** 见 [`docs/DEPLOY-V51.md`](docs/DEPLOY-V51.md#中文快速开始) 与 [`docs/STRATA-V51.md`](docs/STRATA-V51.md#中文说明)。启用 `--kv-resident 24576` 与 `--pool-affinity p-cores --host-core sibling --aux-cpus auto` 后，24K 以内 KV 驻留显存、GPU 专家槽位达 `1,200`（`14.98 GiB` 专家全常驻内存、`0` 次读盘、加载 `14.9 s`；含 i9-13980HX 5 组线程调度 A/B 原始记录：[`rtx4060_v51_unc_sweep.json`](eval/speed/v51/rtx4060_v51_unc_sweep.json)）。
 - **旧版 `v5.0` / `v4.2` 速度参考**（Strata 开启 DFlash2 / MTP 与 `--pool-affinity p-cores`，96K 上下文上限，`0` 次读盘；原始记录见 [`rtx4060_v5_unc_sweep.json`](eval/speed/v5/rtx4060_v5_unc_sweep.json)）：
 
 | 引擎与模型（96K 上下文） | 平均 tok/s | 思考 (`high`) | 代码 | 中文对话 | 工具调用 | 读盘次数 | 峰值显存 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **补丁 Strata `0.1.101`（`v5.1-Uncensored Q4_K_M`，F16 共享专家，`--kv-resident 24576`）** | **78.8** | **98.5** | **93.0** | **61.0** | **62.6** | **0** | 7.16 GiB |
+| **补丁 Strata `0.1.101`（`v5.1-Uncensored Q4_K_M`，F16 共享专家，`--kv-resident 24576`，`sibling+aux`）** | **87.0** | **106.1** | **108.9** | **63.6** | **69.3** | **0** | ~7.1 GiB |
 | **Strata `0.1.79`（`v5-Uncensored Q4_K_M`）** | **77.2** | **97.0** | **96.1** | 61.0 | 54.6 | 0 | 7.06 GiB |
 | **Strata `0.1.77`（`v5-Uncensored Q4_K_M`）** | **76.4** | **96.8** | 91.7 | **63.6** | 53.6 | 0 | 7.12 GiB |
 | *上代 `v4.2-Uncensored Q4_K_M`（`Strata 0.1.77`，96K）* | 72.0 | 86.5 | 82.0 | 62.8 | 56.5 | 0 | 6.75 GiB |
