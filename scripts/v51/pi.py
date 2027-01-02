@@ -28,6 +28,7 @@ def arguments():
     p.add_argument("--draft", choices=("auto", "dflash2", "mtp", "none"), default="auto")
     p.add_argument("--port", type=int, default=11459)
     p.add_argument("--context", type=int, default=98304)
+    p.add_argument("--kv-resident", type=int, help="On-GPU KV window in tokens (0=all on GPU; default 24576 on <=12 GiB GPUs, else 0)")
     p.add_argument("--affinity", choices=("p-cores", "all", "measure"), default="p-cores")
     p.add_argument("--ram-target", type=float, help="Override automatic 4-7 GiB available RAM goal")
     p.add_argument("--vram-reserve", type=int, help="Override automatic VRAM reserve in MiB")
@@ -43,6 +44,7 @@ def arguments():
     require(a.idle == 0 or a.idle >= 5, "Set idle to 0 or at least 5 seconds")
     require(a.ram_target is None or 4 <= a.ram_target <= 64, "RAM target must be 4-64 GiB")
     require(a.vram_reserve is None or a.vram_reserve >= 512, "Reserve at least 512 MiB")
+    require(a.kv_resident is None or 0 <= a.kv_resident <= a.context, "kv-resident must be 0..context")
     require(not a.long or a.context >= 94000, "Long test needs at least 94000 tokens")
     require(a.action == "test" or not (a.reload or a.long or a.report), "Use test for test options")
     require(not a.report or not a.report.exists(), "Choose a new report filename")
@@ -75,14 +77,17 @@ def memory():
     return tuple(round(v / 2**30, 2) for v in struct.unpack_from("<QQ", data, 8))
 
 
-def budget(free, total_gpu, free_gpu, target=None, reserve=None):
+def budget(free, total_gpu, free_gpu, target=None, reserve=None, kv_resident=None, context=98304):
     # Allow for allocations after the expert tier is sized, including the CPU vision tower.
     goal = target if target is not None else round(min(7.0, max(4.0, free - 20)), 2)
-    spare = reserve if reserve is not None else max(780, min(2048, round(total_gpu * .09)))
+    default_spare = 640 if total_gpu <= 12288 else min(2048, round(total_gpu * .09))
+    spare = reserve if reserve is not None else default_spare
+    kv_res = kv_resident if kv_resident is not None else (min(24576, context) if total_gpu <= 12288 else 0)
     require(free >= goal + 5, "Insufficient available RAM. Free memory and retry.")
     require(free_gpu >= spare + 3584, "Insufficient free VRAM. Close GPU workloads and retry.")
     return {"available_gib": free, "goal_gib": goal, "headroom_gib": round(goal + 4.25, 2),
-            "gpu_total_mib": total_gpu, "gpu_free_mib": free_gpu, "reserve_mib": spare}
+            "gpu_total_mib": total_gpu, "gpu_free_mib": free_gpu, "reserve_mib": spare,
+            "kv_resident": kv_res}
 
 
 def hardware(a):
@@ -94,7 +99,7 @@ def hardware(a):
                             "--format=csv,noheader,nounits"], text=True, timeout=10)
     name, total, free = line.strip().rsplit(",", 2)
     ram, avail = memory()
-    plan = budget(avail, int(total), int(free), a.ram_target, a.vram_reserve)
+    plan = budget(avail, int(total), int(free), a.ram_target, a.vram_reserve, a.kv_resident, a.context)
     plan.update(gpu=name, total_gib=ram)
     print(json.dumps(plan), flush=True)
     return plan
@@ -138,11 +143,12 @@ def drafting(a):
 
 def profile(a, mode, plan, log, label):
     pack = a.runtime / "pack"
+    kv_res = plan.get("kv_resident", 0)
     args = ["--pack", pack, "--native", a.runtime / "trunk40.gguf",
             "--ple-gguf", a.ple, "--ple-io", "direct",
             "--expert-profile", a.control / "data/qwen4_strp_ranks.bin",
             "--expert-cache", "auto", "--expert-cache-per-layer", "--resident-experts",
-            "--pool-affinity", a.affinity, "--kv", "int8", "--kv-resident", 0, "--max-context", a.context,
+            "--pool-affinity", a.affinity, "--kv", "int8", "--kv-resident", kv_res, "--max-context", a.context,
             "--prompt-cache", 1, "--prompt-cache-every", 0, "--conversation-cache-mib", 0,
             "--prefill", "auto", "--vram-reserve-mib", plan["reserve_mib"]]
     if mode != "none":
@@ -153,18 +159,21 @@ def profile(a, mode, plan, log, label):
     if mode == "dflash2":
         args.extend(["--draft", mode, "--draft-model", a.dflash, "--draft-tap", "block-input",
                      "--draft-fallback", "none"])
+    env = {"STRATA_RESIDENT_PIN": "0", "STRATA_Q4_TIER_RESET": "0",
+           "STRATA_PI_F16_SHARED": "1",
+           "STRATA_RESIDENT_HEADROOM_GIB": str(plan["headroom_gib"])}
+    if kv_res == 0:
+        env["STRATA_KV_AUTO_RESIDENT"] = "0"
     # vram_fit.fit_start() only respects a fixed KV placement in user_args.
     return dict(exe=str(a.engine), args=list(map(str, args)), cwd=str(a.control),
-                user_args=["--kv-resident", "0", "--vram-reserve-mib", str(plan["reserve_mib"])],
+                user_args=["--kv-resident", str(kv_res), "--vram-reserve-mib", str(plan["reserve_mib"])],
                 tokenizer=str(pack / "tokenizer"), model_name="qwen4-35b-a3b", arch="qwen4exp",
                 log=str(log), lib_dirs=[], port=a.port, host="127.0.0.1",
                 drafting="off" if mode == "none" else mode,
                 effort="high", thinking="on", reasoning_budget_tokens=min(65536, a.context - 2048),
-                gpu=0, kv_resident=0, open_browser=False, idle_unload_s=a.idle,
+                gpu=0, kv_resident=kv_res, open_browser=False, idle_unload_s=a.idle,
                 display_name="Pi-Agent-v5.1-" + label,
-                env={"STRATA_RESIDENT_PIN": "0", "STRATA_Q4_TIER_RESET": "0",
-                     "STRATA_KV_AUTO_RESIDENT": "0", "STRATA_PI_F16_SHARED": "1",
-                     "STRATA_RESIDENT_HEADROOM_GIB": str(plan["headroom_gib"])},
+                env=env,
                 vision=dict(exe=str(a.vision), mmproj=str(a.mmproj), model=str(a.gguf),
                             threads=min(8, os.cpu_count() or 1), gpu=False, elastic=True, elastic_idle_s=2))
 

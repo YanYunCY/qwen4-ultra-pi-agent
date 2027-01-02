@@ -78,7 +78,7 @@ def check_errors(log):
     require(not error, f"Engine failure: {error[0]}" if error else "")
 
 
-def check_start(log, mode):
+def check_start(log, mode, kv_resident=0):
     check_errors(log)
     start = re.findall(r"^strata start: .*?\bdrafter=(\S+)", log, re.M)
     require(start and start[-1] == mode, f"Drafter mismatch: expected {mode}, saw {start[-1:]}")
@@ -91,7 +91,8 @@ def check_start(log, mode):
         require(wanted <= windows, f"Missing verifier windows: {sorted(wanted - windows)}")
     line = log.rsplit("strata start:", 1)[-1].splitlines()[0]
     fields = dict(re.findall(r"\b(kv|slots|experts_ram_gib|experts_ssd_gib|vram_free_mib)=(\S+)", line))
-    require(fields.get("kv", "").endswith("/vram"), "Controller changed KV placement")
+    allowed = ("/vram", "/streamed") if kv_resident > 0 else ("/vram",)
+    require(fields.get("kv", "").endswith(allowed), "Controller changed KV placement")
     return fields
 
 
@@ -193,7 +194,7 @@ def request(cfg, case, log, drives, report):
         if None not in (end[d], base[d]) and end[d] >= base[d] else None for d in drives]
     time.sleep(.2)
     after = read_log(log)
-    info = check_start(after, report["drafter"])
+    info = check_start(after, report["drafter"], cfg.get("kv_resident", 0))
     if name in ("warm", "reload"):
         item["engine"] = info
     # A reload may truncate the old log and reset its cumulative counters.

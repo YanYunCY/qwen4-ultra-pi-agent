@@ -12,8 +12,13 @@ import weights
 
 class KitTests(unittest.TestCase):
     def test_memory_targets(self):
-        self.assertEqual(pi.budget(19, 8188, 6600)["goal_gib"], 4)
-        self.assertEqual(pi.budget(35, 24576, 20000)["goal_gib"], 7)
+        p8 = pi.budget(19, 8188, 6600)
+        self.assertEqual(p8["goal_gib"], 4)
+        self.assertEqual(p8["reserve_mib"], 640)
+        self.assertEqual(p8["kv_resident"], 24576)
+        p24 = pi.budget(35, 24576, 20000)
+        self.assertEqual(p24["goal_gib"], 7)
+        self.assertEqual(p24["kv_resident"], 0)
         with self.assertRaises(ValueError):
             pi.budget(18, 8188, 1000)
         with self.assertRaises(ValueError):
@@ -28,12 +33,16 @@ class KitTests(unittest.TestCase):
             args = cfg["args"]
             self.assertEqual("--draft-model" in args, mode == "dflash2")
             self.assertEqual("--mtp" in args, mode != "none")
-            self.assertEqual(cfg["user_args"][:2], ["--kv-resident", "0"])
+            self.assertEqual(cfg["user_args"][:2], ["--kv-resident", "24576"])
+            self.assertNotIn("STRATA_KV_AUTO_RESIDENT", cfg["env"])
             self.assertEqual(cfg["env"]["STRATA_PI_F16_SHARED"], "1")
             self.assertEqual(cfg["vision"]["model"], "gguf")
             for key, value in (("--prompt-cache", "1"), ("--prompt-cache-every", "0"),
                                ("--conversation-cache-mib", "0")):
                 self.assertEqual(args[args.index(key) + 1], value)
+        cfg_full = pi.profile(a, "dflash2", pi.budget(35, 24576, 20000), Path("log"), "test")
+        self.assertEqual(cfg_full["user_args"][:2], ["--kv-resident", "0"])
+        self.assertEqual(cfg_full["env"]["STRATA_KV_AUTO_RESIDENT"], "0")
 
     def test_rejects_old_q8_and_stock_engine(self):
         t = SimpleNamespace(name="blk.12.ffn_gate_shexp.weight", type_name="Q8_0",
@@ -52,11 +61,12 @@ class KitTests(unittest.TestCase):
         good = "strata start: engine=test drafter=dflash2 kv=int8/98304/vram\n"
         good += "".join(f"captured the {n}-token window (upload no error, sync no error)\n"
                         for n in range(1, 9)) + "window warm-up: ms per width\n"
-        probe.check_start(good, "dflash2")
+        probe.check_start(good, "dflash2", 0)
+        probe.check_start(good.replace("/vram", "/streamed"), "dflash2", 24576)
         for text in ("", good + "is not served natively", good.replace("/vram", "/ram"),
                      good + good.splitlines()[0], good.replace("8-token", "7-token")):
             with self.assertRaises(ValueError):
-                probe.check_start(text, "dflash2")
+                probe.check_start(text, "dflash2", 0)
 
     def test_request_deltas_and_missing_counters(self):
         timing = "prompt 59 tokens = 0 reused, 261 generated in 3371 ms (77.4 tok/s)\n"
