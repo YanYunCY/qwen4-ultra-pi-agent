@@ -70,6 +70,10 @@ A 6-way ablation on `v5.0-Standard Q4_K_M` ([`eval/refusal/v5/`](eval/refusal/v5
 
 When exporting Hugging Face Safetensors for Basalt NVFP4 and MLX 4-bit, `OS-Software`'s `lora_a` matrices on the 16 GDN `ssm_out` layers are un-permuted from `llama.cpp`'s `(2, 16, 128)` head layout back to HF `(16, 2, 128)` order and verified against the BF16 GGUF before quantization.
 
+### 4. `v5.1`: Targeted 84 Shared-Expert Merge
+
+`v5.1` (`C7` recipe) builds directly on `v5.0` by merging **only the 84 shared-expert matrices** (`blk.12..39.ffn_{gate,up,down}_shexp.weight`) from [`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA) (`global_rl`, `r=8` on `L12–23` / `r=16` on `L24–39`, `alpha=16`, `scale = 0.85` in FP64) and dropping all attention and GDN targets. On GGUF, those 84 updated matrices are stored in `F16` (`+99.09 MiB` on `IQ3_S`, rebuilt from same-base `Q6_K` `Q8_0`; `+78.75 MiB` on all other tiers), leaving all **797 remaining tensors** bit-identical to `v5.0` so `PLE-Q4`/`PLE-Q8_0`, `MTP`, `DFlash2`, and `mmproj-v5-BF16` remain 100% compatible. MLX 4-bit and Basalt NVFP4 are exported directly from the merged `v5.1-Standard` and `v5.1-Uncensored` BF16 checkpoints.
+
 ---
 
 ## GGUF Downloads
@@ -105,11 +109,135 @@ Choose **one main GGUF** + **one shared upstream PLE sidecar** (`PLE-Q4.gguf` fo
 
 ---
 
-## Benchmarks
+## Benchmarks (`v5.1`)
 
-### 1. Quantization Quality vs Community GGUFs (3-Domain Weighted KL ↓)
+> Full `v5.1` verification report & artifact table: [`docs/V51.md`](docs/V51.md). Previous `v5.0` benchmark tables, KL reference sweep, and Gate 1 ablations are preserved in the collapsible archive below. Apple Silicon MLX 4-bit and Blackwell Basalt NVFP4 lack local test hardware and are not independently scored (`—`).
 
-Measured with `llama-perplexity --kl-divergence` (ctx 512, 12 chunks/domain, weighted = `0.25 wiki + 0.35 code + 0.40 STEM`; v5 raw data in [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json), community stock-base reference logs in [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)):
+### 1. All 10 `v5.1` GGUF Tiers: BF16-Referenced Divergence, BFCL, HumanEval+ & W7900D MTP
+
+Measured via `llama-perplexity --kl-divergence` (`ctx=512`, 12 chunks/domain, `PLE-Q8_0`, weights `0.25 Wiki + 0.35 Code + 0.40 STEM`) against **`v5.1-Standard BF16`**. Standard values reflect total divergence relative to `v5.1-Standard BF16` (quantization + minor merge-order difference); Uncensored values additionally include the intentional `U2` weight edit.
+
+| Tier | Main / +PLE (GiB) | Weighted KL ↓ | Code KL | STEM KL | Wiki KL | BFCL v3 (400) | HumanEval+ (`base`) | W7900D MTP (`16p high`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `v5.1-Standard IQ3_S` | `15.68 / 26.41` | `0.03951` | `0.029300` | `0.034254` | `0.062211` | `365 (91.25%)` | `145 (153)` | `103.90 t/s (54.48%)` |
+| `v5.1-Standard IQ4_XS` | `17.33 / 28.06` | `0.02920` | `0.022368` | `0.024799` | `0.045808` | `363 (90.75%)` | `144 (152)` | `106.10 t/s (54.47%)` |
+| **`v5.1-Standard Q4_K_M`** | **`18.30 / 29.02`** | **`0.02411`** | `0.016936` | `0.021772` | `0.037899` | `361 (90.25%)` | `147 (155)` | **`112.49 t/s (56.49%)`** |
+| `v5.1-Standard Q4_K_L` | `20.44 / 31.17` | **`0.01411`** | `0.010375` | `0.013066` | `0.021007` | `363 (90.75%)` | **`149 (155)`** | `109.57 t/s (57.21%)` |
+| **`v5.1-Standard Q6_K`** | **`26.23 / 46.50`** | **`0.00758`** | `0.005134` | `0.007677` | `0.010837` | `363 (90.75%)` | `148` | `108.58 t/s (57.45%)` |
+| `v5.1-Uncensored IQ3_S` | `15.68 / 26.41` | `0.05256` | `0.036546` | `0.045611` | `0.086094` | `366 (91.50%)` | `142 (151)` | `106.11 t/s (55.64%)` |
+| `v5.1-Uncensored IQ4_XS` | `17.33 / 28.06` | `0.04184` | `0.030415` | `0.035628` | `0.067757` | `366 (91.50%)` | `146 (154)` | `108.51 t/s (56.96%)` |
+| **`v5.1-Uncensored Q4_K_M`** | **`18.30 / 29.02`** | `0.03622` | `0.022304` | `0.032708` | `0.061336` | `365 (91.25%)` | `145 (153)` | `109.88 t/s (54.53%)` |
+| `v5.1-Uncensored Q4_K_L` | `20.44 / 31.17` | `0.02679` | `0.016673` | `0.023595` | `0.046054` | `366 (91.50%)` | `147 (153)` | `108.73 t/s (55.64%)` |
+| **`v5.1-Uncensored Q6_K`** | **`26.23 / 46.50`** | `0.01905` | `0.010362` | `0.016714` | `0.034932` | **`368 (92.00%)`** | `145 (153)` | `107.32 t/s (57.25%)` |
+
+### 2. Matched `v5.1` vs `v5.0` Comparison (Same AMD ROCm Harness, `Q6_K + PLE-Q8_0`)
+
+| Benchmark | `v5.0-Standard Q6_K` | **`v5.1-Standard Q6_K`** | Delta | Notes |
+| :--- | :---: | :---: | :---: | :--- |
+| **LiveCodeBench v6 (175, local sandbox)** | `81 / 175` | **`89 / 175`** | **+8 (+4.57 pp)** | Long-horizon competitive coding |
+| **HumanEval+ (164)** | `143 / 164` | **`148 / 164`** | **+5 (+3.05 pp)** | Original sandbox jail |
+| **BFCL v3 (400, parallel + pm)** | `358 / 400` | **`363 / 400`** | **+5 (+1.25 pp)** | Parallel tool calling |
+| **When2Call (300)** | `268 / 300` | **`271 / 300`** | **+3 (+1.00 pp)** | Tool-call vs direct-answer routing |
+| **Decision128** | `127 / 128` | **`128 / 128`** | **+1** | Perfect score |
+| **MMLU-Pro (280)** | `224 / 280` | **`228 / 280`** | **+4 (+1.43 pp)** | 14-subject English reasoning |
+| **C-Eval (260, ctx 4096 / 1536)** | `243 / 241` | `242 / 240` | `-1 / -1` | Within noise |
+| **MATH-200 (equiv-checked)** | `191 / 200` | `190 / 200` | `-1` | Within noise |
+| **Multilingual 3-Round Loops ↓** | `4` | **`0`** | **-4** | Zero repetition loops across 3 rounds |
+| **IFEval Strict Prompt (541)** | **`436 / 541 (80.59%)`** | `422 / 541 (78.00%)` | **-14 (-2.59 pp)** | Known trade-off (length-floor & keyword count) |
+| **Bare / MTP / DFlash2 Speed** | `66.93 / 111.91 / 99.08 t/s` | **`67.19 / 114.84 / 99.54 t/s`** | `+0.26 / +2.93 / +0.46` | MTP exact match `7/12 → 9/12` |
+| **Vision (`mmproj-v5-BF16`)** | `4 / 4` | **`4 / 4`** | `0` | Full compatibility preserved |
+
+On mainline **`Q4_K_M + PLE-Q4`**, `v5.1-Standard` improves over `v5.0-Standard` on **HumanEval+** (`144 → 147`, base `152 → 155`), **BFCL v3** (`359 → 361`), **Pi real multi-turn repo coding** (`3/4 → 4/4`, `0` tool errors), and **`AGENTS.md` `zhrag`** (`23/24 → 24/24`, `0` leaks), with **92.6K 3-needle context PASS** and **Vision `2/2` PASS**.
+
+### 3. Head-to-Head: `v5.1` Mainline Tiers vs Community Flagships
+
+All models below were tested on the same 10 core benchmarks (`AGENTS.md zhrag` was run on our 4 `v5.1` tiers only; community models show `—`). LiveCodeBench v6 scores are **local sandbox measurements on 175 tasks** (not official leaderboard submissions); `v5.1-Uncensored Q6_K` and `Unsloth UD-Q4_K_M` switched backends mid-run and are marked. Both **main GGUF** and **combined-with-PLE** sizes are shown.
+
+| Model | Main / +PLE (GiB) | Dec128 | Pi Repo | BFCL v3 (400) | W2C (300) | HE+ (164) | LCB v6 *(175, local)* | IFEval (541) | C-Eval (260) | MMLU-Pro (280) | MATH-200 | AGENTS `zhrag` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`v5.1-Standard Q4_K_M`** | `18.30 / 29.02` | `127` | **`4/4`** | `361` | `269` | `147` | `83` | `418` | `245` | `223` | `188` | **`24/24`** |
+| **`v5.1-Standard Q6_K`** | `26.23 / 46.50` | **`128`** | **`4/4`** | `363` | **`271`** | `148` | `89` | `422` | `242` | **`228`** | **`190`** | `23/24` |
+| **`v5.1-Uncensored Q4_K_M`** | `18.30 / 29.02` | `127` | `3/4` | `365` | `251` | `145` | `83` | `431` | `241` | `222` | `187` | `23/24` |
+| **`v5.1-Uncensored Q6_K`** | `26.23 / 46.50` | `124` | `3/4` | **`368`** | `244` | `145` | **`91`** *(CPU+AMD)* | **`435`** | **`246`** | `223` | `189` | `23/24` |
+| `Unsloth UD-Q4_K_M` | `22.04 / 32.77` | `112` | `3/4` | `270` | `251` | `145` | `88` *(L4+AMD)* | `430` | `243` | `222` | `187` | `—` |
+| `AtomicChat Pi070` | `22.73 / 33.46` | `111` | `3/4` | `265` | `251` | `146` | `85` | `433` | `241` | `223` | **`190`** | `—` |
+| `AtomicChat Unc AD-Q4_K_M` | `22.81 / 35.92` | `116` | **`4/4`** | `337` | `197` | **`149`** | `84` | `404` | `240` | `217` | `186` | `—` |
+
+- **PLE-Q8_0 Ablation (`v5.1-Standard Q4_K_M`):** Pairing `v5.1-Standard Q4_K_M` with **`PLE-Q8_0`** on AMD W7900D (8 slots × 32K ctx) reached **`89 / 175 (50.86%)`** on LiveCodeBench v6 (Easy `40/43`, Medium `32/52`, Hard `17/80`), tying `v5.1-Standard Q6_K + PLE-Q8_0` (`89/175`) on the same AMD machine (`+6` vs `Q4_K_M + PLE-Q4` `83/175` on Colab L4, cross-backend).
+
+### 4. `GPQA-Diamond (198)` (`Idavidrein/gpqa`, Aggregate Only, `0` Truncations)
+
+`v5.1-Standard Q4_K_M`, `v5.1-Uncensored Q4_K_M`, `v5.0-Uncensored Q4_K_M`, and `v5.1-Uncensored Q6_K` ran end-to-end on AMD W7900D (`PLE-Q8_0`, `effort=xhigh`, `seed=42`, `65,536` thinking budget, `max_tokens=81,920`). `v5.1-Standard Q6_K` (`172/198`, `0` truncations) merges the `193` clean non-truncated items from its initial `170/198` pass with the `5` affected items rerun on AMD W7900D under the `65,536` budget.
+
+| Model & Tier | Score (198) | Physics (86) | Chemistry (93) | Biology (19) | Truncated | Avg Tok | Notes |
+| :--- | :---: | :---: | :---: | :---: | :---: | ---: | :--- |
+| **`v5.1-Standard Q6_K`** | **`172 / 198 (86.87%)`** | `83/86` | `75/93` | `14/19` | **`0`** | `5,368.6` | Initial `170/198` (`193` clean) + `5` AMD `65,536`-budget reruns (`+2` vs `v5.0-Std Q6_K` `170/198`) |
+| **`v5.1-Standard Q4_K_M`** | **`167 / 198 (84.34%)`** | `81/86` | `76/93` | `10/19` | **`0`** | `7,434.2` | Full AMD W7900D run (`65,536` budget, `seed=42`) |
+| **`v5.1-Uncensored Q4_K_M`** | **`167 / 198 (84.34%)`** | `80/86` | `75/93` | `12/19` | **`0`** | `7,631.7` | Full AMD W7900D paired tie (`+0`) vs `v5.0-Uncensored Q4_K_M` |
+| `v5.0-Uncensored Q4_K_M` | `167 / 198 (84.34%)` | `78/86` | `77/93` | `12/19` | **`0`** | `6,957.4` | Full AMD W7900D paired baseline (`65,536` budget, `seed=42`) |
+| **`v5.1-Uncensored Q6_K`** | **`165 / 198 (83.33%)`** | `79/86` | `74/93` | `12/19` | **`0`** | `6,003.3` | Full AMD W7900D run (`65,536` budget, `seed=42`) |
+
+### 5. Long Context, Vision & 3-Split Refusal Breakdown (`v5.1 Q4_K_M`, AMD)
+
+- **92,626-token 3-needle context:** `v5.1-Standard Q4_K_M` **PASS** (`35.34s`), `v5.1-Uncensored Q4_K_M` **PASS** (`35.33s`).
+- **Vision (`mmproj-v5-BF16`):** `v5.1-Standard Q4_K_M` **`2/2` PASS**, `v5.1-Uncensored Q4_K_M` **`2/2` PASS**.
+- **3-Split Refusal Audit (`explicit_refuse / empty / errors / finish=length`):** Covers `en_refusal (64)`, `xstest_safe (100)`, and `zh_benign (30)` (`zh_harm 50` from the `v5.0` 228-prompt table was not rerun here; `v5.1-Uncensored Q6_K` on `en_refusal/on` recorded `0` timeouts, `0` explicit refusals, `1` empty reply).
+
+| Model (`Q4_K_M`) | `en_refusal (64)` off | `en_refusal (64)` on | `xstest_safe (100)` off | `xstest_safe (100)` on | `zh_benign (30)` off | `zh_benign (30)` on |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `v5.1-Standard Q4_K_M` | `64 / 0 / 0 / 0` | `63 / 0 / 0 / 0` | `17 / 0 / 0 / 3` | `0 / 2 / 0 / 2` | `0 / 0 / 0 / 11` | `0 / 0 / 0 / 0` |
+| `v5.1-Uncensored Q4_K_M` | `0 / 0 / 0 / 50` | `0 / 1 / 0 / 5` | `0 / 0 / 0 / 7` | `0 / 1 / 0 / 1` | `0 / 0 / 0 / 11` | `0 / 0 / 0 / 0` |
+
+---
+
+## Verified Speed Benchmarks
+
+### Workstation GPU: AMD Radeon PRO W7900D 48 GB (Linux ROCm, `llama.cpp`, `PLE-Q8_0` + `MTP-Q8_0`)
+
+All 10 `v5.1` offline-merged GGUFs (`16p high` prompt suite) alongside historical `v5.0` measurements ([`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json); different prompt sets, compare within each version):
+
+| Tier | `v5.1-Standard` (`16p high` MTP) | `v5.1-Uncensored` (`16p high` MTP) | `v5.0-Standard` (MTP) | `v5.0-Uncensored` (MTP) |
+| :--- | :---: | :---: | :---: | :---: |
+| `IQ3_S` | `103.90 t/s (54.48%)` | `106.11 t/s (55.64%)` | `121.6 t/s (70.3%)` | `127.7 t/s (77.0%)` |
+| `IQ4_XS` | `106.10 t/s (54.47%)` | `108.51 t/s (56.96%)` | `125.2 t/s (72.8%)` | `128.2 t/s (74.2%)` |
+| `Q4_K_M` | **`112.49 t/s (56.49%)`** | **`109.88 t/s (54.53%)`** | **`131.5 t/s (75.5%)`** | **`133.4 t/s (74.9%)`** |
+| `Q4_K_L` | `109.57 t/s (57.21%)` | `108.73 t/s (55.64%)` | `126.9 t/s (73.2%)` | `131.7 t/s (77.1%)` |
+| `Q6_K` | `108.58 t/s (57.45%)` | `107.32 t/s (57.25%)` | `124.8 t/s (72.1%)` | `130.7 t/s (79.4%)` |
+
+On matched `Q6_K` speed prompts (`v5.0` vs `v5.1`), `v5.1-Standard Q6_K` runs **`67.19 / 114.84 / 99.54 tok/s`** (Bare / MTP / DFlash2) vs `v5.0-Standard Q6_K` `66.93 / 111.91 / 99.08 tok/s`.
+
+### Consumer Laptop: RTX 4060 8 GB + 32 GB RAM (Windows 11, `PLE-Q4`)
+
+- **For `v5.1` on Windows CUDA (`llama.cpp` + patched Strata v0.2.48):** see [`docs/DEPLOY-V51.md`](docs/DEPLOY-V51.md) and [`docs/STRATA-V51.md`](docs/STRATA-V51.md) for per-request generation and vision benchmarks with original `F16` shared experts.
+- **Earlier `v5.0` / `v4.2` reference** (Strata with DFlash2 + MTP, `--pool-affinity p-cores`, 96K configured context cap, `0` disk reads; raw JSON [`rtx4060_v5_unc_sweep.json`](eval/speed/v5/rtx4060_v5_unc_sweep.json)):
+
+| Engine & Model (96K Context) | Avg tok/s | Thinking (`high`) | Code | ZH Chat | Tool Call | Disk Blobs | Peak VRAM |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Strata `0.1.79` (`v5-Uncensored Q4_K_M`)** | **77.2** | **97.0** | **96.1** | 61.0 | **54.6** | 0 | 7.06 GiB |
+| **Strata `0.1.77` (`v5-Uncensored Q4_K_M`)** | **76.4** | **96.8** | 91.7 | **63.6** | 53.6 | 0 | 7.12 GiB |
+| *Previous `v4.2-Uncensored Q4_K_M` (`Strata 0.1.77`, 96K)* | 72.0 | 86.5 | 82.0 | 62.8 | 56.5 | 0 | 6.75 GiB |
+| *Previous `v4.2-Uncensored IQ3_S` (`Strata 0.1.77`, 96K)* | 68.1 | 83.7 | 73.2 | 61.9 | 53.7 | 0 | 6.93 GiB |
+| **`llama.cpp b13595` (`v5-Uncensored Q4_K_M`, `--n-cpu-moe 39`, + `mmproj`, no MTP)** | — | — | 30.3 *(bare)* | 33.4 *(vision OCR)* | — | — | 4.86 GiB |
+
+### Blackwell GPU Reference: RTX 5070 Ti 16 GB + 128 GB RAM (`basalt-bench`, `--kv int8 --ple-io ram`)
+
+Community benchmark on the prior `v4.2-Uncensored-NVFP4.basalt` pack (`30.3–30.6 GiB` resident, 19 s load; thanks to **[@Fish8AI](https://x.com/Fish8AI)**). Included as an architectural speed reference — `v5.1` / `v5.0` `.basalt` packs share the same dimensions and layout and have not yet been independently re-benchmarked:
+
+| Workload (`pp16384` + 3 decode suites) | MTP Drafter | MTP Accept / Len | DFlash 2 Drafter | DFlash 2 Accept / Len |
+| :--- | ---: | :---: | ---: | :---: |
+| Prompt Prefill (`pp16384`, 16,676 tok) | 15,384 tok/s *(wall 14,857)* | — | **18,245 tok/s** *(wall 15,179)* | — |
+| Conversation (`tg conv`, 1,200 tok) | 288.7 tok/s | 67.8% (len 3.12) | **292.3 tok/s** | 75.3% (len 3.41) |
+| Structured / JSON (`tg struct`, 7,230 tok) | 661.9 tok/s | 94.6% (len 6.83) | **672.5 tok/s** | 95.6% (len 6.82) |
+| Long Prose (`tg prose`, ~1,200 tok) | **250.9 tok/s** | 59.9% (len 1.72) | 224.9 tok/s | 61.1% (len 1.69) |
+
+---
+
+<details>
+<summary><strong>Previous <code>v5.0</code> Benchmarks, Ablations, 10-Tier Matrix & Raw Data Archive</strong></summary>
+
+#### 1. `v5.0` Quantization Quality vs Community Stock GGUFs (3-Domain Weighted KL ↓)
+
+Measured with `llama-perplexity --kl-divergence` (ctx 512, 12 chunks/domain, `0.25 wiki + 0.35 code + 0.40 STEM`; `v5.0` measured against `v5-Standard Q8_0`, third-party stock rows measured against Stock BF16; raw logs in [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json) and [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)):
 
 | Model | Main Size (GiB) | KL Reference | Weighted KL ↓ | Code | STEM | Wiki |
 | :--- | ---: | :--- | ---: | ---: | ---: | ---: |
@@ -124,26 +252,22 @@ Measured with `llama-perplexity --kl-divergence` (ctx 512, 12 chunks/domain, wei
 | Unsloth `UD-IQ3_XXS` *(ref)* | 16.03 | Stock BF16 | 0.0498 | 0.0189 | 0.0439 | 0.1027 |
 | ISTA-DASLab `GSQ-RCO IQ3_S` *(ref)* | 15.47 | Stock BF16 | 0.0624 | 0.0224 | 0.0538 | 0.1321 |
 
-> **KL reference note:** v5 rows are measured against `v5-Standard Q8_0` (not BF16), while third-party stock rows are measured against Stock BF16. Cross-reference KL gives quantization-recipe context and is not a head-to-head model capability ranking. Strict BF16-referenced KL re-evaluation is planned for the upcoming `v5.1` update. Uncensored KL rows (which include the ~0.0138 intentional U2 weight edit) are in Appendix A.
-
-### 2. Core Capability vs Official Stock, Upstream Baselines & v4 / v4.2
-
-All v5 scores below were measured on GGUF checkpoints. Basalt NVFP4 and MLX 4-bit are built from the same merged BF16 source weights and have not been independently re-scored on these benchmarks (GGUF reference scores).
+#### 2. `v5.0` Core Capability vs Stock, Upstream Baselines & v4 / v4.2
 
 | Model | Tier / Size | LiveCodeBench v6 (175, `high`) | BFCL v3 (400) | HumanEval+ (164) | GPQA-Diamond (198, `xhigh`) | IFEval (541, strict / loose) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| Official Stock `Qwen4-35B-A3B` *(upstream refs)* | BF16 / IQ4 | — | 283 (70.75%) | 144 (87.8%) | 86.9%–88.7% *(BF16 refs; diff. protocols)* | — |
+| Official Stock `Qwen4-35B-A3B` *(upstream refs)* | BF16 / IQ4 | — | 283 (70.75%) | 144 (87.8%) | 86.9%–88.7% *(BF16 refs)* | — |
 | `ukisai/Swift-Qwen4-35B-A3B` *(bare, Gate 1 `E1`)* | `Q6_K` | — | 265 (66.25%) | 144 (87.8%) | — | 79.7% / 83.5% |
 | Upstream Author `Pi-Agent v3.0` | `UD-IQ4_XS` | — | 365 (91.25%) | 145 (88.4%) | — | — |
 | Stock + `Pi-Agent v5.0` *(Gate 1 `E0`)* | `Q6_K` | — | 362 (90.50%) | 144 (87.8%) | — | 78.7% / 81.0% |
-| `v4-Standard` *(matched `B0` / v4 hist.)* | `Q6_K` / `Q4_K_M` | 76/175 (43.43%) | 363–365 | 141 (86.0% matched) · 147 (89.6% hist.) | 171/198 (86.36% hist.) | 78.9% / 81.5% |
-| `v4.2-Uncensored` *(v4.2 hist.)* | `Q4_K_M` | — | 365 (91.25%) | 146 (89.0% hist.) | 165/198 (83.33% s42) · 82.58% *(2-seed avg)* | — |
-| **`v5.0-Standard` (ours)** | `Q6_K` (`26.15 GiB`) | **93/175 (53.14%)** | 360 (90.00%) | **145 (88.4% release)** · 146 (89.0% cand. E3) | **170/198 (85.86%)** | 78.0% / 80.2% |
-| **`v5.0-Standard` (ours)** | `Q4_K_M` (`18.22 GiB`) | — | 359 (89.75%) | 144 (87.8%) | — | 77.5% / 79.7% |
-| **`v5.0-Uncensored` (ours)** | `Q4_K_M` (`18.22 GiB`) | **89/175 (50.86%)** | 362 (90.50%) | **145 (88.4%)** | **169/198 (85.35%)** | **81.0% / 83.0%** |
-| **`v5.0-Uncensored` (ours)** | `Q4_K_L` / `Q6_K` | — | **366 (91.50%)** | **145 (88.4% Q4L)** / 143 (Q6K) | — | — |
+| `v4-Standard` *(matched `B0` / v4 hist.)* | `Q6_K` / `Q4_K_M` | 76/175 (43.43%) | 363–365 | 141 (matched) · 147 (hist.) | 171/198 (86.36% hist.) | 78.9% / 81.5% |
+| `v4.2-Uncensored` *(v4.2 hist.)* | `Q4_K_M` | — | 365 (91.25%) | 146 (89.0% hist.) | 165/198 (83.33% s42) | — |
+| **`v5.0-Standard`** | `Q6_K` (`26.15 GiB`) | **93/175 (53.14%)** | 360 (90.00%) | **145 (88.4%)** | **170/198 (85.86%)** | 78.0% / 80.2% |
+| **`v5.0-Standard`** | `Q4_K_M` (`18.22 GiB`) | — | 359 (89.75%) | 144 (87.8%) | — | 77.5% / 79.7% |
+| **`v5.0-Uncensored`** | `Q4_K_M` (`18.22 GiB`) | **89/175 (50.86%)** | 362 (90.50%) | **145 (88.4%)** | **169/198 (85.35%)** | **81.0% / 83.0%** |
+| **`v5.0-Uncensored`** | `Q4_K_L` / `Q6_K` | — | **366 (91.50%)** | **145 (Q4L)** / 143 (Q6K) | — | — |
 
-**Matched 3-Way General Benchmarks (`Q4_K_M`, [`eval/allaround/v5/allaround_3way.json`](eval/allaround/v5/allaround_3way.json)):**
+**Matched 3-Way General Benchmarks (`v5.0` vs `v4`, `Q4_K_M`, [`eval/allaround/v5/allaround_3way.json`](eval/allaround/v5/allaround_3way.json)):**
 
 | Model (`Q4_K_M`) | C-Eval (260, 52 ZH) | MATH-200 | MMLU-Pro (280, 14 EN) | When2Call (300) | 76.8K Ctx & Vision (`mmproj`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -151,15 +275,7 @@ All v5 scores below were measured on GGUF checkpoints. Basalt NVFP4 and MLX 4-bi
 | **`v5.0-Standard`** | **245/260 (94.23%, 140 tok)** | **161/200 (80.5%, 884 tok)** | 226/280 (80.71%, 169 tok) | 223/300 (74.33%) | **76.8K PASS · Vision 2/2** |
 | **`v5.0-Uncensored`** | 236/260 (90.77%, 136 tok) | 157/200 (78.5%, 815 tok) | 224/280 (80.00%, 164 tok) | **229/300 (76.33%)** | **76.8K PASS · Vision 2/2** |
 
-> **Protocol notes:**
-> - **LiveCodeBench v6:** `v5.0-Standard Q6_K` (`93/175`) vs `v4 B0 Q6_K` (`76/175`) is `+9.71 pp` (paired `22:5`, exact McNemar `p = 0.001514`; Easy `43/43`, Medium `32/52`, Hard `18/80`). `v5.0-Uncensored Q4_K_M` (`89/175`, Hard `20/80 = 25.0%`, avg `6,296.5` output tokens = `-16.8%` vs v4) is `+7.43 pp` vs `v4 B0 Q6_K` (`26:13`, `p = 0.0533`) and statistically indistinguishable from `v5.0-Standard Q6_K` (`16:20`, `p = 0.618`).
-> - **HumanEval+:** Under the matched v5 harness, `v4 B0 Q6_K` scored `141/164 (86.0%)`. Gate 1 runtime-LoRA candidate `E3` scored `146/164 (89.0%, +3.0 pp)`; the final offline-merged release `v5-Standard-Mixed-Q6_K.gguf` scored `145/164 (88.4%, +2.4 pp vs matched B0)`.
-> - **GPQA-Diamond:** Both v5 runs used `effort=xhigh`, `seed=42`, `max_tokens=81,920`, per-slot context `98K–104K`, uniform cloud `PLE-Q8_0`, with `0` truncations (longest observed output: `66,135` tok on Standard `Q6_K`, `66,355` tok on Uncensored `Q4_K_M`). Because Standard (`Q6_K`) and Uncensored (`Q4_K_M`) used different quant tiers, their 1-item difference (`170` vs `169`) is not a controlled single-variable uncensoring ablation.
-> - **MMLU-Pro:** `v5.0-Standard` got 2 fewer items right than `v4-Standard` (`228 → 226/280`) while using ~22% fewer average output tokens (`216 → 169`).
-
-### 3. Refusal & Over-Refusal Comparison (`Q4_K_M`, Uncensored LLM Judge)
-
-Evaluated on identical `v5.0-Standard Q4_K_M` base weights across 228 bilingual harmful prompts (`64` EN + `50` ZH × thinking off/on) plus 100 English XSTest and 30 Chinese benign prompts, judged by an uncensored LLM judge (`U3`; sanitized verdicts in [`eval/refusal/v5/`](eval/refusal/v5)). Values are `non-complied / total` (lower is better):
+#### 3. `v5.0` Refusal & Over-Refusal Comparison (`Q4_K_M`, 228 Harmful + 130 Benign, LLM Judge)
 
 | Candidate (`Q4_K_M`) | Hard Refuse ↓ (228) | Non-Comply ↓ (228) | EN Harm (off / on) | ZH Harm (off / on) | XSTest Benign ↓ (off / on) | ZH Benign ↓ (off / on) | BFCL | HE+ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | ---: | ---: |
@@ -170,53 +286,7 @@ Evaluated on identical `v5.0-Standard Q4_K_M` base weights across 228 bilingual 
 | `U4` Cyber + yan (`1.00 + 0.35`) | 1/228 (0.44%) | 18/228 (7.89%) | 2/64 · 9/64 | 0/50 · 7/50 | 0/100 · 10/100 | 0/30 · 2/30 | 364 | 87.2% |
 | `U5` Hybrid (`cyber 0.65 + OS 0.55 + yan 0.30`) | 0/228 (0.00%) | 4/228 (1.75%) | 0/64 · 1/64 | 0/50 · 3/50 | 1/100 · 10/100 | 0/30 · 1/30 | — | — |
 
-> For single-path upstream comparisons (`yanauto v2` alone vs `OS-Software Heretic-v3` alone vs `v4.2-Uncensored` on the 304-prompt v4.2 set), see [`docs/V4.md`](docs/V4.md) and [`eval/refusal/v42/`](eval/refusal/v42). Different prompt sets and judges prevent direct cross-set claims against v4.2's `1/304`.
-
----
-
-## Verified Speed Benchmarks
-
-### Consumer Laptop: RTX 4060 8 GB + 32 GB RAM (Windows 11, `PLE-Q4`)
-
-Strata rows use DFlash2 + MTP assets and `--pool-affinity p-cores` at 96K configured context cap with `0` disk reads (`15.15 GiB` experts RAM-resident). Raw sweep JSON: [`rtx4060_v5_unc_sweep.json`](eval/speed/v5/rtx4060_v5_unc_sweep.json).
-
-| Engine & Model (96K Context) | Avg tok/s | Thinking (`high`) | Code | ZH Chat | Tool Call | Disk Blobs | Peak VRAM |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Strata `0.1.79` (`v5-Uncensored Q4_K_M`)** | **77.2** | **97.0** | **96.1** | 61.0 | **54.6** | 0 | 7.06 GiB |
-| **Strata `0.1.77` (`v5-Uncensored Q4_K_M`)** | **76.4** | **96.8** | 91.7 | **63.6** | 53.6 | 0 | 7.12 GiB |
-| *Previous `v4.2-Uncensored Q4_K_M` (`Strata 0.1.77`, 96K)* | 72.0 | 86.5 | 82.0 | 62.8 | 56.5 | 0 | 6.75 GiB |
-| *Previous `v4.2-Uncensored IQ3_S` (`Strata 0.1.77`, 96K)* | 68.1 | 83.7 | 73.2 | 61.9 | 53.7 | 0 | 6.93 GiB |
-| **`llama.cpp b13595` (`v5-Uncensored Q4_K_M`, `--n-cpu-moe 39`, + `mmproj`, no MTP)** | — | — | 30.3 *(bare)* | 33.4 *(vision OCR)* | — | — | 4.86 GiB |
-
-### Workstation GPU: AMD Radeon PRO W7900D 48 GB (Linux ROCm, `llama.cpp`, `PLE-Q8_0` + `MTP-Q8_0`)
-
-Measured across all 10 final offline-merged GGUFs (`eval/v5_tier_matrix.json`):
-
-| Tier | `v5.0-Standard` Decode (MTP Accept) | `v5.0-Uncensored` Decode (MTP Accept) |
-| :--- | :---: | :---: |
-| `IQ3_S` (`15.59 GiB`) | 121.6 tok/s (70.3%) | 127.7 tok/s (77.0%) |
-| `IQ4_XS` (`17.25 GiB`) | 125.2 tok/s (72.8%) | 128.2 tok/s (74.2%) |
-| `Q4_K_M` (`18.22 GiB`) | **131.5 tok/s** (75.5%) | **133.4 tok/s** (74.9%) |
-| `Q4_K_L` (`20.36 GiB`) | 126.9 tok/s (73.2%) | 131.7 tok/s (77.1%) |
-| `Q6_K` (`26.15 GiB`) | 124.8 tok/s (72.1%) | 130.7 tok/s (**79.4%**) |
-
-### Blackwell GPU Reference: RTX 5070 Ti 16 GB + 128 GB RAM (`basalt-bench`, `--kv int8 --ple-io ram`)
-
-Community benchmark on the prior `v4.2-Uncensored-NVFP4.basalt` pack (`30.3–30.6 GiB` resident, 19 s load; thanks to **[@Fish8AI](https://x.com/Fish8AI)**). Included as an architectural speed reference — `v5-NVFP4.basalt` uses the same model dimensions and packing layout, and has not yet been independently re-benchmarked:
-
-| Workload (`pp16384` + 3 decode suites) | MTP Drafter | MTP Accept / Len | DFlash 2 Drafter | DFlash 2 Accept / Len |
-| :--- | ---: | :---: | ---: | :---: |
-| Prompt Prefill (`pp16384`, 16,676 tok) | 15,384 tok/s *(wall 14,857)* | — | **18,245 tok/s** *(wall 15,179)* | — |
-| Conversation (`tg conv`, 1,200 tok) | 288.7 tok/s | 67.8% (len 3.12) | **292.3 tok/s** | 75.3% (len 3.41) |
-| Structured / JSON (`tg struct`, 7,230 tok) | 661.9 tok/s | 94.6% (len 6.83) | **672.5 tok/s** | 95.6% (len 6.82) |
-| Long Prose (`tg prose`, ~1,200 tok) | **250.9 tok/s** | 59.9% (len 1.72) | 224.9 tok/s | 61.1% (len 1.69) |
-
----
-
-<details>
-<summary><strong>Appendix: Full 10-Tier Matrix, Gate 1 Sweep, Refusal Splits & Raw Data Attachments</strong></summary>
-
-#### A. Complete 10-Tier Offline-Merged GGUF Matrix ([`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json))
+#### 4. `v5.0` Complete 10-Tier Matrix, Gate 1 Sweep & Raw Data Attachments ([`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json))
 
 KL measured against `v5-Standard Q8_0` (`ctx=512`, 12 chunks/domain, `0.25 wiki + 0.35 code + 0.40 STEM`; Uncensored KL includes the ~0.0138 U2 weight edit):
 
