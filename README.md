@@ -206,12 +206,13 @@ Evaluated with `PLE-Q8_0`, `effort=xhigh`, `seed=42`, `65,536` thinking budget, 
 
 ### Consumer Laptop: RTX 4060 8 GB + 32 GB RAM (Windows 11, `PLE-Q4`)
 
-- **For `v5.1` on Windows CUDA (`llama.cpp` + patched Strata v0.2.48):** see [`docs/DEPLOY-V51.md`](docs/DEPLOY-V51.md) and [`docs/STRATA-V51.md`](docs/STRATA-V51.md) for per-request generation and vision benchmarks with original `F16` shared experts.
+- **For `v5.1` on Windows CUDA (`llama.cpp` + patched Strata v0.2.48):** see [`docs/DEPLOY-V51.md`](docs/DEPLOY-V51.md) and [`docs/STRATA-V51.md`](docs/STRATA-V51.md) for setup with original `F16` shared experts. Adding `--kv-resident 24576` keeps up to 24K KV on-GPU while freeing VRAM for `1,080` GPU expert slots (56–64% hit rate; raw JSON: [`rtx4060_v51_unc_sweep.json`](eval/speed/v51/rtx4060_v51_unc_sweep.json)).
 - **Earlier `v5.0` / `v4.2` reference** (Strata with DFlash2 + MTP, `--pool-affinity p-cores`, 96K configured context cap, `0` disk reads; raw JSON [`rtx4060_v5_unc_sweep.json`](eval/speed/v5/rtx4060_v5_unc_sweep.json)):
 
 | Engine & Model (96K Context) | Avg tok/s | Thinking (`high`) | Code | ZH Chat | Tool Call | Disk Blobs | Peak VRAM |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Strata `0.1.79` (`v5-Uncensored Q4_K_M`)** | **77.2** | **97.0** | **96.1** | 61.0 | **54.6** | 0 | 7.06 GiB |
+| **Patched Strata `0.1.100` (`v5.1-Uncensored Q4_K_M`, F16 shexp, `--kv-resident 24576`)** | **76.9** | **97.9** | **85.9** | 53.1 | **70.6** | 11,312 *(desktop load)* | 7.09 GiB |
+| **Strata `0.1.79` (`v5-Uncensored Q4_K_M`)** | **77.2** | **97.0** | **96.1** | 61.0 | 54.6 | 0 | 7.06 GiB |
 | **Strata `0.1.77` (`v5-Uncensored Q4_K_M`)** | **76.4** | **96.8** | 91.7 | **63.6** | 53.6 | 0 | 7.12 GiB |
 | *Previous `v4.2-Uncensored Q4_K_M` (`Strata 0.1.77`, 96K)* | 72.0 | 86.5 | 82.0 | 62.8 | 56.5 | 0 | 6.75 GiB |
 | *Previous `v4.2-Uncensored IQ3_S` (`Strata 0.1.77`, 96K)* | 68.1 | 83.7 | 73.2 | 61.9 | 53.7 | 0 | 6.93 GiB |

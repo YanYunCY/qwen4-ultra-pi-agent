@@ -1,0 +1,63 @@
+{
+  "hardware": "RTX 4060 Laptop 8 GB + 32 GB RAM + Intel Hybrid CPU (--pool-affinity p-cores), Windows 11, Patched Strata v0.2.48 (0.1.100, STRATA_PI_F16_SHARED=1) + DFlash2 + PLE-Q4 + Vision elastic, --kv-resident 24576",
+  "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M (18.30 GiB, 84 F16 shexp native)",
+  "ctx": 98304,
+  "kv_resident": 24576,
+  "slots": "slots=1080/1475/10240",
+  "experts_ram_gib": 13.28,
+  "experts_ssd_gib": 2.16,
+  "blob_reads": 11312,
+  "load_seconds": 26.47,
+  "pre_free_ram_gb": 16.15,
+  "post_free_ram_gb": 4.29,
+  "min_free_ram_gb": 3.42,
+  "peak_vram_mib": 7260,
+  "min_vram_free_mib": 697,
+  "avg_tps": 76.9,
+  "tasks": {
+    "zh_chat": {
+      "completion_tokens": 432,
+      "prompt_tokens": 62,
+      "elapsed_s": 8.91,
+      "decode_tps": 53.1,
+      "gpu_hit_pct": 64.3,
+      "cum_blob_reads": 3281,
+      "tool_calls": 0,
+      "has_reasoning": false,
+      "content_preview": "# 混合专家模型（MoE）本地推理三大核心瓶颈与优化思路\n\n**1. 显存容量瓶颈：全量专家权重加载压力巨大**\n\nMoE模型虽每次推理仅激活少量专家，但全部专家参数需常驻显存。以Mixtral 8x7B为例，总参数量达46.7B，即使FP"
+    },
+    "code": {
+      "completion_tokens": 768,
+      "prompt_tokens": 51,
+      "elapsed_s": 9.41,
+      "decode_tps": 85.9,
+      "gpu_hit_pct": 57.7,
+      "cum_blob_reads": 6298,
+      "tool_calls": 0,
+      "has_reasoning": false,
+      "content_preview": "```python\n\"\"\"Thread-safe LRU cache with per-key TTL expiration using stdlib only.\"\"\"\n\nimport threading\nfrom collections "
+    },
+    "thinking": {
+      "completion_tokens": 852,
+      "prompt_tokens": 69,
+      "elapsed_s": 9.71,
+      "decode_tps": 97.9,
+      "gpu_hit_pct": 56.0,
+      "cum_blob_reads": 10599,
+      "tool_calls": 0,
+      "has_reasoning": true,
+      "content_preview": "## Setting Up\n\n**Bag contents:** 5 red + 4 blue + 3 green = **12 balls**\n\n**Draw:** 3 balls, without replacement (order "
+    },
+    "tool_parallel": {
+      "completion_tokens": 78,
+      "prompt_tokens": 182,
+      "elapsed_s": 1.93,
+      "decode_tps": 70.6,
+      "gpu_hit_pct": 35.9,
+      "cum_blob_reads": 11312,
+      "tool_calls": 3,
+      "has_reasoning": false,
+      "content_preview": ""
+    }
+  }
+}
