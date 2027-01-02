@@ -1,8 +1,8 @@
 # Pi-Agent v5.1 GGUF on Strata CUDA
 
-[简体中文](#中文说明) · [Source patch](../scripts/strata-v0.2.48-qwen4-f16.patch) · [Strata base commit](https://github.com/Niko1221/Strata/tree/0ad1f3d24c201765f14a0946cff9b4547b2c0daf)
+[简体中文](#中文说明) · [Source patch](../scripts/strata-v0.2.48-qwen4-f16.patch) · [Strata v0.2.49 commit](https://github.com/Niko1221/Strata/tree/d23d8a368d0d28f4b7c5f16b5e7a63feb1ed6bd8) · [Strata v0.2.48 commit](https://github.com/Niko1221/Strata/tree/0ad1f3d24c201765f14a0946cff9b4547b2c0daf)
 
-**For an unmodified runtime, use a Qwen4-capable llama.cpp build with the released main GGUF and an external PLE GGUF.** The optional patch below belongs to Pi-Agent. It applies to Strata v0.2.48, engine 0.1.100, Windows CUDA, Qwen4 `q4_lite`, one GPU. The model files are unchanged.
+**For an unmodified runtime, use a Qwen4-capable llama.cpp build with the released main GGUF and an external PLE GGUF.** The optional patch below belongs to Pi-Agent. It applies cleanly to Strata `v0.2.49` (engine `0.1.101`, recommended) and `v0.2.48` (engine `0.1.100`), Windows CUDA, Qwen4 `q4_lite`, one GPU. The model files are unchanged.
 
 [Windows v5.1 toolkit](DEPLOY-V51.md) · [中文快速开始](DEPLOY-V51.md#中文快速开始) · [Scripts](../scripts/v51/)
 
@@ -17,10 +17,10 @@ The 28 layers numbered 12 through 39 each have three shared-expert projections i
 Use a fresh source checkout and a separate engine directory. The example targets the tested SM 8.9 GPU. It requires a Visual Studio 2022 x64 developer prompt with CUDA 13, CMake, Ninja and Git on `PATH`. The test build used CUDA 13.3. Keep the existing installation and profile for rollback.
 
 ```powershell
-git clone --branch v0.2.48 --depth 1 https://github.com/Niko1221/Strata.git Strata-pi
+git clone --branch v0.2.49 --depth 1 https://github.com/Niko1221/Strata.git Strata-pi
 Set-Location Strata-pi
 git rev-parse HEAD
-# Expected 0ad1f3d24c201765f14a0946cff9b4547b2c0daf
+# Expected d23d8a368d0d28f4b7c5f16b5e7a63feb1ed6bd8 (or 0ad1f3d24c201765f14a0946cff9b4547b2c0daf for v0.2.48)
 $patch = 'C:\path\to\strata-v0.2.48-qwen4-f16.patch'
 git apply --check $patch
 git apply $patch
@@ -30,7 +30,7 @@ cmake --build build-pi --target strata -j 6
 .\build-pi\strata.exe --build-info
 ```
 
-The executable needs the matching CUDA 13 cuBLAS and cuBLASLt DLLs on its search path. For the v5.1 Uncensored Q4_K_M layout tested here, prepare a **fresh** trunk and pack from the release file using the v0.2.48 tools. Keep the PLE, vision encoder and draft files separate.
+The executable needs the matching CUDA 13 cuBLAS and cuBLASLt DLLs on its search path. For the v5.1 Uncensored Q4_K_M layout tested here, prepare a **fresh** trunk and pack from the release file using the v0.2.49 (or v0.2.48) tools. Keep the PLE, vision encoder and draft files separate.
 
 ```powershell
 $gguf = 'D:\models\Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M.gguf'
@@ -54,7 +54,7 @@ For DFlash2 the tested profile used `--draft dflash2 --draft-fallback none --dra
 
 ## 中文说明
 
-**直接使用发布原件时，推荐支持 Qwen4 的 llama.cpp，主文件搭配外置 PLE。** 本项目另提供适用于 Strata v0.2.48 的可选 CUDA 源码补丁。原版引擎 0.1.79 和 0.1.100 在 RTX 4060 Laptop 上使用无审查 Q4_K_M 时，DFlash2 预热会在第 12 层报错。即使健康检查成功，也要查看窗口预热日志并实际生成一次回答。
+**直接使用发布原件时，推荐支持 Qwen4 的 llama.cpp，主文件搭配外置 PLE。** 本项目另提供适用于 Strata `v0.2.49 (0.1.101)`（推荐）与 `v0.2.48 (0.1.100)` 的可选 CUDA 源码补丁。原版引擎 0.1.79 和 0.1.100 在 RTX 4060 Laptop 上使用无审查 Q4_K_M 时，DFlash2 预热会在第 12 层报错。即使健康检查成功，也要查看窗口预热日志并实际生成一次回答。
 
 补丁直接读取第 12–39 层的 84 张 F16 共享专家矩阵，覆盖提示预填充和验证。上方命令在独立目录编译，示例针对 SM 8.9。请从发布原件重新拆分，保留原来的 PLE、视觉和草稿组件。在配置副本中修改 `exe`、`--native`、`--pack`、`tokenizer`，并在 `env` 里加入 `"STRATA_PI_F16_SHARED": "1"`。如需回退，恢复原来的引擎、配置和配套文件。使用已重压为 Q8 的副本无法恢复 F16 原值。
 

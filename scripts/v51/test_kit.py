@@ -87,6 +87,27 @@ class KitTests(unittest.TestCase):
         self.assertFalse(probe.correct("code", {"choices": [
             {"message": {"content": "def f():"}, "finish_reason": "length"}]}))
 
+    def test_accepts_0100_and_0101_control_pins(self):
+        self.assertIn("0.1.100", weights.CONTROL_PINS)
+        self.assertIn("0.1.101", weights.CONTROL_PINS)
+        for ver, commit in weights.CONTROL_PINS.items():
+            with tempfile.TemporaryDirectory() as d:
+                c = Path(d)
+                (c / "VERSION").write_text(ver, encoding="utf8")
+                (c / "COMMIT").write_text(commit, encoding="utf8")
+                for rel in ("python/python.exe", "strata.py", "tools/gguf_reader.py",
+                            "tools/qwen4_split_gguf.py", "tools/iq_pack.py", "data/qwen4_strp_ranks.bin"):
+                    p = c / rel
+                    p.parent.mkdir(parents=True, exist_ok=True)
+                    p.write_bytes(b"x")
+                weights.components(SimpleNamespace(control=c))
+        with tempfile.TemporaryDirectory() as d:
+            c = Path(d)
+            (c / "VERSION").write_text("0.1.101", encoding="utf8")
+            (c / "COMMIT").write_text("0" * 40, encoding="utf8")
+            with self.assertRaises(ValueError):
+                weights.components(SimpleNamespace(control=c))
+
 
 if __name__ == "__main__":
     unittest.main()

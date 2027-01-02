@@ -111,9 +111,10 @@ def engine_check(exe, env):
         require(data.find(b"STRATA_PI_F16_SHARED") >= 0,
                 "Missing Pi F16 patch. Build the patched engine before serving.")
     build = json.loads(sp.check_output([exe, "--build-info"], cwd=exe.parent, env=env, timeout=15))
-    require((build.get("version"), build.get("geometry"), build.get("backend")) ==
-            ("0.1.100", "q4_lite", "cuda") and build.get("verify_max_t") == 128,
-            "Expected the patched 0.1.100 q4_lite CUDA build, verify_max_t=128")
+    require(build.get("version") in weights.CONTROL_PINS and
+            (build.get("geometry"), build.get("backend")) == ("q4_lite", "cuda") and
+            build.get("verify_max_t") == 128,
+            "Expected the patched 0.1.101 or 0.1.100 q4_lite CUDA build, verify_max_t=128")
 
 
 def drafting(a):

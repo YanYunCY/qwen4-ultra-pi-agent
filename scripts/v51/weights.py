@@ -23,7 +23,11 @@ RELEASES = {
 PLE = {"2d98fe1c307fa80497dfc5e10ac47afddee0154a210f420431fe51831cda2c60": "Q4",
        "d40e5a44c5859d1a9c215c219feb1108d212898f8f3b74565703e3147d7bbf56": "Q8_0"}
 VISION = {"bb5cba2aa1652906d6be343d6f81848257aa310e265160ee47f5aac050e64e6f": "v5-BF16"}
-PIN = "0ad1f3d24c201765f14a0946cff9b4547b2c0daf"
+CONTROL_PINS = {
+    "0.1.101": "d23d8a368d0d28f4b7c5f16b5e7a63feb1ed6bd8",
+    "0.1.100": "0ad1f3d24c201765f14a0946cff9b4547b2c0daf",
+}
+PIN = CONTROL_PINS["0.1.101"]
 
 
 def require(condition, reason):
@@ -47,9 +51,10 @@ def digest(path):
 
 def components(a):
     c = a.control
-    require((c / "COMMIT").read_text().strip() == PIN and
-            (c / "VERSION").read_text().strip() == "0.1.100",
-            "Use the full v0.2.48 Windows control component (0.1.100).")
+    ver = (c / "VERSION").read_text().strip()
+    commit = (c / "COMMIT").read_text().strip()
+    require(CONTROL_PINS.get(ver) == commit,
+            "Use the full v0.2.49 (0.1.101) or v0.2.48 (0.1.100) Windows control component.")
     for rel in ("python/python.exe", "strata.py", "tools/gguf_reader.py",
                 "tools/qwen4_split_gguf.py", "tools/iq_pack.py", "data/qwen4_strp_ranks.bin"):
         stamp(c / rel)
