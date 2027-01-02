@@ -4,23 +4,29 @@
 
 # Qwen4-35B-A3B Pi-Agent v5.1 / v5.0
 
-> **v5.1 GGUF 在 Windows CUDA 上的兼容性**　可用 llama.cpp 加载主文件和外置 PLE。Strata 引擎 0.1.79 和 0.1.100 在无审查 Q4_K_M 上未能完成 DFlash2 预热。[本项目的 Strata v0.2.49 / v0.2.48 可选源码补丁](docs/STRATA-V51.md) 支持直接读取 84 张 F16 共享专家矩阵。重压为 Q8_0 会改变目标权重。旧版速度仅供参考。
+基于 **`ukisai/Swift-Qwen4-35B-A3B`** 融合 **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`（v5.0）**、**`AtomicChat/Qwen4-35B-A3B-Pi-LoRA`（L39 `q/v_proj`）**，并在 **`v5.1`** 上定向合入 **`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`（`global_rl` 84 张共享专家切片）** 的多平台混合精度模型。全线 14 档同步覆盖 **GGUF**（`llama.cpp` / Strata，含共用 BF16 视觉 `mmproj`）、**Apple Silicon MLX 4-bit**（OXIL / `mlx-lm`）和 **NVIDIA Blackwell Basalt NVFP4**（`jesdga95/basalt`）。
+
+> **`v5.1` 代码与 Agent 增强版速览（`Standard` + `Uncensored`，全线 14 档）**
+> - **改了什么：** 在 `v5.0` 上只合入第 12–39 层的 **84 张共享专家矩阵**（`scale=0.85`，GGUF 中以 `F16` 保存），其余 797 张张量与 `v5.0` 逐字节一致。已有的 `PLE-Q4`/`PLE-Q8_0`、`MTP`、`DFlash2` 和 `mmproj-v5-BF16` 全都直接沿用，不用重下。
+> - **提升在哪：** AMD 同机同口径 `Q6_K` 对比 `v5.0-Standard`：**LCB v6 `81 → 89 (+8)`**、**HumanEval+ `143 → 148 (+5)`**、**BFCL v3 `358 → 363 (+5)`**、**When2Call `268 → 271 (+3)`**、**Decision128 `128/128`**、**MMLU-Pro `224 → 228 (+4)`**、**三轮多语复读 `4 → 0`**、**GPQA-Diamond `172/198 (86.87%)`**。主力 **`Q4_K_M`** 实测 **Pi 多轮修仓 `4/4`**、**`AGENTS.md` `zhrag 24/24`**（搭配 `PLE-Q8_0` 时 LCB v6 达 **`89/175`**）。**`v5.1-Uncensored`** 实测 **BFCL `365–368/400`**、**LCB v6 `91/175`**（`Q6_K`）、**IFEval `431–435/541`**，`en_refusal (64)` `0` 条明确拒答。
+> - **已知取舍与旧版保留：** `v5.1-Standard` 在严格版 `IFEval (541)` 上为 `422/541`，比 `v5.0-Standard`（`436/541`）低 14 题（主要是最低字数/句数下限约束）。如果你更看重严格格式与字数控制，直接用同仓保留的 `v5.0-Standard` 就好（`v5.0` 全线 14 档与 `tree/v4` 均完整保留）。
+> - **Windows CUDA / Strata 说明：** 用 `llama.cpp` 配外置 PLE 可以直接跑 `v5.1` 原件；如果你在 Windows 上用 Strata 跑 DFlash2，原版 `0.1.79` 和 `0.1.100` 会在第 12 层的 84 张 F16 共享专家上预热报错，直接用我们提供的 [Strata `v0.2.49` / `v0.2.48` 补丁](docs/STRATA-V51.md#中文说明) 和 [Windows 部署工具包](docs/DEPLOY-V51.md#中文快速开始) 即可原生跑原件，不需要把权重重压成 `Q8_0`。
 >
-> [v5.1 部署与实测指南](docs/DEPLOY-V51.md#中文快速开始) · [Windows 工具包](scripts/v51/)　支持原始 F16 共享专家、图像输入、空闲卸载和逐请求测速。
+> 完整报告：**[`docs/V51.md`](docs/V51.md#中文说明)** · 校验清单：**[`SHA256SUMS-v5.1`](SHA256SUMS-v5.1)** · BF16 KL 原始数据：**[`eval/kl/v51/kl_bf16_summary.json`](eval/kl/v51/kl_bf16_summary.json)**
 
-> **新增 — `v5.1` 代码与 Agent 增强版（`Standard` + `Uncensored`，全线 14 档：GGUF / MLX 4-bit / Basalt NVFP4）**
-> - **更新内容：** 在 `v5.0` 上定向合入 [`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`](https://huggingface.co/RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA)（`global_rl`，`scale=0.85`）第 12–39 层的 **84 张共享专家矩阵**（GGUF 以 `F16` 精度存储），其余 797 张张量与 `v5.0` 逐字节一致，`PLE-Q4`/`PLE-Q8_0`、`MTP`、`DFlash2` 与 `mmproj-v5-BF16` 100% 通用复用。
-> - **核心亮点：** AMD 同机 `Q6_K` 对照 `v5.0-Standard`：**LCB v6 `81 → 89 (+8)`**、**HumanEval+ `143 → 148 (+5)`**、**BFCL v3 `358 → 363 (+5)`**、**When2Call `268 → 271 (+3)`**、**Decision128 `128/128`**、**MMLU-Pro `224 → 228 (+4)`**、**三轮多语复读 `4 → 0`**、**GPQA-Diamond `172/198 (86.87%)`**。主力 **`Q4_K_M`** 实测 **Pi 多轮修仓 `4/4`**、**`AGENTS.md` `zhrag 24/24`**（搭配 `PLE-Q8_0` 时 LCB v6 达 **`89/175`**）。**`v5.1-Uncensored`** 实测 **BFCL `365–368/400`**、**LCB v6 `91/175`**（`Q6_K`）、**IFEval `431–435/541`**，`en_refusal (64)` `0` 条明确拒答。
-> - **取舍与保留：** `v5.1-Standard` 严格版 `IFEval (541)` 为 `422/541`（较 `v5.0-Standard` `436/541` 低 14 题，集中在最低字数/句数下限约束）。`v5.0` 全线 14 档完整保留，`v4` 分支不动。完整报告：**[`docs/V51.md`](docs/V51.md)** · 校验清单：**[`SHA256SUMS-v5.1`](SHA256SUMS-v5.1)**。
+## 快速上手：先下这两个文件
 
-基于 **`ukisai/Swift-Qwen4-35B-A3B`**，融合 **`jamesarslan/Qwen4-35B-A3B-Pi-Agent-LoRA`（v5.0）**、**`AtomicChat/Qwen4-35B-A3B-Pi-LoRA`（L39 `q/v_proj`）** 及（`v5.1`）**`RheinIndustries/Qwen4-35B-A3B-LangLock-LoRA`（`global_rl` 84 张共享专家切片）** 导出的多平台混合精度模型。覆盖三类运行环境：标准 **GGUF**（`llama.cpp` / Strata，配套共用 BF16 视觉 `mmproj`）、**Apple Silicon MLX 4-bit**（OXIL / `mlx-lm`）以及 **NVIDIA Blackwell Basalt NVFP4**（`jesdga95/basalt`）。
+选 **1 个主 GGUF** + **1 个共用 PLE** 就能跑起来（下面标的都是磁盘文件大小，不是显存门槛）：
 
-## 先下载这两个文件
+- **日常首选（代码与 Agent）：** [Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf?download=true)（19.64 GB）+ [Qwen4-35B-A3B-PLE-Q4.gguf](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true)（11.52 GB）
+- **无审查版：** [Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M.gguf?download=true)（19.64 GB）+ 同一份 `PLE-Q4`（48 GB+ 大显存可选 `PLE-Q8_0`）
+- **偏重严格 `IFEval` 字数/格式约束：** [Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true)（19.56 GB）
+- **需要看图（可选）：** 再补下 [mmproj-Qwen4-35B-A3B-v5-BF16.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true)（903 MB）即可。
 
-**代码与 Agent 首选：`v5.1-Standard Q4_K_M`** —— 下载 [Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf?download=true)（19.64 GB）和 [Qwen4-35B-A3B-PLE-Q4.gguf](https://huggingface.co/strata-engine/Qwen4-35B-A3B-Strata/resolve/be0314cb8e869650794a139c336a62af475ec561/Qwen4-35B-A3B-PLE-Q4.gguf?download=true)（11.52 GB）；需要无审查请选 **`v5.1-Uncensored Q4_K_M`**（[Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M.gguf?download=true)，19.64 GB）；若偏重严格 `IFEval` 字数/格式约束请选 **`v5.0-Standard Q4_K_M`**（[Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf?download=true)，19.56 GB）；如需看图再补下 [mmproj-Qwen4-35B-A3B-v5-BF16.gguf](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/resolve/main/mmproj-Qwen4-35B-A3B-v5-BF16.gguf?download=true)（903 MB）。这些是磁盘体积，并不是显存门槛。HF 自动生成的 `:Q4_K_M` 命令不区分 v5.1/v5.0 或 Standard/Uncensored，也不会拉取仓库外的 PLE，请按完整文件名选择。
+注意按完整文件名下载——HF 自动生成的 `:Q4_K_M` 命令分不清 v5.1/v5.0 和 Standard/Uncensored，也不会顺带拉取外置的 PLE 文件。
 
-- **Windows / RTX 4060 笔记本 8 GB + 32 GB 内存**　[v5.1 配置与限制](docs/STRATA-V51.md) · [旧版部署与测速](docs/WINDOWS.md)
-- **Linux / 大显存：** 看 [llama.cpp / ROCm 指南](docs/RUNTIME.md)。先不加草稿模型，确认纯文本能正常生成后再启用 MTP；需要多模态时追加 `--mmproj`。
+- **Windows / RTX 4060 8 GB + 32 GB 内存：** [v5.1 部署与实测指南](docs/DEPLOY-V51.md#中文快速开始) · [Strata F16 补丁说明](docs/STRATA-V51.md#中文说明) · [旧版部署记录](docs/WINDOWS.md)
+- **Linux / 大显存：** 看 [llama.cpp / ROCm 指南](docs/RUNTIME.md)，建议先裸跑确认文字输出正常后再开 MTP，看图时追加 `--mmproj`。
 
 ## 平台与格式索引
 
@@ -110,11 +116,11 @@ v5.0 在**单次 FP32 精度内**融合 **`ukisai/Swift-Qwen4-35B-A3B`**、**`ja
 
 ## 评测数据对照（`v5.1`）
 
-> 完整 `v5.1` 验收报告与 14 档校验明细见 [`docs/V51.md`](docs/V51.md)；旧版 `v5.0` 评测表、KL 对照与 Gate 1 消融完整保留在下方折叠归档区。Apple Silicon MLX 4-bit 与 Blackwell Basalt NVFP4 缺实机硬件，运行态未独立复测（`—`）。
+> 完整 `v5.1` 验收报告与 14 档校验明细见 [`docs/V51.md`](docs/V51.md#中文说明)。由于手头没有 Apple Silicon 和 Blackwell 实机，MLX 4-bit 与 Basalt NVFP4 暂未做运行态跑分（表中留空为 `—`）；旧版 `v5.0` 的评测表与消融记录保留在下方折叠归档区。
 
 ### 1. 全 10 档 `v5.1` GGUF 实测：BF16 参照偏差、BFCL、HumanEval+ 与 W7900D MTP
 
-采用 `llama-perplexity --kl-divergence`（`ctx=512`，每域 12 chunks，`PLE-Q8_0`，加权 `0.25 Wiki + 0.35 Code + 0.40 STEM`）相对 **`v5.1-Standard BF16`** 实测。标准版为相对 `v5.1-Standard BF16` 的总偏差（含量化与融合顺序差异）；无审查版额外包含 U2 去审查权重偏移。
+采用 `llama-perplexity --kl-divergence`（`ctx=512`，每域 12 chunks，`PLE-Q8_0`，加权 `0.25 Wiki + 0.35 Code + 0.40 STEM`）相对 **`v5.1-Standard BF16`** 实测（原始 JSON：[`eval/kl/v51/kl_bf16_summary.json`](eval/kl/v51/kl_bf16_summary.json)）。标准版反映相对 `v5.1-Standard BF16` 的总偏差（含量化与拼入 84 张 F16 共享专家带来的微小融合顺序差异）；无审查版额外包含 U2 去审查权重偏移。
 
 | 档位 | 主文件 / +PLE (GiB) | 加权 KL ↓ | Code KL | STEM KL | Wiki KL | BFCL v3 (400) | HumanEval+ (`base`) | W7900D MTP (`16p high`) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -234,17 +240,22 @@ v5.0 在**单次 FP32 精度内**融合 **`ukisai/Swift-Qwen4-35B-A3B`**、**`ja
 <details>
 <summary><strong>旧版 <code>v5.0</code> 评测数据、消融、10 档明细与原始日志归档</strong></summary>
 
-#### 1. `v5.0` 量化精度对比（三域加权 KL 散度 ↓）
+#### 1. BF16 参照量化精度对比（对比社区原版 GGUF，三域加权 KL 散度 ↓）
 
-采用 `llama-perplexity --kl-divergence`（ctx 512，每域 12 chunks，加权 `0.25 wiki + 0.35 code + 0.40 STEM`；`v5.0` 对照 `v5-Standard Q8_0`，社区原版对照原版 BF16；日志见 [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json) 与 [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)）：
+采用 `llama-perplexity --kl-divergence`（`ctx=512`，每域 12 chunks，加权 `0.25 wiki + 0.35 code + 0.40 STEM`），下表各行均以**各自对应的 BF16 底座**为参照（原始数据见 [`eval/kl/v51/kl_bf16_summary.json`](eval/kl/v51/kl_bf16_summary.json) 与 [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)）：
 
 | 模型 | 主文件体积 (GiB) | KL 对照基线 | 加权 KL ↓ | Code | STEM | Wiki |
 | :--- | ---: | :--- | ---: | ---: | ---: | ---: |
-| **v5-Standard Q6_K（本仓）** | 26.15 | `v5-Std Q8_0` | **0.00926** | 0.00804 | 0.00744 | 0.01390 |
-| **v5-Standard Q4_K_L（本仓）** | 20.36 | `v5-Std Q8_0` | **0.01542** | 0.01273 | 0.01220 | 0.02436 |
-| **v5-Standard Q4_K_M（本仓）** | 18.22 | `v5-Std Q8_0` | **0.02517** | 0.02007 | 0.01871 | 0.04266 |
-| **v5-Standard IQ4_XS（本仓）** | 17.25 | `v5-Std Q8_0` | **0.02882** | 0.02126 | 0.02252 | 0.04949 |
-| **v5-Standard IQ3_S（本仓）** | 15.59 | `v5-Std Q8_0` | **0.03953** | 0.03066 | 0.02791 | 0.07053 |
+| **v5.1-Standard Q6_K（本仓）** | 26.23 | `v5.1-Std BF16` | **0.00758** | 0.00513 | 0.00768 | 0.01084 |
+| **v5.1-Standard Q4_K_L（本仓）** | 20.44 | `v5.1-Std BF16` | **0.01411** | 0.01038 | 0.01307 | 0.02101 |
+| **v5.1-Standard Q4_K_M（本仓）** | 18.30 | `v5.1-Std BF16` | **0.02411** | 0.01694 | 0.02177 | 0.03790 |
+| **v5.1-Standard IQ4_XS（本仓）** | 17.33 | `v5.1-Std BF16` | **0.02920** | 0.02237 | 0.02480 | 0.04581 |
+| **v5.1-Standard IQ3_S（本仓）** | 15.68 | `v5.1-Std BF16` | **0.03951** | 0.02930 | 0.03425 | 0.06221 |
+| v5.0-Standard Q6_K（本仓） | 26.15 | `v5.0-Std BF16` | 0.00851 | 0.00575 | 0.00854 | 0.01231 |
+| v5.0-Standard Q4_K_L（本仓） | 20.36 | `v5.0-Std BF16` | 0.01626 | 0.01183 | 0.01543 | 0.02378 |
+| v5.0-Standard Q4_K_M（本仓） | 18.22 | `v5.0-Std BF16` | 0.02729 | 0.02016 | 0.02392 | 0.04267 |
+| v5.0-Standard IQ4_XS（本仓） | 17.25 | `v5.0-Std BF16` | 0.03207 | 0.02455 | 0.02777 | 0.04950 |
+| v5.0-Standard IQ3_S（本仓） | 15.59 | `v5.0-Std BF16` | 0.04379 | 0.03297 | 0.03820 | 0.06787 |
 | Unsloth `UD-Q4_K_XL`（参考） | 23.02 | 原版 BF16 | 0.0240 | 0.0101 | 0.0227 | 0.0456 |
 | Unsloth `UD-Q4_K_M`（参考） | 22.04 | 原版 BF16 | 0.0253 | 0.0106 | 0.0214 | 0.0522 |
 | `llama.cpp` 默认 `Q4_K_M`（无 imatrix，参考） | 19.96 | 原版 BF16 | 0.0797 | 0.0388 | 0.0808 | 0.1354 |
@@ -328,7 +339,7 @@ KL 相对 `v5-Standard Q8_0` 实测（`ctx=512`，每域 12 chunks，加权 `0.2
 
 - **校验、校准与脚本：** [`SHA256SUMS-v5`](SHA256SUMS-v5) · [`imatrix/v5_golden_10240.imatrix.gguf`](https://huggingface.co/Yanyun233/Qwen4-35B-A3B-Pi-Agent-v5-Mixed-GGUF/blob/main/imatrix/v5_golden_10240.imatrix.gguf) · [v5.1 工具包](scripts/v51/) · [v5.0 `prepare_strata_v5.py`](scripts/prepare_strata_v5.py)
 - **量化配方（`recipes/v5/`）：** [`iq3_mixed.txt`](recipes/v5/iq3_mixed.txt) · [`iq4xs_slim.txt`](recipes/v5/iq4xs_slim.txt) · [`q4k_mixed.txt`](recipes/v5/q4k_mixed.txt) · [`q4_mixed.txt`](recipes/v5/q4_mixed.txt) · [`q6_mixed.txt`](recipes/v5/q6_mixed.txt)
-- **10 档总表与 KL 日志：** [`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json) · [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json) · [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)
+- **10 档总表与 KL 原始数据：** [`eval/kl/v51/kl_bf16_summary.json`](eval/kl/v51/kl_bf16_summary.json) · [`eval/v5_tier_matrix.json`](eval/v5_tier_matrix.json) · [`eval/kl/v5/kl_summary.json`](eval/kl/v5/kl_summary.json) · [`eval/kl/v4/comparison/`](eval/kl/v4/comparison)
 - **LiveCodeBench v6 与 HumanEval+：** [`eval/lcb/v5/lcb_v6_paired.json`](eval/lcb/v5/lcb_v6_paired.json) · [`eval/lcb/v5/lcb_v6_unc_q4km.json`](eval/lcb/v5/lcb_v6_unc_q4km.json) · [`eval/humaneval/v5/summary.json`](eval/humaneval/v5/summary.json)
 - **GPQA-Diamond（逐题脱敏）：** [`eval/gpqa/v5/v5_standard_q6k_s42.json`](eval/gpqa/v5/v5_standard_q6k_s42.json) · [`eval/gpqa/v5/v5_uncensored_u2_q4km_s42.json`](eval/gpqa/v5/v5_uncensored_u2_q4km_s42.json)
 - **综合三方、IFEval 与 BFCL：** [`eval/allaround/v5/allaround_3way.json`](eval/allaround/v5/allaround_3way.json) · [`eval/ifeval/v5/ifeval_q4km.json`](eval/ifeval/v5/ifeval_q4km.json) · [`eval/bfcl/v5/`](eval/bfcl/v5)

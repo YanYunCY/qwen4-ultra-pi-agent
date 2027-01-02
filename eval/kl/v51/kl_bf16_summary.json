@@ -1,0 +1,462 @@
+{
+  "protocol": "llama-perplexity --kl-divergence, ctx=512, 12 chunks/domain, PLE-Q8_0, weights = 0.25 wiki + 0.35 code + 0.40 stem",
+  "notes": {
+    "v5.1_standard": "Total divergence vs v5.1-Standard BF16 (quantization + minor merge-order difference from splicing 84 F16 shared-expert tensors onto v5.0 tiers).",
+    "v5.1_uncensored": "Total divergence vs v5.1-Standard BF16 (includes the intentional U2 uncensoring weight shift).",
+    "v5.0_standard": "Pure quantization divergence vs v5.0-Standard BF16."
+  },
+  "v51_vs_v51_std_bf16": {
+    "v5.1-Standard-IQ3_S": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-IQ3_S.gguf",
+      "size_bytes": 16839514656,
+      "size_gib": 15.68,
+      "weighted_kl": 0.03951,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.062211,
+          "kld_se": 0.002837,
+          "ppl_q": 7.198223,
+          "ppl_base": 6.932585,
+          "top1_pct": 89.804
+        },
+        "code": {
+          "mean_kld": 0.0293,
+          "kld_se": 0.001544,
+          "ppl_q": 2.329867,
+          "ppl_base": 2.290282,
+          "top1_pct": 95.752
+        },
+        "stem": {
+          "mean_kld": 0.034254,
+          "kld_se": 0.001582,
+          "ppl_q": 3.154563,
+          "ppl_base": 3.107279,
+          "top1_pct": 94.314
+        }
+      }
+    },
+    "v5.1-Standard-IQ4_XS": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-IQ4_XS.gguf",
+      "size_bytes": 18608618016,
+      "size_gib": 17.33,
+      "weighted_kl": 0.0292,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.045808,
+          "kld_se": 0.001964,
+          "ppl_q": 7.080949,
+          "ppl_base": 6.932585,
+          "top1_pct": 90.882
+        },
+        "code": {
+          "mean_kld": 0.022368,
+          "kld_se": 0.001341,
+          "ppl_q": 2.315931,
+          "ppl_base": 2.290282,
+          "top1_pct": 95.948
+        },
+        "stem": {
+          "mean_kld": 0.024799,
+          "kld_se": 0.00106,
+          "ppl_q": 3.156344,
+          "ppl_base": 3.107279,
+          "top1_pct": 95.261
+        }
+      }
+    },
+    "v5.1-Standard-Q4_K_M": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_M.gguf",
+      "size_bytes": 19644595936,
+      "size_gib": 18.3,
+      "weighted_kl": 0.02411,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.037899,
+          "kld_se": 0.001548,
+          "ppl_q": 7.029127,
+          "ppl_base": 6.932585,
+          "top1_pct": 92.353
+        },
+        "code": {
+          "mean_kld": 0.016936,
+          "kld_se": 0.000993,
+          "ppl_q": 2.31453,
+          "ppl_base": 2.290282,
+          "top1_pct": 96.176
+        },
+        "stem": {
+          "mean_kld": 0.021772,
+          "kld_se": 0.001051,
+          "ppl_q": 3.122759,
+          "ppl_base": 3.107279,
+          "top1_pct": 95.425
+        }
+      }
+    },
+    "v5.1-Standard-Q4_K_L": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q4_K_L.gguf",
+      "size_bytes": 21943089696,
+      "size_gib": 20.44,
+      "weighted_kl": 0.01411,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.021007,
+          "kld_se": 0.000834,
+          "ppl_q": 7.011044,
+          "ppl_base": 6.932585,
+          "top1_pct": 93.693
+        },
+        "code": {
+          "mean_kld": 0.010375,
+          "kld_se": 0.000637,
+          "ppl_q": 2.296665,
+          "ppl_base": 2.290282,
+          "top1_pct": 97.353
+        },
+        "stem": {
+          "mean_kld": 0.013066,
+          "kld_se": 0.000651,
+          "ppl_q": 3.120327,
+          "ppl_base": 3.107279,
+          "top1_pct": 96.373
+        }
+      }
+    },
+    "v5.1-Standard-Q6_K": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Standard-Mixed-Q6_K.gguf",
+      "size_bytes": 28165732896,
+      "size_gib": 26.23,
+      "weighted_kl": 0.00758,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.010837,
+          "kld_se": 0.000491,
+          "ppl_q": 6.949648,
+          "ppl_base": 6.932585,
+          "top1_pct": 95.85
+        },
+        "code": {
+          "mean_kld": 0.005134,
+          "kld_se": 0.000366,
+          "ppl_q": 2.295019,
+          "ppl_base": 2.290282,
+          "top1_pct": 98.072
+        },
+        "stem": {
+          "mean_kld": 0.007677,
+          "kld_se": 0.00044,
+          "ppl_q": 3.122921,
+          "ppl_base": 3.107279,
+          "top1_pct": 97.255
+        }
+      }
+    },
+    "v5.1-Uncensored-IQ3_S": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-IQ3_S.gguf",
+      "size_bytes": 16839514656,
+      "size_gib": 15.68,
+      "weighted_kl": 0.05256,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.086094,
+          "kld_se": 0.002815,
+          "ppl_q": 7.485311,
+          "ppl_base": 6.932585,
+          "top1_pct": 88.333
+        },
+        "code": {
+          "mean_kld": 0.036546,
+          "kld_se": 0.001901,
+          "ppl_q": 2.353154,
+          "ppl_base": 2.290282,
+          "top1_pct": 94.608
+        },
+        "stem": {
+          "mean_kld": 0.045611,
+          "kld_se": 0.002289,
+          "ppl_q": 3.187309,
+          "ppl_base": 3.107279,
+          "top1_pct": 93.17
+        }
+      }
+    },
+    "v5.1-Uncensored-IQ4_XS": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-IQ4_XS.gguf",
+      "size_bytes": 18608618016,
+      "size_gib": 17.33,
+      "weighted_kl": 0.04184,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.067757,
+          "kld_se": 0.002124,
+          "ppl_q": 7.320261,
+          "ppl_base": 6.932585,
+          "top1_pct": 89.444
+        },
+        "code": {
+          "mean_kld": 0.030415,
+          "kld_se": 0.002184,
+          "ppl_q": 2.34094,
+          "ppl_base": 2.290282,
+          "top1_pct": 95.359
+        },
+        "stem": {
+          "mean_kld": 0.035628,
+          "kld_se": 0.001594,
+          "ppl_q": 3.200278,
+          "ppl_base": 3.107279,
+          "top1_pct": 94.412
+        }
+      }
+    },
+    "v5.1-Uncensored-Q4_K_M": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M.gguf",
+      "size_bytes": 19644595936,
+      "size_gib": 18.3,
+      "weighted_kl": 0.03622,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.061336,
+          "kld_se": 0.001881,
+          "ppl_q": 7.309881,
+          "ppl_base": 6.932585,
+          "top1_pct": 89.935
+        },
+        "code": {
+          "mean_kld": 0.022304,
+          "kld_se": 0.001147,
+          "ppl_q": 2.331197,
+          "ppl_base": 2.290282,
+          "top1_pct": 95.719
+        },
+        "stem": {
+          "mean_kld": 0.032708,
+          "kld_se": 0.001562,
+          "ppl_q": 3.162816,
+          "ppl_base": 3.107279,
+          "top1_pct": 94.542
+        }
+      }
+    },
+    "v5.1-Uncensored-Q4_K_L": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_L.gguf",
+      "size_bytes": 21943089696,
+      "size_gib": 20.44,
+      "weighted_kl": 0.02679,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.046054,
+          "kld_se": 0.001338,
+          "ppl_q": 7.311164,
+          "ppl_base": 6.932585,
+          "top1_pct": 91.078
+        },
+        "code": {
+          "mean_kld": 0.016673,
+          "kld_se": 0.001061,
+          "ppl_q": 2.314871,
+          "ppl_base": 2.290282,
+          "top1_pct": 96.34
+        },
+        "stem": {
+          "mean_kld": 0.023595,
+          "kld_se": 0.001196,
+          "ppl_q": 3.153516,
+          "ppl_base": 3.107279,
+          "top1_pct": 95.49
+        }
+      }
+    },
+    "v5.1-Uncensored-Q6_K": {
+      "base": "v5.1-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q6_K.gguf",
+      "size_bytes": 28165732896,
+      "size_gib": 26.23,
+      "weighted_kl": 0.01905,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.034932,
+          "kld_se": 0.000892,
+          "ppl_q": 7.187697,
+          "ppl_base": 6.932585,
+          "top1_pct": 92.255
+        },
+        "code": {
+          "mean_kld": 0.010362,
+          "kld_se": 0.000494,
+          "ppl_q": 2.319174,
+          "ppl_base": 2.290282,
+          "top1_pct": 96.83
+        },
+        "stem": {
+          "mean_kld": 0.016714,
+          "kld_se": 0.000714,
+          "ppl_q": 3.165026,
+          "ppl_base": 3.107279,
+          "top1_pct": 95.98
+        }
+      }
+    }
+  },
+  "v50_std_vs_v50_std_bf16": {
+    "v5.0-Standard-IQ3_S": {
+      "base": "v5.0-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5-Standard-Mixed-IQ3_S.gguf",
+      "size_bytes": 16735607328,
+      "size_gib": 15.59,
+      "weighted_kl": 0.04379,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.067873,
+          "kld_se": 0.003067,
+          "ppl_q": 7.252315,
+          "ppl_base": 6.999831,
+          "top1_pct": 88.824
+        },
+        "code": {
+          "mean_kld": 0.032969,
+          "kld_se": 0.001733,
+          "ppl_q": 2.337721,
+          "ppl_base": 2.29149,
+          "top1_pct": 95.033
+        },
+        "stem": {
+          "mean_kld": 0.038202,
+          "kld_se": 0.001823,
+          "ppl_q": 3.168489,
+          "ppl_base": 3.112142,
+          "top1_pct": 93.431
+        }
+      }
+    },
+    "v5.0-Standard-IQ4_XS": {
+      "base": "v5.0-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5-Standard-Mixed-IQ4_XS.gguf",
+      "size_bytes": 18526042656,
+      "size_gib": 17.25,
+      "weighted_kl": 0.03207,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.049495,
+          "kld_se": 0.002159,
+          "ppl_q": 7.130526,
+          "ppl_base": 6.999831,
+          "top1_pct": 90.229
+        },
+        "code": {
+          "mean_kld": 0.024549,
+          "kld_se": 0.001517,
+          "ppl_q": 2.320845,
+          "ppl_base": 2.29149,
+          "top1_pct": 95.523
+        },
+        "stem": {
+          "mean_kld": 0.027766,
+          "kld_se": 0.001234,
+          "ppl_q": 3.163384,
+          "ppl_base": 3.112142,
+          "top1_pct": 94.967
+        }
+      }
+    },
+    "v5.0-Standard-Q4_K_M": {
+      "base": "v5.0-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_M.gguf",
+      "size_bytes": 19562020576,
+      "size_gib": 18.22,
+      "weighted_kl": 0.02729,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.042669,
+          "kld_se": 0.001947,
+          "ppl_q": 7.064968,
+          "ppl_base": 6.999831,
+          "top1_pct": 91.634
+        },
+        "code": {
+          "mean_kld": 0.020155,
+          "kld_se": 0.001447,
+          "ppl_q": 2.320579,
+          "ppl_base": 2.29149,
+          "top1_pct": 96.176
+        },
+        "stem": {
+          "mean_kld": 0.023922,
+          "kld_se": 0.001133,
+          "ppl_q": 3.132571,
+          "ppl_base": 3.112142,
+          "top1_pct": 95.882
+        }
+      }
+    },
+    "v5.0-Standard-Q4_K_L": {
+      "base": "v5.0-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5-Standard-Mixed-Q4_K_L.gguf",
+      "size_bytes": 21860514336,
+      "size_gib": 20.36,
+      "weighted_kl": 0.01626,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.023777,
+          "kld_se": 0.001009,
+          "ppl_q": 7.091683,
+          "ppl_base": 6.999831,
+          "top1_pct": 93.595
+        },
+        "code": {
+          "mean_kld": 0.011831,
+          "kld_se": 0.000752,
+          "ppl_q": 2.298911,
+          "ppl_base": 2.29149,
+          "top1_pct": 97.157
+        },
+        "stem": {
+          "mean_kld": 0.015429,
+          "kld_se": 0.000785,
+          "ppl_q": 3.124501,
+          "ppl_base": 3.112142,
+          "top1_pct": 96.176
+        }
+      }
+    },
+    "v5.0-Standard-Q6_K": {
+      "base": "v5.0-Standard-BF16",
+      "model": "Qwen4-35B-A3B-v5-Standard-Mixed-Q6_K.gguf",
+      "size_bytes": 28083157536,
+      "size_gib": 26.15,
+      "weighted_kl": 0.00851,
+      "domains": {
+        "wiki": {
+          "mean_kld": 0.01231,
+          "kld_se": 0.000569,
+          "ppl_q": 7.019838,
+          "ppl_base": 6.999831,
+          "top1_pct": 94.869
+        },
+        "code": {
+          "mean_kld": 0.005748,
+          "kld_se": 0.000591,
+          "ppl_q": 2.29963,
+          "ppl_base": 2.29149,
+          "top1_pct": 97.81
+        },
+        "stem": {
+          "mean_kld": 0.00854,
+          "kld_se": 0.000484,
+          "ppl_q": 3.136256,
+          "ppl_base": 3.112142,
+          "top1_pct": 97.484
+        }
+      }
+    }
+  }
+}
