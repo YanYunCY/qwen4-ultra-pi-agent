@@ -212,12 +212,12 @@ v5.0 在**单次 FP32 精度内**融合 **`ukisai/Swift-Qwen4-35B-A3B`**、**`ja
 
 ### 消费级笔记本：RTX 4060 8 GB + 32 GB 内存（Windows 11，`PLE-Q4`）
 
-- **`v5.1` Windows CUDA 实测（可选 Strata `v0.2.49 / 0.1.101` 补丁，原件 `F16` 共享专家）：** 见 [`docs/DEPLOY-V51.md`](docs/DEPLOY-V51.md#中文快速开始) 与 [`docs/STRATA-V51.md`](docs/STRATA-V51.md#中文说明)。启用 `--kv-resident 24576` 与 `--pool-affinity p-cores --host-core sibling --aux-cpus auto` 后，24K 以内 KV 驻留显存、GPU 专家槽位达 `1,200`（`14.98 GiB` 专家全常驻内存、`0` 次读盘、加载 `14.9 s`；含 i9-13980HX 5 组线程调度 A/B 原始记录：[`rtx4060_v51_unc_sweep.json`](eval/speed/v51/rtx4060_v51_unc_sweep.json)）。
-- **旧版 `v5.0` / `v4.2` 速度参考**（Strata 开启 DFlash2 / MTP 与 `--pool-affinity p-cores`，96K 上下文上限，`0` 次读盘；原始记录见 [`rtx4060_v5_unc_sweep.json`](eval/speed/v5/rtx4060_v5_unc_sweep.json)）：
+- **`v5.1` Windows CUDA 实测（可选 Strata `v0.2.49 / 0.1.101` 补丁，原件 `F16` 共享专家）：** 见 [`docs/DEPLOY-V51.md`](docs/DEPLOY-V51.md#中文快速开始) 与 [`docs/STRATA-V51.md`](docs/STRATA-V51.md#中文说明)。启用 `--kv-resident 24576` 与 `--pool-affinity p-cores --host-core sibling --aux-cpus auto` 连续跑满 **1 小时 24 轮 ABBA 拷机**（`48` 次满载重载、`240` 条有效请求、平均 `1,187` GPU 槽位、`0` 读盘、`0` 报错、峰值显存 `7.07 GiB`、最高温度 `77.4°C`），24 轮持续均速 **`82.2 tok/s`**，每轮附带的 **`50K`（`49,861` token）三针长文**中位 Prefill **`2,168 tok/s`**、Decode **`55.4 tok/s`** 且 **`24/24` 全过**（原始记录见 [`rtx4060_v51_unc_sweep.json`](eval/speed/v51/rtx4060_v51_unc_sweep.json)）。
+- **旧版 `v5.0` / `v4.2` 速度参考**（单轮 Strata 开启 DFlash2 / MTP 与 `--pool-affinity p-cores`，96K 上下文上限，`0` 次读盘；原始记录见 [`rtx4060_v5_unc_sweep.json`](eval/speed/v5/rtx4060_v5_unc_sweep.json)）：
 
 | 引擎与模型（96K 上下文） | 平均 tok/s | 思考 (`high`) | 代码 | 中文对话 | 工具调用 | 读盘次数 | 峰值显存 |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **补丁 Strata `0.1.101`（`v5.1-Uncensored Q4_K_M`，F16 共享专家，`--kv-resident 24576`，`sibling+aux`）** | **87.0** | **106.1** | **108.9** | **63.6** | **69.3** | **0** | ~7.1 GiB |
+| **补丁 Strata `0.1.101`（`v5.1-Unc Q4_K_M`，1 小时 24 轮均值，`--kv-resident 24576`，`sibling+aux`）** | **82.2** | **104.4** | **95.9** | **59.8** | **68.6** | **0** | 7.07 GiB |
 | **Strata `0.1.79`（`v5-Uncensored Q4_K_M`）** | **77.2** | **97.0** | **96.1** | 61.0 | 54.6 | 0 | 7.06 GiB |
 | **Strata `0.1.77`（`v5-Uncensored Q4_K_M`）** | **76.4** | **96.8** | 91.7 | **63.6** | 53.6 | 0 | 7.12 GiB |
 | *上代 `v4.2-Uncensored Q4_K_M`（`Strata 0.1.77`，96K）* | 72.0 | 86.5 | 82.0 | 62.8 | 56.5 | 0 | 6.75 GiB |

@@ -3,45 +3,34 @@
   "model": "Qwen4-35B-A3B-v5.1-Uncensored-Mixed-Q4_K_M (18.30 GiB, 84 F16 shexp native)",
   "ctx": 98304,
   "kv_resident": 24576,
-  "slots": "slots=1200/1475/10240",
-  "experts_ram_gib": 14.98,
-  "experts_ssd_gib": 0.0,
-  "blob_reads": 0,
-  "load_seconds": 14.87,
-  "avg_tps": 87.0,
-  "avg_prompt_tps": 191.3,
-  "tasks": {
-    "zh_chat": {
-      "elapsed_s": 8.52,
-      "decode_tps": 63.6,
-      "prompt_tps": 137.2,
-      "gpu_hit_pct": 64.7,
-      "cum_blob_reads": 0
-    },
-    "code": {
-      "elapsed_s": 7.44,
-      "decode_tps": 108.9,
-      "prompt_tps": 131.7,
-      "gpu_hit_pct": 61.4,
-      "cum_blob_reads": 0
-    },
-    "thinking": {
-      "elapsed_s": 10.13,
-      "decode_tps": 106.1,
-      "prompt_tps": 154.9,
-      "gpu_hit_pct": 58.7,
-      "cum_blob_reads": 0
-    },
-    "tool_parallel": {
-      "elapsed_s": 1.69,
-      "decode_tps": 69.3,
-      "prompt_tps": 341.3,
-      "gpu_hit_pct": 39.8,
-      "cum_blob_reads": 0,
-      "tool_calls": 3
+  "protocol": "61.25-min counterbalanced ABBA stress test (24 paired rounds, 48 full loads, 240 valid requests across 4 short tasks + 49,861-token 3-needle long context, seed=42)",
+  "sustained_24round_mean": {
+    "rounds": 24,
+    "load_seconds_mean": 15.73,
+    "slots_mean": 1186.7,
+    "experts_ram_gib": 14.98,
+    "experts_ssd_gib": 0.0,
+    "max_blob_reads_any_round": 0,
+    "valid_errors": 0,
+    "peak_vram_mib": 7238,
+    "peak_vram_gib": 7.07,
+    "min_free_ram_gb": 3.36,
+    "max_gpu_temp_c": 77.43,
+    "avg_tps": 82.2,
+    "tasks": {
+      "zh_chat": { "decode_mean": 59.82, "decode_median": 59.5, "decode_min": 55.5, "decode_max": 63.0, "stdev": 1.92, "prompt_mean": 142.3, "kv_vram_hit_pct": 99.72 },
+      "code": { "decode_mean": 95.93, "decode_median": 96.05, "decode_min": 90.7, "decode_max": 101.5, "stdev": 2.45, "prompt_mean": 134.4, "kv_vram_hit_pct": 99.82 },
+      "thinking": { "decode_mean": 104.37, "decode_median": 104.3, "decode_min": 87.4, "decode_max": 112.7, "stdev": 5.49, "prompt_mean": 159.7, "kv_vram_hit_pct": 99.84 },
+      "tool_parallel": { "decode_mean": 68.55, "decode_median": 67.75, "decode_min": 62.4, "decode_max": 78.5, "stdev": 4.06, "prompt_mean": 355.7, "kv_vram_hit_pct": 99.16, "tool_3of3_pass": "24/24" },
+      "ctx_50k_3needle": { "prompt_tokens": 49861, "decode_mean": 54.8, "decode_median": 55.35, "decode_min": 46.2, "decode_max": 58.3, "stdev": 2.55, "prompt_median": 2168.1, "kv_vram_hit_pct": 94.28, "needle_pass": "24/24" }
     }
   },
-  "cpu_threading_ab_i9_13980hx": {
+  "abba_24round_vs_default_pcores": {
+    "A_pcores_default": { "short_4task_avg": 80.57, "zh": 58.1, "code": 92.88, "thinking": 101.97, "tool": 69.33, "ctx_50k_median": 54.85, "ctx_50k_pp_median": 2164.1, "needle_pass": "24/24", "valid_errors": 0, "blobs": 0 },
+    "B_pcores_sib_aux": { "short_4task_avg": 82.17, "zh": 59.82, "code": 95.93, "thinking": 104.37, "tool": 68.55, "ctx_50k_median": 55.35, "ctx_50k_pp_median": 2168.1, "needle_pass": "24/24", "valid_errors": 0, "blobs": 0 },
+    "B_paired_win_rate": { "short_4task_avg": "19/24", "zh_chat": "20/24", "code": "19/24", "thinking": "18/24", "tool_parallel": "11/24", "ctx_50k_prefill": "15/24" }
+  },
+  "cpu_threading_5arm_screen_i9_13980hx": {
     "pcores_8t_sibling_aux": { "threads": "7 workers + host (8 P-cores)", "avg_decode_tps": 87.0, "zh": 63.6, "code": 108.9, "thinking": 106.1, "tool": 69.3, "blobs": 0 },
     "pcores_8t_default": { "threads": "7 workers + host (8 P-cores)", "avg_decode_tps": 86.0, "zh": 56.4, "code": 91.0, "thinking": 110.9, "tool": 85.5, "blobs": 0 },
     "measure_auto_sibling_aux": { "threads": "auto -> p-cores (3.37 ms vs all 3.40 ms)", "avg_decode_tps": 85.9, "zh": 62.7, "code": 97.1, "thinking": 108.8, "tool": 74.9, "blobs": 0 },
